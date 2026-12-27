@@ -3,27 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>GRAS-SCHNITT SIMULATOR PRO 3D</title>
+  <title>Gras-Schnitt Simulator Pro 3D (Realistic Edition)</title>
+  <!-- Tailwind CSS für sauberes, modernes UI -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    /* =====================================================================
+       BASIS & QUERFORMAT-OPTIMIERUNG
+       ===================================================================== */
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
     }
+
     html, body {
       margin: 0;
       padding: 0;
-      width: 100vw;
+      width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: #87CEEB;
-      font-family: 'Fredoka', 'Inter', sans-serif;
+      background: #0f172a;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #f8fafc;
       touch-action: none;
     }
+
     #gameCanvas {
       position: fixed;
       inset: 0;
@@ -33,49 +40,67 @@
       z-index: 1;
       touch-action: none;
     }
-    /* HUD Wrapper: pointer-events none, nur echte Buttons aktiv */
-    #gameHud {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      pointer-events: none;
-      display: none;
+
+    /* Milchglas-Design */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
-    .hud-btn {
+
+    .glass-btn {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+      transition: transform 0.12s ease, background 0.15s ease;
       pointer-events: auto;
       cursor: pointer;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.4);
-      transition: transform 0.1s ease, filter 0.15s ease;
     }
-    .hud-btn:active {
+    .glass-btn:active {
       transform: scale(0.92);
+      background: rgba(30, 41, 59, 0.85);
     }
-    /* Oben Links: 5 kompakte Icon-Buttons in einer Reihe */
+
+    /* HUD Wrapper - pointer-events: none damit Touch-Steuerung frei bleibt */
+    #hudLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* Oben Links: 5 kompakte Icon-Buttons nebeneinander */
     #hudTopLeft {
       position: fixed;
       top: max(8px, env(safe-area-inset-top));
       left: max(10px, env(safe-area-inset-left));
       display: flex;
-      flex-direction: row;
       align-items: center;
       gap: 6px;
-      z-index: 120;
       pointer-events: none;
+      z-index: 30;
     }
-    /* Oben Mitte: Weltname, verbleibendes Gras & Fortschritt */
+
+    /* Oben Mitte: Weltname, 10M Gras-Zähler & Fortschritt */
     #hudTopCenter {
       position: fixed;
-      top: max(6px, env(safe-area-inset-top));
+      top: max(8px, env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      z-index: 110;
+      min-width: 190px;
+      max-width: 44vw;
+      padding: 6px 14px;
+      border-radius: 16px;
+      text-align: center;
       pointer-events: none;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.75);
+      z-index: 25;
     }
-    /* Oben Rechts: Rang, Geld, $/Halm, Akku */
+
+    /* Oben Rechts: Rang, Geld, Wert/Halm & Akku */
     #hudTopRight {
       position: fixed;
       top: max(8px, env(safe-area-inset-top));
@@ -84,212 +109,197 @@
       flex-direction: column;
       align-items: flex-end;
       gap: 4px;
-      z-index: 120;
       pointer-events: none;
+      z-index: 30;
     }
-    /* Links: NUR 4 runde Buttons mit sauberem Abstand zum Touch-Joystick */
+
+    /* Links: Nur 4 runde Buttons mit sauberem Abstand zum Joystick */
     #hudLeftMenu {
       position: fixed;
-      top: calc(56px + env(safe-area-inset-top));
+      top: max(60px, calc(env(safe-area-inset-top) + 52px));
       left: max(10px, env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
       gap: 8px;
-      z-index: 120;
       pointer-events: none;
+      z-index: 30;
     }
-    /* Rechts: 4 runde Buttons unter dem Geld-/Rang-/Akku-Block */
+
+    /* Rechts: Vertikale Leiste unter Geld-/Rang-/Akku-Block */
     #hudRightMenu {
       position: fixed;
-      top: calc(108px + env(safe-area-inset-top));
+      top: max(104px, calc(env(safe-area-inset-top) + 96px));
       right: max(10px, env(safe-area-inset-right));
       display: flex;
       flex-direction: column;
       gap: 8px;
-      z-index: 120;
       pointer-events: none;
+      z-index: 30;
     }
-    /* Unten Mitte: Grasbeutel + Combo + Hinweis */
+
+    /* Unten Mitte: Kompakte Beutel-Anzeige + Hinweis (KEIN Verkaufen-Button) */
     #hudBottomCenter {
       position: fixed;
       bottom: max(10px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      z-index: 110;
+      width: min(320px, 52vw);
       pointer-events: none;
-      width: min(360px, 52vw);
+      z-index: 25;
+      text-align: center;
     }
-    /* Touch Joystick unten links */
+
+    /* Crew-Badge oben */
+    #crewBadge {
+      position: fixed;
+      top: max(76px, calc(env(safe-area-inset-top) + 68px));
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: auto;
+      z-index: 35;
+    }
+
+    /* Boss-Event Banner */
+    #bossBanner {
+      position: fixed;
+      top: max(76px, calc(env(safe-area-inset-top) + 68px));
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 36;
+    }
+
+    /* Touch-Joystick (unten links, isoliert, höchste Ebene) */
     #touchJoystick {
       position: fixed;
-      left: max(18px, env(safe-area-inset-left));
-      bottom: max(18px, env(safe-area-inset-bottom));
-      width: 108px;
-      height: 108px;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: max(16px, env(safe-area-inset-left));
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.45);
-      border: 3px solid rgba(255, 255, 255, 0.65);
+      background: rgba(15, 23, 42, 0.36);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       z-index: 9999;
-      pointer-events: auto;
       touch-action: none;
+      pointer-events: auto;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
     }
-    #joyKnob {
-      width: 44px;
-      height: 44px;
+
+    #joystickKnob {
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1);
-      border: 2px solid #0f172a;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.45);
-      pointer-events: none;
+      border: 2px solid rgba(15, 23, 42, 0.5);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
       transform: translate(0px, 0px);
+      pointer-events: none;
     }
-    /* Sprung-Button unten rechts */
+
+    /* Sprung-Button (unten rechts, isoliert, höchste Ebene) */
     #jumpBtn {
       position: fixed;
+      bottom: max(22px, env(safe-area-inset-bottom));
       right: max(18px, env(safe-area-inset-right));
-      bottom: max(18px, env(safe-area-inset-bottom));
-      width: 74px;
-      height: 74px;
+      width: 78px;
+      height: 78px;
       border-radius: 50%;
-      background: linear-gradient(180deg, #38bdf8, #0284c7);
-      border: 3px solid #ffffff;
-      color: #ffffff;
-      font-size: 28px;
-      font-weight: 700;
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.9), rgba(148, 163, 184, 0.72));
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      z-index: 9999;
+      touch-action: none;
+      pointer-events: auto;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 9999;
-      pointer-events: auto;
-      touch-action: none;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45), inset 0 3px 0 rgba(255,255,255,0.5);
+      font-size: 28px;
+      color: #0f172a;
+      cursor: pointer;
     }
     #jumpBtn:active {
       transform: scale(0.92);
     }
-    /* Modals immer exakt mittig zentriert */
+
+    /* Modals & Hauptmenü */
     .modal-overlay {
       position: fixed;
       inset: 0;
+      z-index: 500;
       background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 5000;
-      display: none;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
       pointer-events: auto;
     }
-    .modal-overlay.open {
-      display: flex;
-    }
+
     .modal-card {
-      width: min(640px, 94vw);
-      max-height: 86dvh;
+      width: min(560px, 94vw);
+      max-height: 88dvh;
       overflow-y: auto;
-      background: linear-gradient(180deg, #1e293b, #0f172a);
-      border: 3px solid rgba(255,255,255,0.25);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 22px;
       padding: 18px;
-      color: #f8fafc;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      pointer-events: auto;
     }
-    /* Zuckerstangen Buttons im Hauptmenü */
-    .candy-btn {
-      background: repeating-linear-gradient(
-        -45deg,
-        #dc2626,
-        #dc2626 14px,
-        #ffffff 14px,
-        #ffffff 28px
-      );
-      border: 4px solid #fef08a;
-      border-radius: 20px;
-      padding: 5px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-      cursor: pointer;
-      transition: transform 0.12s ease;
-    }
-    .candy-btn:active {
-      transform: scale(0.95);
-    }
-    .candy-inner {
-      background: linear-gradient(180deg, #16a34a, #15803d);
-      border-radius: 13px;
-      padding: 10px 26px;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 18px;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-      letter-spacing: 0.5px;
-    }
-    .candy-inner.blue {
-      background: linear-gradient(180deg, #2563eb, #1d4ed8);
-    }
-    /* Lichterkette */
-    .lights-bar {
-      position: fixed;
+
+    /* Weihnachtliche Lichterkette im Hauptmenü */
+    .fairy-lights {
+      position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 28px;
+      height: 36px;
       display: flex;
       justify-content: space-around;
-      align-items: center;
+      align-items: flex-start;
       pointer-events: none;
-      z-index: 210;
+      z-index: 2;
+      border-top: 2px solid rgba(30, 41, 59, 0.8);
     }
     .bulb {
-      width: 14px;
-      height: 18px;
+      width: 12px;
+      height: 16px;
       border-radius: 50%;
-      animation: twinkle 1.2s infinite alternate;
-      box-shadow: 0 0 12px currentColor;
+      margin-top: 4px;
+      animation: twinkle 1.6s infinite alternate ease-in-out;
     }
+    .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 12px #ef4444; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #facc15; box-shadow: 0 0 12px #facc15; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #22c55e; box-shadow: 0 0 12px #22c55e; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation-delay: 1.2s; }
+
     @keyframes twinkle {
-      0% { opacity: 0.65; transform: scale(0.9); }
-      100% { opacity: 1; transform: scale(1.15); }
+      0% { opacity: 0.45; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.12); }
     }
-    /* Toast Benachrichtigung */
+
+    /* Toast Nachricht */
     #toastBox {
       position: fixed;
-      top: calc(76px + env(safe-area-inset-top));
+      top: max(68px, calc(env(safe-area-inset-top) + 60px));
       left: 50%;
       transform: translateX(-50%);
-      z-index: 9000;
+      z-index: 900;
       pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
+      transition: opacity 0.25s ease;
     }
-    .toast {
-      background: rgba(15, 23, 42, 0.92);
-      color: #fef08a;
-      border: 2px solid #facc15;
-      border-radius: 999px;
-      padding: 6px 16px;
-      font-weight: 700;
-      font-size: 13px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
-      white-space: nowrap;
-    }
-    /* Hochformat-Hinweis Overlay */
+
+    /* Hochformat-Hinweis */
     #rotateOverlay {
       position: fixed;
       inset: 0;
       z-index: 10000;
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #ffffff;
+      background: rgba(15, 23, 42, 0.96);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -298,255 +308,317 @@
       padding: 24px;
       pointer-events: auto;
     }
-    @media (orientation: portrait) and (max-width: 900px) {
-      #rotateOverlay:not(.dismissed) {
+
+    @media (orientation: portrait) {
+      #rotateOverlay.active-portrait {
         display: flex;
       }
     }
-    @media (orientation: landscape) and (max-height: 460px) {
-      #hudLeftMenu button,
-      #hudRightMenu button {
-        width: 38px !important;
-        height: 38px !important;
-        font-size: 16px !important;
-      }
-      #hudRightMenu { top: calc(96px + env(safe-area-inset-top)); }
-      #touchJoystick { width: 92px; height: 92px; }
-      #joyKnob { width: 38px; height: 38px; }
-      #jumpBtn { width: 62px; height: 62px; font-size: 22px; }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .round-hud-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      position: relative;
+    }
+
+    .top-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    input[type="text"] {
+      pointer-events: auto;
+      user-select: text;
+      -webkit-user-select: text;
     }
   </style>
 </head>
 <body>
-  <!-- 3D Canvas -->
+  <!-- 3D WebGL Canvas -->
   <canvas id="gameCanvas"></canvas>
 
   <!-- Hochformat-Hinweis -->
-  <div id="rotateOverlay">
-    <div class="text-6xl mb-4 animate-bounce">📱🔄</div>
-    <h2 class="text-2xl font-extrabold mb-2">Bitte ins Querformat drehen!</h2>
-    <p class="text-slate-300 text-sm mb-6 max-w-xs">Für die beste Sicht auf den riesigen 3D-Rasen und optimale Joystick-Steuerung drehe dein Gerät quer.</p>
-    <button onclick="dismissRotateOverlay()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-3 rounded-2xl border-2 border-white shadow-lg">
+  <div id="rotateOverlay" class="active-portrait">
+    <div class="text-5xl mb-3">📱🔄</div>
+    <h2 class="text-xl font-black text-white mb-2">Bitte ins Querformat drehen</h2>
+    <p class="text-slate-300 text-sm mb-5 max-w-xs">
+      Für die beste Sicht auf den 360×360 Garten und bequeme Steuerung empfiehlt sich das Querformat.
+    </p>
+    <button id="btnPlayAnyway" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg cursor-pointer">
       Trotzdem spielen
     </button>
   </div>
 
-  <!-- Toast Nachrichten -->
-  <div id="toastBox"></div>
+  <!-- Toast Benachrichtigung -->
+  <div id="toastBox" class="opacity-0">
+    <div id="toastText" class="glass-panel px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-white whitespace-nowrap"></div>
+  </div>
 
-  <!-- WEIHNACHTLICHES HAUPTMENÜ -->
-  <div id="mainMenu" class="fixed inset-0 flex flex-col items-center justify-center p-4" style="background: radial-gradient(circle at center, rgba(15,23,42,0.28), rgba(2,6,23,0.72)); z-index: 200;">
-    <div class="lights-bar" id="lightsBar"></div>
-    <div class="text-center mb-4">
-      <div class="inline-flex items-center gap-2 bg-black/60 border border-emerald-400/60 rounded-full px-3 py-1 text-xs font-bold text-white mb-2">
+  <!-- Hauptmenü Overlay -->
+  <div id="mainMenu" class="modal-overlay">
+    <div class="fairy-lights">
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    </div>
+    <div class="modal-card text-center max-w-lg relative overflow-hidden">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold mb-2">
         <span class="cloud-status-dot w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
         <span id="menuCloudText">Lokal bereit</span>
       </div>
-      <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-wide" style="text-shadow: 0 5px 0 #14532d, 0 10px 25px rgba(0,0,0,0.6);">
-        🌿 GRAS-SCHNITT<br class="sm:hidden"> <span class="text-yellow-300">SIMULATOR PRO 3D</span>
+      <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow">
+        🌿 GRAS-SCHNITT SIMULATOR <span class="text-emerald-400">PRO 3D</span>
       </h1>
-      <p class="text-emerald-200 font-bold text-sm mt-1">1.000.000 Gras-Ziel • $0.25 / Halm • 180×180 Welten</p>
-    </div>
+      <p class="text-slate-200/90 font-medium text-xs sm:text-sm mt-2 mb-5">
+        Realistic Edition • 16 Welten (360×360) • 10.000.000 Gras-Ziel • $0.05 / Halm
+      </p>
 
-    <div class="flex flex-wrap items-center justify-center gap-4 mb-5">
-      <button onclick="startGame('solo')" class="candy-btn">
-        <div class="candy-inner">🪓 SOLO-MÄHEN</div>
-      </button>
-      <button onclick="openCrewLobby()" class="candy-btn">
-        <div class="candy-inner blue">👥 CREW-RASENMÄHER</div>
-      </button>
-    </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <button id="btnStartSolo" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 font-black text-sm sm:text-base shadow-lg hover:brightness-110 active:scale-95 transition cursor-pointer">
+          ▶️ SOLO-MÄHEN
+        </button>
+        <button id="btnOpenCrew" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-600 text-white font-black text-sm sm:text-base shadow-lg hover:brightness-110 active:scale-95 transition cursor-pointer">
+          👥 CREW-RASENMÄHER
+        </button>
+      </div>
 
-    <div class="flex flex-wrap items-center justify-center gap-2">
-      <button onclick="openModal('modalLevels')" class="hud-btn bg-emerald-600/95 text-white border-2 border-white rounded-xl px-4 py-2 font-bold text-sm">🗺️ Welten</button>
-      <button onclick="openModal('modalCloud')" class="hud-btn bg-sky-600/95 text-white border-2 border-white rounded-xl px-4 py-2 font-bold text-sm">☁️ Cloud & Rangliste</button>
-      <button onclick="openModal('modalGarage')" class="hud-btn bg-amber-600/95 text-white border-2 border-white rounded-xl px-4 py-2 font-bold text-sm">🏠 Garage</button>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button id="btnMenuWorlds" class="glass-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white">🗺️ 16 Welten</button>
+        <button id="btnMenuCloud" class="glass-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white">☁️ Cloud & Bestenliste</button>
+        <button id="btnMenuTrophies" class="glass-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white">🏆 Trophäen</button>
+      </div>
     </div>
   </div>
 
-  <!-- AKTIVES INGAME-HUD -->
-  <div id="gameHud">
-    <!-- Oben Links: 5 kompakte Icon-Buttons in einer Reihe -->
+  <!-- Aktives Spiel-HUD -->
+  <div id="hudLayer" class="hidden">
+    <!-- Oben Links: 5 kompakte Icon-Buttons nebeneinander -->
     <div id="hudTopLeft">
-      <button id="btnCamMode" class="hud-btn bg-sky-600/90 text-white border-2 border-white/80 rounded-full px-2.5 h-9 font-bold text-[10px] shrink-0 flex items-center justify-center" title="Kamera">3RD</button>
-      <button id="btnDayNight" class="hud-btn bg-amber-500/90 text-[#072212] border-2 border-white/80 rounded-full w-9 h-9 font-bold text-sm shrink-0 flex items-center justify-center" title="Tag/Nacht">🌞</button>
-      <button id="btnWeather" class="hud-btn bg-indigo-600/90 text-white border-2 border-white/80 rounded-full w-9 h-9 font-bold text-sm shrink-0 flex items-center justify-center" title="Wetter">❄️</button>
-      <button id="btnMute" class="hud-btn bg-black/70 text-white border-2 border-white/60 rounded-full w-9 h-9 font-bold text-sm shrink-0 flex items-center justify-center" title="Ton">🔊</button>
-      <button onclick="openModal('modalCloud')" class="hud-btn bg-black/70 text-white border-2 border-emerald-400/80 rounded-full w-9 h-9 shrink-0 flex items-center justify-center" title="Cloud-Status">
+      <button id="btnCamToggle" class="glass-btn top-icon-btn" title="Kamera Ego/3rd-Person">🎥</button>
+      <button id="btnDayNight" class="glass-btn top-icon-btn" title="Tag/Nacht">☀️</button>
+      <button id="btnWeather" class="glass-btn top-icon-btn" title="Wetter">🌤️</button>
+      <button id="btnSound" class="glass-btn top-icon-btn" title="Sound">🔊</button>
+      <button id="btnCloudDot" class="glass-btn top-icon-btn" title="Cloud-Status">
         <span class="cloud-status-dot w-3 h-3 rounded-full bg-emerald-400 inline-block"></span>
       </button>
     </div>
 
-    <!-- Oben Mitte: Weltname, verbleibendes Gras & Fortschritt -->
-    <div id="hudTopCenter">
-      <div id="hudWorldName" class="text-xs sm:text-sm font-extrabold text-white tracking-wider uppercase">HINTERHOF-WINTER</div>
-      <div id="hudGrassLeft" class="text-xl sm:text-3xl font-extrabold text-lime-300 leading-none">1,000,000</div>
-      <div class="flex items-center gap-2 mt-1">
-        <div class="w-36 sm:w-52 h-3 bg-black/65 border-2 border-white/70 rounded-full overflow-hidden">
-          <div id="hudProgressBar" class="h-full bg-gradient-to-r from-lime-400 to-emerald-500 transition-all duration-150" style="width: 0%"></div>
-        </div>
-        <span id="hudProgressText" class="text-xs font-extrabold text-white">0%</span>
+    <!-- Oben Mitte: Weltname, 10M Gras-Zähler & Fortschritt -->
+    <div id="hudTopCenter" class="glass-panel">
+      <div id="hudWorldName" class="text-[10px] sm:text-xs font-bold text-slate-200 tracking-widest uppercase">HINTERHOF-WINTER</div>
+      <div id="hudGrassLeft" class="text-xl sm:text-2xl font-black text-emerald-300 leading-tight">10,000,000</div>
+      <div class="w-full h-2 bg-slate-900/80 rounded-full overflow-hidden mt-1 border border-white/15">
+        <div id="hudProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-lime-300 transition-all duration-150" style="width: 0%;"></div>
       </div>
-      <button id="crewHudBadge" onclick="openCrewLobby()" class="hidden pointer-events-auto mt-1 bg-sky-600/95 hover:bg-sky-500 text-white border border-white rounded-full px-3 py-0.5 text-[10px] sm:text-xs font-extrabold shadow">
-        👥 CREW: <span id="crewBadgeCode">-----</span> (<span id="crewBadgeCount">1</span> Spieler)
-      </button>
+      <div id="hudProgressPct" class="text-[10px] font-bold text-slate-300 mt-0.5">0%</div>
     </div>
 
-    <!-- Oben Rechts: Rang, Geld, $/Halm, Akku -->
+    <!-- Crew-Badge (nur sichtbar im Crew-Modus) -->
+    <div id="crewBadge" class="hidden glass-panel px-3 py-1 rounded-full flex items-center gap-2 text-[11px] font-bold text-sky-300">
+      <span id="crewBadgeText">CREW: ----- (1)</span>
+      <button id="btnCopyCrewHud" class="px-2 py-0.5 rounded bg-sky-500/30 text-white cursor-pointer">📋</button>
+      <button id="btnLeaveCrewHud" class="px-2 py-0.5 rounded bg-red-500/30 text-red-200 cursor-pointer">✕</button>
+    </div>
+
+    <!-- Boss-Event Banner -->
+    <div id="bossBanner" class="hidden glass-panel px-4 py-1.5 rounded-full border border-red-400/60 bg-red-950/70 text-center">
+      <div id="bossBannerText" class="text-xs font-black text-red-300">👹 RIESEN-UNKRAUT! 30s</div>
+    </div>
+
+    <!-- Oben Rechts: Rang, Geld, Wert/Halm & Akku -->
     <div id="hudTopRight">
+      <div class="flex items-center gap-2">
+        <div class="glass-panel px-2.5 py-1 rounded-xl text-right">
+          <div id="hudRankTitle" class="text-[9px] font-bold text-amber-300 uppercase">RANG 1</div>
+          <div id="hudRankName" class="text-[10px] font-bold text-white leading-none">Garten-Azubi</div>
+        </div>
+        <div class="glass-panel px-3 py-1.5 rounded-xl flex items-center gap-1.5 border-emerald-400/40">
+          <span class="text-sm">💵</span>
+          <span id="hudMoney" class="text-sm sm:text-base font-black text-emerald-300">$0.00</span>
+        </div>
+      </div>
       <div class="flex items-center gap-1.5">
-        <div id="hudRankBadge" class="bg-amber-500/95 border-2 border-white text-slate-900 rounded-xl px-2.5 py-0.5 text-[11px] font-extrabold shadow">
-          RANG 1 • Garten-Azubi
-        </div>
-        <div class="bg-slate-900/85 border-2 border-lime-400 text-yellow-300 rounded-xl px-3 py-0.5 text-sm sm:text-lg font-extrabold shadow">
-          <span id="hudMoney">$0.00</span>
-        </div>
-      </div>
-      <div class="flex items-center gap-1.5 text-[11px] font-extrabold">
-        <div class="bg-emerald-800/90 border border-lime-300 text-lime-200 rounded-full px-2.5 py-0.5">
-          <span id="hudPerBlade">$0.25</span> / Halm
-        </div>
-        <div class="bg-slate-900/85 border border-sky-400 text-sky-200 rounded-full px-2.5 py-0.5">
-          ⚡ <span id="hudFuel">100%</span>
+        <div id="hudBladeValue" class="glass-panel px-2.5 py-0.5 rounded-full text-[10px] font-bold text-lime-300">$0.05 / Halm</div>
+        <div class="glass-panel px-2.5 py-0.5 rounded-full text-[10px] font-bold text-amber-300 flex items-center gap-1">
+          ⚡ <span id="hudBattery">100%</span>
         </div>
       </div>
     </div>
 
-    <!-- Links: NUR 4 runde Buttons mit sauberem Abstand zum Joystick -->
+    <!-- Links: Nur 4 runde Buttons mit sauberem Abstand zum Touch-Joystick -->
     <div id="hudLeftMenu">
-      <button onclick="openModal('modalGarage')" class="hud-btn bg-sky-500 text-white border-2 border-white rounded-full w-11 h-11 flex items-center justify-center text-xl" title="Garage">🏠</button>
-      <button onclick="openModal('modalUpgrades')" class="hud-btn bg-emerald-500 text-white border-2 border-white rounded-full w-11 h-11 flex items-center justify-center text-xl" title="Verbesserungen">⬆️</button>
-      <button onclick="openModal('modalLevels')" class="hud-btn bg-teal-600 text-white border-2 border-white rounded-full w-11 h-11 flex items-center justify-center text-xl" title="Stufen & Welten">🗺️</button>
-      <button id="btnHome" class="hud-btn bg-slate-700 text-white border-2 border-white rounded-full w-11 h-11 flex items-center justify-center text-xl" title="Hauptmenü">🔙</button>
+      <button id="btnOpenGarage" class="glass-btn round-hud-btn" title="Garage & Skins">🏠</button>
+      <button id="btnOpenUpgrades" class="glass-btn round-hud-btn" title="Verbesserungen">⬆️</button>
+      <button id="btnOpenWorlds" class="glass-btn round-hud-btn" title="Stufen / 16 Welten">🗺️</button>
+      <button id="btnBackMenu" class="glass-btn round-hud-btn" title="Hauptmenü">🚪</button>
     </div>
 
-    <!-- Rechts: 4 runde Buttons unter Geld/Rang/Akku -->
+    <!-- Rechts: Vertikale Leiste unter Geld-/Rang-/Akku-Block -->
     <div id="hudRightMenu">
-      <button onclick="openModal('modalMissions')" class="hud-btn bg-amber-500 text-white border-2 border-white rounded-full w-11 h-11 flex items-center justify-center text-xl" title="Missionen">🏆</button>
-      <button onclick="openModal('modalGifts')" class="hud-btn bg-fuchsia-600 text-white border-2 border-white rounded-full w-11 h-11 flex items-center justify-center text-xl" title="Geschenke">🎁</button>
-      <button onclick="openModal('modalSpin')" class="hud-btn relative bg-rose-500 text-white border-2 border-white rounded-full w-11 h-11 flex items-center justify-center text-xl" title="Glücksrad">
+      <button id="btnOpenMissions" class="glass-btn round-hud-btn" title="Missionen">🏆</button>
+      <button id="btnOpenGifts" class="glass-btn round-hud-btn" title="Geschenke">🎁</button>
+      <button id="btnOpenWheel" class="glass-btn round-hud-btn" title="Glücksrad">
         🎡
-        <span id="spinBadge" class="absolute -top-1 -right-1 w-4 h-4 bg-red-600 border border-white rounded-full text-[10px] font-extrabold flex items-center justify-center">!</span>
+        <span id="wheelBadge" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center">!</span>
       </button>
-      <button onclick="openModal('modalCloud')" class="hud-btn bg-sky-600 text-white border-2 border-white rounded-full w-11 h-11 flex items-center justify-center text-xl" title="Cloud & Bestenliste">☁️</button>
+      <button id="btnOpenCloud" class="glass-btn round-hud-btn" title="Cloud & Bestenliste">☁️</button>
     </div>
 
-    <!-- Unten Mitte: Combo + Grasbeutel + LKW Hinweis -->
+    <!-- Unten Mitte: Beutel-Anzeige + Hinweis (KEIN Verkaufen-Button im HUD) -->
     <div id="hudBottomCenter">
-      <div id="turboBadge" class="hidden bg-orange-500 border-2 border-yellow-200 text-white font-extrabold text-xs px-3 py-0.5 rounded-full animate-pulse">
-        🔥 TURBO-BOOST 2× GELD & SPEED!
+      <div class="glass-panel rounded-full p-1 relative overflow-hidden h-7 border border-emerald-400/40">
+        <div id="hudBagBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-150" style="width: 0%;"></div>
+        <div class="absolute inset-0 flex items-center justify-center text-[11px] font-black text-white drop-shadow">
+          <span id="hudBagText">0 / 2,500</span>
+        </div>
       </div>
-      <div class="w-full h-2.5 bg-black/60 border border-white/50 rounded-full overflow-hidden">
-        <div id="comboBar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-100" style="width: 0%"></div>
-      </div>
-      <div class="relative w-full h-7 bg-slate-900/90 border-2 border-lime-400 rounded-full overflow-hidden flex items-center justify-center">
-        <div id="bagBar" class="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-100" style="width: 0%"></div>
-        <span id="bagText" class="relative z-10 text-xs font-extrabold text-white" style="text-shadow: 0 1px 3px #000">0 / 18,000</span>
-      </div>
-      <div class="text-[11px] font-bold text-white/95" style="text-shadow: 0 1px 3px #000">
-        🚚 Verkauf & Akku nur am Kompost-LKW
+      <div class="text-[10px] sm:text-[11px] font-bold text-slate-200 drop-shadow mt-1">
+        🚚 Verkauf &amp; Akku nur am Kompost-LKW
       </div>
     </div>
 
-    <!-- Touch Joystick unten links -->
+    <!-- Touch-Steuerung (unten links & unten rechts) -->
     <div id="touchJoystick">
-      <div id="joyKnob"></div>
+      <div id="joystickKnob"></div>
     </div>
-
-    <!-- Sprung-Button unten rechts -->
     <button id="jumpBtn" aria-label="Springen">⬆️</button>
   </div>
 
-  <!-- MODAL: GARAGE -->
-  <div id="modalGarage" class="modal-overlay">
+  <!-- MODAL: Verbesserungen -->
+  <div id="modalUpgrades" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xl font-extrabold text-sky-300">🏠 GARAGE & WERKZEUGE</h2>
-        <button onclick="closeAllModals()" class="bg-red-500 text-white font-bold px-3 py-1 rounded-xl border border-white">✕</button>
+        <h2 class="text-lg font-black text-white">⬆️ Verbesserungen</h2>
+        <button data-close="modalUpgrades" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
       </div>
-      <div class="flex gap-2 mb-3">
-        <button onclick="switchGarageTab('tools')" class="flex-1 bg-sky-600 text-white font-bold py-1.5 rounded-xl text-sm border border-white/40">Werkzeuge</button>
-        <button onclick="switchGarageTab('skins')" class="flex-1 bg-purple-600 text-white font-bold py-1.5 rounded-xl text-sm border border-white/40">Skins</button>
-        <button onclick="switchGarageTab('pets')" class="flex-1 bg-emerald-600 text-white font-bold py-1.5 rounded-xl text-sm border border-white/40">Mäh-Roboter</button>
-      </div>
-      <div id="garageContent" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <div id="upgradesList" class="space-y-2"></div>
     </div>
   </div>
 
-  <!-- MODAL: VERBESSERUNGEN -->
-  <div id="modalUpgrades" class="modal-overlay">
+  <!-- MODAL: Garage & Skins & Mäh-Roboter -->
+  <div id="modalGarage" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xl font-extrabold text-emerald-300">⬆️ VERBESSERUNGEN</h2>
-        <button onclick="closeAllModals()" class="bg-red-500 text-white font-bold px-3 py-1 rounded-xl border border-white">✕</button>
+        <h2 class="text-lg font-black text-white">🏠 Garage, Skins &amp; Roboter</h2>
+        <button data-close="modalGarage" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
       </div>
-      <div id="upgradesContent" class="grid grid-cols-1 gap-2 mb-3"></div>
-      <div class="bg-purple-900/60 border-2 border-purple-400 rounded-2xl p-3 flex items-center justify-between gap-3">
-        <div>
-          <div class="font-extrabold text-purple-200">♻️ Wiedergeburt (Stufe <span id="rebirthCount">0</span>)</div>
-          <div class="text-xs text-purple-100">Setzt Geld zurück für dauerhaft +50% Geld pro Halm!</div>
-        </div>
-        <button id="btnRebirth" onclick="doRebirth()" class="bg-purple-500 hover:bg-purple-400 text-white font-extrabold px-4 py-2 rounded-xl border-2 border-white text-xs shrink-0">$50,000</button>
-      </div>
+      <h3 class="text-xs font-bold text-slate-300 uppercase mb-2">Werkzeug-Skins (6)</h3>
+      <div id="skinsList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4"></div>
+      <h3 class="text-xs font-bold text-slate-300 uppercase mb-2">Autonome Mäh-Roboter (3)</h3>
+      <div id="robotsList" class="space-y-2"></div>
     </div>
   </div>
 
-  <!-- MODAL: STUFEN / WELTEN -->
-  <div id="modalLevels" class="modal-overlay">
+  <!-- MODAL: 16 Welten -->
+  <div id="modalWorlds" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xl font-extrabold text-teal-300">🗺️ WELTEN WÄHLEN (180×180)</h2>
-        <button onclick="closeAllModals()" class="bg-red-500 text-white font-bold px-3 py-1 rounded-xl border border-white">✕</button>
+        <h2 class="text-lg font-black text-white">🗺️ 16 Welten (360×360)</h2>
+        <button data-close="modalWorlds" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
       </div>
-      <div id="levelsContent" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <div id="worldsList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
     </div>
   </div>
 
-  <!-- MODAL: MISSIONEN -->
-  <div id="modalMissions" class="modal-overlay">
+  <!-- MODAL: Missionen -->
+  <div id="modalMissions" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xl font-extrabold text-amber-300">🏆 MISSIONEN</h2>
-        <button onclick="closeAllModals()" class="bg-red-500 text-white font-bold px-3 py-1 rounded-xl border border-white">✕</button>
+        <h2 class="text-lg font-black text-white">🏆 Missionen</h2>
+        <button data-close="modalMissions" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
       </div>
-      <div id="missionsContent" class="grid grid-cols-1 gap-2"></div>
+      <div id="missionsList" class="space-y-2"></div>
     </div>
   </div>
 
-  <!-- MODAL: GESCHENKE -->
-  <div id="modalGifts" class="modal-overlay">
+  <!-- MODAL: Geschenke -->
+  <div id="modalGifts" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xl font-extrabold text-fuchsia-300">🎁 TÄGLICHE GESCHENKE</h2>
-        <button onclick="closeAllModals()" class="bg-red-500 text-white font-bold px-3 py-1 rounded-xl border border-white">✕</button>
+        <h2 class="text-lg font-black text-white">🎁 Geschenke</h2>
+        <button data-close="modalGifts" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
       </div>
-      <div id="giftsContent" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      <div id="giftsList" class="space-y-2"></div>
     </div>
   </div>
 
-  <!-- MODAL: GLÜCKSRAD -->
-  <div id="modalSpin" class="modal-overlay">
+  <!-- MODAL: Glücksrad -->
+  <div id="modalWheel" class="modal-overlay hidden">
     <div class="modal-card text-center">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xl font-extrabold text-rose-300">🎡 GRATIS-GLÜCKSRAD</h2>
-        <button onclick="closeAllModals()" class="bg-red-500 text-white font-bold px-3 py-1 rounded-xl border border-white">✕</button>
+        <h2 class="text-lg font-black text-white">🎡 Gratis-Glücksrad</h2>
+        <button data-close="modalWheel" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
       </div>
-      <div id="spinWheelVisual" class="w-40 h-40 mx-auto rounded-full border-4 border-yellow-300 flex items-center justify-center text-5xl mb-3 shadow-lg transition-transform duration-[2200ms] ease-out" style="background: conic-gradient(#ef4444 0 90deg, #facc15 90deg 180deg, #22c55e 180deg 270deg, #3b82f6 270deg 360deg);">
-        🎯
+      <div id="wheelDisplay" class="w-40 h-40 mx-auto rounded-full border-4 border-amber-400 bg-gradient-to-tr from-slate-800 via-emerald-900 to-amber-900 flex items-center justify-center text-4xl shadow-2xl mb-4 transition-transform duration-[2200ms] ease-out">
+        🎁
       </div>
-      <div id="spinStatus" class="text-sm font-bold text-amber-200 mb-3">Bereit zum Drehen!</div>
-      <button id="btnDoSpin" onclick="doSpinWheel()" class="bg-rose-500 hover:bg-rose-600 text-white font-extrabold px-6 py-2.5 rounded-2xl border-2 border-white shadow-lg">
-        Jetzt drehen!
+      <div id="wheelStatus" class="text-xs font-bold text-slate-300 mb-3">Bereit für einen kostenlosen Dreh!</div>
+      <button id="btnSpinWheel" class="px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg cursor-pointer">
+        🎰 JETZT DREHEN
       </button>
     </div>
   </div>
 
-  <!-- MODAL: CLOUD & BESTENLISTE -->
-  <div id="modalCloud" class="modal-overlay">
+  <!-- MODAL: Trophäen-Podest -->
+  <div id="modalTrophies" class="modal-overlay hidden">
+    <div class="modal-card text-center">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-black text-white">🏆 Trophäen-Podest</h2>
+        <button data-close="modalTrophies" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
+      </div>
+      <div id="trophiesContent" class="grid grid-cols-3 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Crew-Multiplayer Lobby (OHNE KI-Bots) -->
+  <div id="modalCrew" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xl font-extrabold text-sky-300">☁️ CLOUD & BESTENLISTE</h2>
-        <button onclick="closeAllModals()" class="bg-red-500 text-white font-bold px-3 py-1 rounded-xl border border-white">✕</button>
+        <h2 class="text-lg font-black text-white">👥 Crew-Multiplayer (Code-System)</h2>
+        <button data-close="modalCrew" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 mb-3">
+        Spiele mit echten Freunden über einen 5-stelligen Raum-Code (keine KI-Bots). Für Online-Sync muss eine Firebase-RTDB-URL in der Cloud aktiv sein.
+      </p>
+      <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-3 mb-3 space-y-2">
+        <button id="btnCreateCrew" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">
+          ➕ NEUE CREW ERSTELLEN
+        </button>
+        <div id="createdCrewBox" class="hidden flex items-center justify-between bg-slate-900 rounded-lg px-3 py-2">
+          <span class="text-xs text-slate-300">Dein Code: <strong id="createdCrewCode" class="text-sky-300 text-sm tracking-widest">-----</strong></span>
+          <button id="btnCopyCrewCode" class="px-2.5 py-1 rounded bg-sky-500 text-white text-xs font-bold cursor-pointer">Kopieren</button>
+        </div>
+      </div>
+      <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-3 space-y-2">
+        <label class="text-xs font-bold text-slate-300">Mit 5-stelligem Code beitreten:</label>
+        <div class="flex gap-2">
+          <input id="inputJoinCrewCode" type="text" maxlength="5" placeholder="z.B. A7K9M" class="flex-1 bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-white font-mono text-sm uppercase" />
+          <button id="btnJoinCrew" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-white font-black text-sm cursor-pointer">Beitreten</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Cloud & Top-10-Bestenliste -->
+  <div id="modalCloud" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-black text-white">☁️ Cloud &amp; Bestenliste</h2>
+        <button data-close="modalCloud" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
       </div>
       <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-3 mb-3 space-y-2 text-xs">
         <div class="flex items-center gap-2">
@@ -560,246 +632,212 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
             <label class="text-slate-300 font-bold">Spielername:</label>
-            <input id="inputPlayerName" type="text" maxlength="16" class="w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-white font-bold" />
+            <input id="inputPlayerName" type="text" maxlength="16" class="w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-white text-xs" />
           </div>
           <div>
-            <label class="text-slate-300 font-bold">Spieler-ID (Geräte-Sync):</label>
-            <input id="inputPlayerId" type="text" class="w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+            <label class="text-slate-300 font-bold">Deine ID:</label>
+            <div id="cloudPlayerId" class="mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-300 font-mono text-[11px]">-</div>
           </div>
         </div>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button onclick="cloudSave(true)" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg border border-white/40">💾 Speichern</button>
-          <button onclick="cloudLoad(true)" class="bg-sky-600 text-white font-bold px-3 py-1.5 rounded-lg border border-white/40">🔄 Laden</button>
-          <button onclick="loadLeaderboard()" class="bg-amber-600 text-white font-bold px-3 py-1.5 rounded-lg border border-white/40">🏆 Bestenliste</button>
+        <div class="flex gap-2 pt-1">
+          <button id="btnCloudSaveNow" class="flex-1 py-2 rounded-lg bg-emerald-500 text-slate-950 font-black cursor-pointer">Speichern</button>
+          <button id="btnCloudLoadNow" class="flex-1 py-2 rounded-lg bg-sky-500 text-white font-black cursor-pointer">Laden</button>
         </div>
       </div>
-      <div class="font-extrabold text-sm text-amber-300 mb-2">Top 10 Spieler</div>
+      <h3 class="text-xs font-bold text-slate-300 uppercase mb-2">Top-10 Bestenliste</h3>
       <div id="leaderboardList" class="space-y-1.5 text-xs"></div>
     </div>
   </div>
 
-  <!-- MODAL: CREW-LOBBY (Echter Multiplayer ohne KI) -->
-  <div id="modalCrew" class="modal-overlay">
-    <div class="modal-card text-center">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xl font-extrabold text-sky-300">👥 CREW-LOBBY (Echter Multiplayer)</h2>
-        <button onclick="closeAllModals()" class="bg-red-500 text-white font-bold px-3 py-1 rounded-xl border border-white">✕</button>
-      </div>
-      <p class="text-xs text-slate-300 mb-3">Spiele mit echten Freunden über einen 5-stelligen Raum-Code auf derselben 3D-Map (ohne KI-Bots)!</p>
-
-      <div id="crewActiveBox" class="hidden bg-sky-900/60 border-2 border-sky-400 rounded-2xl p-3 mb-3">
-        <div class="text-xs text-sky-200 font-bold">Aktiver Crew-Code</div>
-        <div class="text-3xl font-extrabold tracking-widest text-yellow-300 my-1" id="crewCodeDisplay">-----</div>
-        <div class="text-xs text-slate-200 mb-2">Spieler im Raum: <span id="crewPlayerCountText" class="font-bold text-lime-300">1</span></div>
-        <div class="flex flex-wrap justify-center gap-2">
-          <button onclick="copyCrewCode()" class="bg-emerald-500 text-white font-bold px-4 py-1.5 rounded-xl border border-white text-xs">📋 Code kopieren</button>
-          <button onclick="leaveCrewRoom()" class="bg-red-600 text-white font-bold px-4 py-1.5 rounded-xl border border-white text-xs">🚪 Crew verlassen</button>
-        </div>
-      </div>
-
-      <div id="crewJoinCreateBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
-        <div class="bg-slate-800/90 border border-emerald-400/60 rounded-2xl p-3 flex flex-col justify-between">
-          <div>
-            <div class="font-extrabold text-emerald-300 mb-1">Option A: Neue Crew erstellen</div>
-            <div class="text-xs text-slate-300 mb-3">Erstellt einen 5-stelligen Code in der Cloud und startet die gewählte Welt.</div>
-          </div>
-          <button onclick="createCrewRoom()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl border-2 border-white text-sm">
-            ➕ CREW ERSTELLEN
-          </button>
-        </div>
-        <div class="bg-slate-800/90 border border-sky-400/60 rounded-2xl p-3 flex flex-col justify-between">
-          <div>
-            <div class="font-extrabold text-sky-300 mb-1">Option B: Mit Code beitreten</div>
-            <input id="inputCrewCode" type="text" maxlength="5" placeholder="Z.B. A7K9M" class="w-full bg-slate-900 border border-sky-400 rounded-xl px-3 py-2 text-center text-lg font-extrabold tracking-widest uppercase text-white mb-2" />
-          </div>
-          <button onclick="joinCrewRoom()" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-extrabold py-2.5 rounded-xl border-2 border-white text-sm">
-            🚀 BEITRETEN
-          </button>
-        </div>
-      </div>
-      <div id="crewStatusMsg" class="text-xs font-bold text-amber-300 mt-3 min-h-[16px]"></div>
-    </div>
-  </div>
-
-  <!-- MODAL: LEVEL ABGESCHLOSSEN -->
-  <div id="modalLevelComplete" class="modal-overlay">
+  <!-- MODAL: Welt abgeschlossen -->
+  <div id="modalLevelComplete" class="modal-overlay hidden">
     <div class="modal-card text-center">
       <div class="text-6xl mb-2">🎉🏆</div>
-      <h2 class="text-2xl font-extrabold text-yellow-300 mb-1">WELT ABGESCHLOSSEN!</h2>
-      <p id="completeWorldText" class="text-slate-200 font-bold mb-3">1.000.000 Gras gemäht!</p>
-      <div class="bg-slate-800/80 border border-emerald-400 rounded-2xl p-3 mb-4 text-sm font-bold">
-        <div>Zeit: <span id="completeTimeText" class="text-emerald-300">00:00</span></div>
-        <div>Belohnung: <span id="completeRewardText" class="text-yellow-300">+$2,500</span></div>
-      </div>
-      <div class="flex justify-center gap-3">
-        <button onclick="returnToMenuFromComplete()" class="bg-emerald-500 text-white font-extrabold px-5 py-2.5 rounded-2xl border-2 border-white">
-          🏠 Zum Hauptmenü
-        </button>
-        <button onclick="closeAllModals(); openModal('modalLevels');" class="bg-sky-500 text-white font-extrabold px-5 py-2.5 rounded-2xl border-2 border-white">
-          🗺️ Andere Welt wählen
-        </button>
-      </div>
+      <h2 class="text-2xl font-black text-yellow-300 mb-1">WELT ABGESCHLOSSEN!</h2>
+      <p id="completeWorldText" class="text-slate-200 font-semibold mb-3">10.000.000 Gras gemäht!</p>
+      <div id="completeRewardText" class="text-emerald-300 font-black text-lg mb-5">+$2,500 Belohnung</div>
+      <button id="btnCompleteToMenu" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg cursor-pointer">
+        Zurück ins Hauptmenü
+      </button>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. GLOBALE KONSTANTEN & VARIABLEN (sauber oben deklariert)
+    // 1. GLOBALE KONSTANTEN & VARIABLEN (sauber ganz oben deklariert)
     // =========================================================================
-    let DEFAULT_CLOUD_URL = ''; // Optional: Firebase RTDB URL hier oder im Cloud-Menü eintragen
-    const STORAGE_KEY = 'grass_sim_pro_3d_save_v6';
-    const TARGET_GRASS = 1000000;
-    const WORLD_HALF = 86; // Riesige 180x180 Welt
-    const GRASS_FILL_RATE = 0.3;
-    const BASE_BLADE_VALUE = 0.25; // Exakt $0.25 Basiswert pro Grashalm
-    const TRUCK_POS = { x: 66, z: -64 };
+    let DEFAULT_CLOUD_URL = 'https://rasenmeaher-default-rtdb.europe-west1.firebasedatabase.app/'; // Leer lassen, damit der Nutzer in Koder seine Firebase-RTDB-URL eintragen kann
+    const STORAGE_KEY = 'grass_sim_pro_3d_realistic_v3';
+    const TARGET_GRASS = 10000000; // 10 Millionen Ziel
+    const GRASS_PER_BLADE = 10; // 1 abgemähtes 3D-Büschel = exakt 10 im Beutel & Fortschritt
+    const BASE_BLADE_VALUE = 0.05; // Exakt $0.05 / Halm beim Start-Trimmer ($0.50 pro Büschel)
+    const WORLD_HALF = 176; // 360x360 riesige Welten
+    const TRUCK_POSITIONS = [
+      { x: 0, z: 0, label: 'Mitte' },
+      { x: 132, z: -128, label: 'Ecke Nordost' },
+      { x: -132, z: -128, label: 'Ecke Nordwest' },
+      { x: 132, z: 128, label: 'Ecke Südost' },
+      { x: -132, z: 128, label: 'Ecke Südwest' }
+    ];
+    const GRASS_COUNT_PER_AXIS = 64; // 64x64 = 4096 Büschel (performant auf Mobile mit 60 FPS)
 
     const LEVELS = [
-      { id: 0, name: 'Hinterhof-Winter', sky: 0x87CEEB, ground: 0x4ade80, grass: 0x22c55e, reward: 2500, snow: true },
-      { id: 1, name: 'Korallenbucht-Resort', sky: 0x38bdf8, ground: 0xfde68a, grass: 0x10b981, reward: 4000, snow: false },
-      { id: 2, name: 'Fossil-Hügel', sky: 0xfb923c, ground: 0xd97706, grass: 0x84cc16, reward: 6000, snow: false },
-      { id: 3, name: 'Lantern County-Jahrmarkt', sky: 0x1e293b, ground: 0x334155, grass: 0x4ade80, reward: 9000, snow: false },
-      { id: 4, name: 'Glashaus-Gärten', sky: 0xa7f3d0, ground: 0x34d399, grass: 0x15803d, reward: 13000, snow: false },
-      { id: 5, name: 'Kupferleitungslager', sky: 0x94a3b8, ground: 0x78716c, grass: 0x65a30d, reward: 18000, snow: false }
-    ];
-
-    const TOOLS = [
-      { id: 0, name: 'Standard-Trimmer', price: 0, radius: 3.4, mult: 1.0, icon: '✂️' },
-      { id: 1, name: 'Profi-Trimmer', price: 450, radius: 4.5, mult: 1.4, icon: '🔋' },
-      { id: 2, name: 'Schubmäher', price: 1800, radius: 5.8, mult: 2.2, icon: '🛞' },
-      { id: 3, name: 'Aufsitzmäher', price: 12000, radius: 8.2, mult: 3.6, icon: '🚜' },
-      { id: 4, name: 'Null-Wender', price: 45000, radius: 11.2, mult: 6.0, icon: '🏎️' }
+      { id: 0, name: 'Hinterhof-Winter', sky: 0x8ec5e8, horizon: 0xe6f4fb, fog: 0xc2deed, ground: '#3e6e3a', stripe: '#345e31', grass: 0x39a94b, reward: 2500, snow: true },
+      { id: 1, name: 'Korallenbucht-Resort', sky: 0x4cc9f0, horizon: 0xdff8ff, fog: 0xaee6f7, ground: '#4a8f4d', stripe: '#3e7b41', grass: 0x38c172, reward: 3500, snow: false },
+      { id: 2, name: 'Fossil-Hügel', sky: 0xe2b887, horizon: 0xf9e5cb, fog: 0xe7cfa8, ground: '#78863b', stripe: '#687532', grass: 0x9aa842, reward: 4500, snow: false },
+      { id: 3, name: 'Lantern County-Jahrmarkt', sky: 0x5c7cfa, horizon: 0xdbe4ff, fog: 0xbac8ff, ground: '#3e7a44', stripe: '#326638', grass: 0x40c057, reward: 5500, snow: false },
+      { id: 4, name: 'Glashaus-Gärten', sky: 0x74c0fc, horizon: 0xe7f5ff, fog: 0xc5e4fb, ground: '#2f855a', stripe: '#276749', grass: 0x48bb78, reward: 6500, snow: false },
+      { id: 5, name: 'Kupferleitungslager', sky: 0xb08968, horizon: 0xf2e1d0, fog: 0xdcc5b0, ground: '#5c6b3c', stripe: '#4e5b32', grass: 0x7e9447, reward: 7500, snow: false },
+      { id: 6, name: 'Alpen-Tal', sky: 0x60a5fa, horizon: 0xe0f2fe, fog: 0xbae6fd, ground: '#3b7a3e', stripe: '#306633', grass: 0x4ade80, reward: 9000, snow: false },
+      { id: 7, name: 'Kirschblüten-Park', sky: 0xf9a8d4, horizon: 0xfdf2f8, fog: 0xfbcfe8, ground: '#4e8a4c', stripe: '#40743f', grass: 0x68c46a, reward: 10500, snow: false },
+      { id: 8, name: 'Wüsten-Oase', sky: 0xfbbf24, horizon: 0xfef3c7, fog: 0xfde68a, ground: '#9c8b46', stripe: '#87783b', grass: 0xb5a642, reward: 12000, snow: false },
+      { id: 9, name: 'Nebel-Moor', sky: 0x64748b, horizon: 0xcbd5e1, fog: 0x94a3b8, ground: '#375a45', stripe: '#2d4a39', grass: 0x477a58, reward: 14000, snow: false },
+      { id: 10, name: 'Lavendel-Felder', sky: 0xa78bfa, horizon: 0xede9fe, fog: 0xddd6fe, ground: '#4e6e48', stripe: '#405c3b', grass: 0x8b5cf6, reward: 16000, snow: false },
+      { id: 11, name: 'Nordlicht-Tundra', sky: 0x0f766e, horizon: 0x99f6e4, fog: 0x5eead4, ground: '#467068', stripe: '#395c55', grass: 0x2dd4bf, reward: 18000, snow: true },
+      { id: 12, name: 'Vulkan-Gärten', sky: 0x7f1d1d, horizon: 0xfca5a5, fog: 0x991b1b, ground: '#4a3f3a', stripe: '#3d342f', grass: 0x65a30d, reward: 21000, snow: false },
+      { id: 13, name: 'Bambus-Hain', sky: 0x34d399, horizon: 0xd1fae5, fog: 0xa7f3d0, ground: '#2d6a4f', stripe: '#245740', grass: 0x52b788, reward: 24000, snow: false },
+      { id: 14, name: 'Herbst-Wald', sky: 0xf97316, horizon: 0xffedd5, fog: 0xfed7aa, ground: '#785a32', stripe: '#634a28', grass: 0xd97706, reward: 28000, snow: false },
+      { id: 15, name: 'Himmels-Plateau', sky: 0x38bdf8, horizon: 0xf0f9ff, fog: 0xbae6fd, ground: '#469d72', stripe: '#38855f', grass: 0x6ee7b7, reward: 35000, snow: false }
     ];
 
     const SKINS = [
-      { id: 0, name: 'Standard', price: 0, color: 0x2563eb },
-      { id: 1, name: 'Gold', price: 1500, color: 0xfacc15 },
-      { id: 2, name: 'Neon-Grün', price: 3200, color: 0x4ade80 },
-      { id: 3, name: 'Chrom', price: 6000, color: 0xe2e8f0 },
-      { id: 4, name: 'Feuerrot', price: 9500, color: 0xef4444 },
-      { id: 5, name: 'Eisblau', price: 14000, color: 0x38bdf8 }
+      { id: 'classic', name: 'Standard-Trimmer', color: 0x22c55e, cost: 0 },
+      { id: 'cobalt', name: 'Kobalt-Pro', color: 0x3b82f6, cost: 1500 },
+      { id: 'gold', name: 'Gold-Edition', color: 0xfacc15, cost: 5000 },
+      { id: 'crimson', name: 'Turbo-Rot', color: 0xef4444, cost: 12000 },
+      { id: 'cyber', name: 'Neon-Cyber', color: 0x06b6d4, cost: 25000 },
+      { id: 'galaxy', name: 'Galaxie-Chrom', color: 0xa855f7, cost: 50000 }
     ];
 
-    const PET_PRICES = [0, 3500, 12000, 35000];
+    const ROBOT_DEFS = [
+      { id: 0, name: 'Mäh-Bot Alpha', cost: 2500, color: 0x38bdf8 },
+      { id: 1, name: 'Mäh-Bot Beta', cost: 7500, color: 0xf59e0b },
+      { id: 2, name: 'Mäh-Bot Gamma', cost: 18000, color: 0xec4899 }
+    ];
+
     const RANKS = [
-      { rank: 1, title: 'Garten-Azubi', need: 0 },
-      { rank: 2, title: 'Rasen-Profi', need: 5000 },
-      { rank: 3, title: 'Park-Meister', need: 50000 },
-      { rank: 4, title: 'Gras-Legende', need: 250000 }
+      { min: 0, name: 'Garten-Azubi' },
+      { min: 50000, name: 'Rasen-Profi' },
+      { min: 250000, name: 'Schnitt-Meister' },
+      { min: 1000000, name: 'Park-Direktor' },
+      { min: 5000000, name: 'Gras-Legende' },
+      { min: 20000000, name: 'Kaiser des Grüns' }
     ];
 
+    // Spielzustand
     let state = {
-      playerId: 'p_' + Math.random().toString(36).slice(2, 10),
-      playerName: 'Mäher-' + Math.floor(100 + Math.random() * 899),
-      cloudUrl: '',
       money: 0,
-      totalEarned: 0,
-      totalGrassMowed: 0,
       bag: 0,
-      fuel: 100,
-      currentLevelIndex: 0,
-      levelGrassLeft: TARGET_GRASS,
-      levelStartTime: Date.now(),
-      completedLevels: {},
-      bestTimes: {},
-      ownedTools: [0],
-      equippedTool: 0,
-      ownedSkins: [0],
-      equippedSkin: 0,
-      pets: 0,
-      upgrades: { bag: 1, speed: 1, money: 1, fuel: 1 },
-      rebirths: 0,
-      claimedGifts: {},
-      claimedMissions: {},
-      lastSpinTime: 0
+      cutCount: 0,
+      totalCutEver: 0,
+      battery: 100,
+      levelId: 0,
+      completedLevels: [],
+      upgrades: { radius: 1, speed: 1, bag: 1, value: 1 },
+      skin: 'classic',
+      ownedSkins: ['classic'],
+      robotsOwned: 0,
+      claimedGifts: [],
+      claimedMissions: [],
+      lastWheelSpin: 0,
+      playerName: 'Mäher-' + Math.floor(1000 + Math.random() * 9000),
+      playerId: 'p_' + Math.random().toString(36).slice(2, 10),
+      cloudUrl: ''
     };
 
-    // Three.js & Laufzeit-Variablen
-    let scene = null, camera = null, renderer = null, hemiLight = null, dirLight = null, ambLight = null;
-    let playerGroup = null, bagFillMesh = null, toolMesh = null, trophyMowerMesh = null, truckBeacon = null;
-    let grassInst = null, grassCount = 0, grassGrid = [], grassScale = [];
-    let specialTufts = [], petMeshes = [], snowPoints = null, rainPoints = null;
-    let bossMesh = null, bossHp = 0, bossTimer = 0;
-    let keys = {}, joyVec = { x: 0, y: 0 }, joyActive = false;
-    let isGameRunning = false, isFirstPerson = false, isNight = false, weatherMode = 0, isMuted = false;
-    let camYaw = 0, isDraggingCam = false, lastDragX = 0;
-    let playerPos = { x: 0, y: 0, z: 12 }, playerVelY = 0, isGrounded = true;
-    let combo = 0, turboTimer = 0, lastClock = 0;
-    let currentGarageTab = 'tools';
+    // Laufzeitvariablen
+    let gameActive = false;
+    let soundOn = true;
+    let isNight = false;
+    let weatherMode = 0; // 0 = klar, 1 = schnee/regen
+    let firstPerson = false;
+    let levelFinishedFlag = false;
+    let isSpinningWheel = false;
+    let crewCode = null;
+    let crewSyncTimer = null;
+    let crewPeers = {}; // { peerId: { group, name, lastSeen } }
     let audioCtx = null;
 
-    // Crew Multiplayer Variablen
-    let isCrewMode = false;
-    let crewCode = null;
-    let crewCutCount = 0;
-    let crewSyncTimer = null;
-    let crewPeers = {};
+    // Three.js Objekte
+    let scene, camera, renderer, dirLight, ambientLight, hemiLight, skyMat;
+    let playerGroup, playerTankFill, mowerHead, groundMesh;
+    let houseWindows = [];
+    let truckBeacons = [];
+    let truckLightBeams = [];
+    let grassInstA, grassInstB;
+    let grassGrid = [];
+    let robotMeshes = [];
+    let particleSystem = null;
+    let bossMesh = null;
+    let bossActive = false;
+    let bossTimer = 0;
+    let bossCooldown = 45;
+
+    // Steuerung
+    const keys = {};
+    let joyVec = { x: 0, y: 0 };
+    let joyPointerId = null;
+    let camYaw = 0;
+    let camPitch = 0.42;
+    let dragCamId = null;
+    let lastDragX = 0;
+    let lastDragY = 0;
+    let playerVelY = 0;
+    let isGrounded = true;
 
     // =========================================================================
-    // 2. HILFSFUNKTIONEN
+    // 2. HILFSFUNKTIONEN (Speichern, Sound, Toast, Werte)
     // =========================================================================
-    function formatNum(n) { return Math.floor(Number(n) || 0).toLocaleString('de-DE'); }
-    function formatMoney(n) { return '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function getBagCapacity() {
+      return 2500 + (state.upgrades.bag - 1) * 1250;
+    }
+
+    function getCutRadius() {
+      return 4.6 + (state.upgrades.radius - 1) * 2.2;
+    }
+
+    function getMoveSpeed() {
+      return 22 * (1 + (state.upgrades.speed - 1) * 0.12);
+    }
+
+    function getValuePerBlade() {
+      return BASE_BLADE_VALUE * (1 + (state.upgrades.value - 1) * 0.35);
+    }
+
+    function getUpgradeCost(key) {
+      const lvl = state.upgrades[key] || 1;
+      const base = { radius: 120, speed: 150, bag: 180, value: 220 }[key] || 150;
+      return Math.floor(base * Math.pow(1.65, lvl - 1));
+    }
+
+    function formatNum(n) {
+      return Math.floor(n).toLocaleString('de-DE');
+    }
 
     function showToast(msg) {
       try {
         const box = document.getElementById('toastBox');
-        if (!box) return;
-        const el = document.createElement('div');
-        el.className = 'toast';
-        el.textContent = msg;
-        box.appendChild(el);
-        setTimeout(() => { try { el.remove(); } catch (e) {} }, 2600);
+        const txt = document.getElementById('toastText');
+        if (!box || !txt) return;
+        txt.textContent = msg;
+        box.style.opacity = '1';
+        clearTimeout(box._t);
+        box._t = setTimeout(() => { box.style.opacity = '0'; }, 2400);
       } catch (e) {}
     }
 
-    function playTone(freq, dur, type = 'sine', vol = 0.06) {
-      if (isMuted) return;
+    function playBeep(freq = 520, dur = 0.08, vol = 0.04) {
+      if (!soundOn) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = type;
         osc.frequency.value = freq;
         gain.gain.value = vol;
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + dur);
-      } catch (e) {}
-    }
-
-    function getBagCapacity() { return 18000 + (state.upgrades.bag - 1) * 9000; }
-    function getMoveSpeed() { return (14 + (state.upgrades.speed - 1) * 2.5) * (turboTimer > 0 ? 1.8 : 1.0); }
-    function getValuePerBlade() {
-      const tool = TOOLS[state.equippedTool] || TOOLS[0];
-      const upgMult = 1 + (state.upgrades.money - 1) * 0.35;
-      const rebMult = 1 + state.rebirths * 0.5;
-      return BASE_BLADE_VALUE * tool.mult * upgMult * rebMult;
-    }
-    function getRankInfo() {
-      let cur = RANKS[0];
-      for (const r of RANKS) if (state.totalGrassMowed >= r.need) cur = r;
-      return cur;
-    }
-    function getActiveCloudUrl() {
-      const raw = (state.cloudUrl || DEFAULT_CLOUD_URL || '').trim();
-      if (!raw) return '';
-      return raw.endsWith('/') ? raw : raw + '/';
-    }
-
-    // =========================================================================
-    // 3. SPEICHERN, LADEN & CLOUD (Firebase REST API mit lokalem Fallback)
-    // =========================================================================
-    function setCloudStatus(status, text) {
-      try {
-        const dots = document.querySelectorAll('.cloud-status-dot');
-        const color = status === 'ok' ? '#4ade80' : (status === 'sync' ? '#facc15' : '#ef4444');
-        dots.forEach(d => d.style.background = color);
-        const lbl = document.getElementById('cloudStatusLabel');
-        if (lbl) lbl.textContent = text;
-        const mt = document.getElementById('menuCloudText');
-        if (mt) mt.textContent = text;
       } catch (e) {}
     }
 
@@ -818,391 +856,108 @@
       } catch (e) {}
     }
 
+    function setCloudStatus(ok, text) {
+      try {
+        const dots = document.querySelectorAll('.cloud-status-dot');
+        dots.forEach(d => {
+          d.className = 'cloud-status-dot w-3 h-3 rounded-full inline-block ' +
+            (ok === true ? 'bg-emerald-400' : ok === 'sync' ? 'bg-amber-400' : 'bg-red-400');
+        });
+        const l1 = document.getElementById('cloudStatusLabel');
+        if (l1) l1.textContent = text;
+        const l2 = document.getElementById('menuCloudText');
+        if (l2) l2.textContent = text;
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. CLOUD SYNC (Firebase RTDB REST API + localStorage Fallback)
+    // =========================================================================
+    function getActiveCloudUrl() {
+      const url = (DEFAULT_CLOUD_URL || '').trim();
+      if (!url) return '';
+      return url.endsWith('/') ? url : url + '/';
+    }
+
     async function cloudSave(manual = false) {
       const urlEl = document.getElementById('inputCloudUrl');
       const nameEl = document.getElementById('inputPlayerName');
-      const idEl = document.getElementById('inputPlayerId');
-      if (urlEl && urlEl.value.trim()) state.cloudUrl = urlEl.value.trim();
-      if (nameEl && nameEl.value.trim()) state.playerName = nameEl.value.trim();
-      if (idEl && idEl.value.trim()) state.playerId = idEl.value.trim();
+      if (urlEl && urlEl.value.trim()) {
+        state.cloudUrl = urlEl.value.trim();
+        DEFAULT_CLOUD_URL = state.cloudUrl;
+      }
+      if (nameEl && nameEl.value.trim()) {
+        state.playerName = nameEl.value.trim().slice(0, 16);
+      }
       saveLocal();
 
       const base = getActiveCloudUrl();
       if (!base) {
-        setCloudStatus('ok', 'Lokal gespeichert');
-        if (manual) showToast('💾 Lokal gespeichert!');
+        setCloudStatus(true, 'Lokal gespeichert');
+        if (manual) showToast('💾 Lokal gespeichert (keine Cloud-URL)');
+        renderLeaderboard([]);
         return;
       }
-      setCloudStatus('sync', 'Cloud speichert...');
+      setCloudStatus('sync', 'Sync...');
       try {
-        const res = await fetch(base + 'grass_sim_pro/players/' + encodeURIComponent(state.playerId) + '.json', {
+        const payload = {
+          name: state.playerName,
+          money: state.money,
+          totalCutEver: state.totalCutEver,
+          levelId: state.levelId,
+          updatedAt: Date.now()
+        };
+        const res = await fetch(`${base}grass_sim_pro/players/${state.playerId}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: state.playerName,
-            money: state.money,
-            totalGrassMowed: state.totalGrassMowed,
-            rebirths: state.rebirths,
-            state: state,
-            updatedAt: Date.now()
-          })
+          body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        setCloudStatus('ok', 'Cloud OK');
-        if (manual) showToast('☁️ In Cloud gespeichert!');
-      } catch (e) {
-        setCloudStatus('off', 'Offline (Lokal gespeichert)');
-        if (manual) showToast('⚠️ Cloud offline – lokal gespeichert');
-      }
-    }
-
-    async function cloudLoad(manual = false) {
-      const urlEl = document.getElementById('inputCloudUrl');
-      const idEl = document.getElementById('inputPlayerId');
-      if (urlEl && urlEl.value.trim()) state.cloudUrl = urlEl.value.trim();
-      if (idEl && idEl.value.trim()) state.playerId = idEl.value.trim();
-
-      const base = getActiveCloudUrl();
-      if (!base) {
-        setCloudStatus('ok', 'Lokal bereit');
-        if (manual) showToast('💾 Lokaler Spielstand aktiv');
-        return;
-      }
-      setCloudStatus('sync', 'Cloud lädt...');
-      try {
-        const res = await fetch(base + 'grass_sim_pro/players/' + encodeURIComponent(state.playerId) + '.json');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (data && data.state) {
-          if (manual || (data.state.totalGrassMowed || 0) >= (state.totalGrassMowed || 0)) {
-            state = Object.assign(state, data.state);
-            saveLocal();
-            updateHUD();
-            applySkinColor();
-            rebuildPets();
-          }
+        if (res.ok) {
+          setCloudStatus(true, 'Cloud OK');
+          if (manual) showToast('☁️ In der Cloud gespeichert!');
+          loadLeaderboard();
+        } else {
+          setCloudStatus(false, 'Offline');
         }
-        setCloudStatus('ok', 'Cloud OK');
-        if (manual) showToast('🔄 Spielstand geladen!');
       } catch (e) {
-        setCloudStatus('off', 'Offline (Lokal)');
-        if (manual) showToast('⚠️ Cloud nicht erreichbar');
+        setCloudStatus(false, 'Offline');
       }
     }
 
     async function loadLeaderboard() {
-      const list = document.getElementById('leaderboardList');
-      if (!list) return;
       const base = getActiveCloudUrl();
       if (!base) {
-        list.innerHTML = `<div class="flex items-center justify-between bg-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold">
-          <span>#1 ${state.playerName} (Du)</span>
-          <span class="text-lime-300">${formatNum(state.totalGrassMowed)} Gras • ${formatMoney(state.money)}</span>
-        </div>`;
+        renderLeaderboard([{ name: state.playerName + ' (Du)', totalCutEver: state.totalCutEver }]);
         return;
       }
-      list.innerHTML = '<div class="text-xs text-slate-400">Lade Top 10...</div>';
       try {
-        const res = await fetch(base + 'grass_sim_pro/players.json');
+        const res = await fetch(`${base}grass_sim_pro/players.json`);
+        if (!res.ok) return;
         const data = await res.json();
-        const arr = Object.values(data || {})
-          .map(p => ({ name: p.name || 'Spieler', grass: p.totalGrassMowed || 0, money: p.money || 0 }))
-          .sort((a, b) => b.grass - a.grass)
-          .slice(0, 10);
-        if (!arr.length) {
-          list.innerHTML = '<div class="text-xs text-slate-400">Noch keine Einträge.</div>';
-          return;
-        }
-        list.innerHTML = arr.map((p, i) => `
-          <div class="flex items-center justify-between bg-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold">
-            <span>#${i + 1} ${p.name}</span>
-            <span class="text-lime-300">${formatNum(p.grass)} Gras • ${formatMoney(p.money)}</span>
-          </div>
-        `).join('');
-      } catch (e) {
-        list.innerHTML = '<div class="text-xs text-red-400">Bestenliste offline.</div>';
-      }
-    }
-
-    // =========================================================================
-    // 4. 3D-SZENE, WELT, GRASFELD, KOMPOST-LKW & AVATAR
-    // =========================================================================
-    function initThree() {
-      loadLocal();
-      const canvas = document.getElementById('gameCanvas');
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setClearColor(0x87CEEB, 1);
-
-      scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x87CEEB, 0.0036);
-
-      camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.5, 600);
-      camera.position.set(0, 12, 28);
-
-      ambLight = new THREE.AmbientLight(0xffffff, 0.55);
-      scene.add(ambLight);
-      hemiLight = new THREE.HemisphereLight(0xffffff, 0x3b7a57, 0.85);
-      scene.add(hemiLight);
-      dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
-      dirLight.position.set(60, 110, 40);
-      scene.add(dirLight);
-
-      buildWorld(state.currentLevelIndex || 0);
-      buildPlayer();
-      buildWeatherParticles();
-      rebuildPets();
-      bindEvents();
-      buildLightsBar();
-      updateHUD();
-      cloudLoad(false);
-      setInterval(() => { if (isGameRunning) cloudSave(false); }, 20000);
-      lastClock = performance.now();
-      requestAnimationFrame(animate);
-    }
-
-    function buildLightsBar() {
-      const bar = document.getElementById('lightsBar');
-      if (!bar) return;
-      const colors = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#ec4899'];
-      let html = '';
-      for (let i = 0; i < 16; i++) {
-        const c = colors[i % colors.length];
-        html += `<div class="bulb" style="color:${c}; background:${c}; animation-delay:${(i * 0.12).toFixed(2)}s"></div>`;
-      }
-      bar.innerHTML = html;
-    }
-
-    function buildWorld(levelIdx) {
-      const lvl = LEVELS[levelIdx] || LEVELS[0];
-      const old = scene.getObjectByName('worldGroup');
-      if (old) scene.remove(old);
-      const wg = new THREE.Group();
-      wg.name = 'worldGroup';
-      scene.add(wg);
-
-      renderer.setClearColor(isNight ? 0x0f172a : lvl.sky, 1);
-      scene.fog = new THREE.FogExp2(isNight ? 0x0f172a : lvl.sky, 0.0036);
-
-      // Boden 180x180
-      const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(180, 180),
-        new THREE.MeshStandardMaterial({ color: lvl.ground, roughness: 0.9 })
-      );
-      floor.rotation.x = -Math.PI / 2;
-      wg.add(floor);
-
-      // Zaun
-      const fenceMat = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.85 });
-      const fenceGeo = new THREE.BoxGeometry(180, 2.2, 0.8);
-      for (const [x, z, r] of [[0, -89, 0], [0, 89, 0], [-89, 0, Math.PI / 2], [89, 0, Math.PI / 2]]) {
-        const f = new THREE.Mesh(fenceGeo, fenceMat);
-        f.position.set(x, 1.1, z);
-        f.rotation.y = r;
-        wg.add(f);
-      }
-
-      // Vorstadthaus
-      const house = new THREE.Group();
-      house.position.set(-48, 0, -52);
-      const walls = new THREE.Mesh(new THREE.BoxGeometry(20, 10, 14), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }));
-      walls.position.y = 5;
-      house.add(walls);
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(16, 8, 4), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
-      roof.position.y = 14;
-      roof.rotation.y = Math.PI / 4;
-      house.add(roof);
-      wg.add(house);
-
-      // Schneemann
-      const sm = new THREE.Group();
-      sm.position.set(-22, 0, -40);
-      const sMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
-      [1.8, 1.3, 0.9].forEach((r, i) => {
-        const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 12), sMat);
-        b.position.y = i === 0 ? 1.5 : (i === 1 ? 3.8 : 5.4);
-        sm.add(b);
-      });
-      wg.add(sm);
-
-      // Bäume am Rand
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d });
-      for (const [tx, tz] of [[-70, -20], [-72, 35], [70, 35], [20, 74], [-35, 72], [25, -72]]) {
-        const tree = new THREE.Group();
-        tree.position.set(tx, 0, tz);
-        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.2, 6, 8), trunkMat);
-        tr.position.y = 3;
-        tree.add(tr);
-        const lf = new THREE.Mesh(new THREE.ConeGeometry(4.5, 10, 8), leafMat);
-        lf.position.y = 9.5;
-        tree.add(lf);
-        wg.add(tree);
-      }
-
-      // Trophäen-Podest mit Goldenem Rasenmäher
-      const podest = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.6, 1.2, 16), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-      podest.position.set(-34, 0.6, -42);
-      wg.add(podest);
-      trophyMowerMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(2.2, 1.1, 3.2),
-        new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2 })
-      );
-      trophyMowerMesh.position.set(-34, 1.8, -42);
-      trophyMowerMesh.visible = Object.keys(state.completedLevels).length > 0;
-      wg.add(trophyMowerMesh);
-
-      // Kompost-LKW (3D-Verkaufsstation) + hohes goldenes Leuchtfeuer
-      const truck = new THREE.Group();
-      truck.position.set(TRUCK_POS.x, 0, TRUCK_POS.z);
-      const zone = new THREE.Mesh(
-        new THREE.CylinderGeometry(10, 10, 0.2, 32),
-        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.4 })
-      );
-      zone.position.y = 0.12;
-      truck.add(zone);
-      const body = new THREE.Mesh(new THREE.BoxGeometry(6, 4.5, 11), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
-      body.position.set(0, 2.8, 0);
-      truck.add(body);
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.8, 4.5), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-      cab.position.set(0, 2.4, 7.2);
-      truck.add(cab);
-      truckBeacon = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.1, 2.2, 48, 12),
-        new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.28 })
-      );
-      truckBeacon.position.y = 24;
-      truck.add(truckBeacon);
-      wg.add(truck);
-
-      // InstancedMesh Grasfeld
-      const gridDim = 42;
-      grassCount = gridDim * gridDim;
-      const gGeo = new THREE.ConeGeometry(0.68, 2.1, 5);
-      const gMat = new THREE.MeshStandardMaterial({ color: lvl.grass, roughness: 0.8 });
-      grassInst = new THREE.InstancedMesh(gGeo, gMat, grassCount);
-      grassGrid = [];
-      grassScale = [];
-      const dummy = new THREE.Object3D();
-      let idx = 0;
-      for (let ix = 0; ix < gridDim; ix++) {
-        for (let iz = 0; iz < gridDim; iz++) {
-          const x = -78 + (ix / (gridDim - 1)) * 156;
-          const z = -78 + (iz / (gridDim - 1)) * 156;
-          const distTruck = Math.hypot(x - TRUCK_POS.x, z - TRUCK_POS.z);
-          const skip = distTruck < 12;
-          grassGrid.push({ x, z, alive: !skip });
-          grassScale.push(skip ? 0 : 1);
-          dummy.position.set(x, 0.9, z);
-          dummy.scale.setScalar(skip ? 0 : 1);
-          dummy.updateMatrix();
-          grassInst.setMatrixAt(idx++, dummy.matrix);
-        }
-      }
-      grassInst.instanceMatrix.needsUpdate = true;
-      wg.add(grassInst);
-
-      // 12 Spezial-Grasbüschel (Gold & Regenbogen)
-      specialTufts = [];
-      for (let i = 0; i < 12; i++) {
-        const isRainbow = i % 3 === 0;
-        const m = new THREE.Mesh(
-          new THREE.OctahedronGeometry(1.4),
-          new THREE.MeshStandardMaterial({ color: isRainbow ? 0xe879f9 : 0xfacc15, emissive: isRainbow ? 0x9333ea : 0xca8a04 })
-        );
-        m.position.set((Math.random() - 0.5) * 140, 1.8, (Math.random() - 0.5) * 140);
-        wg.add(m);
-        specialTufts.push({ mesh: m, type: isRainbow ? 'rainbow' : 'gold', alive: true });
-      }
-    }
-
-    function buildPlayer() {
-      playerGroup = new THREE.Group();
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, 1.0), new THREE.MeshStandardMaterial({ color: 0x2563eb }));
-      torso.position.y = 2.6;
-      playerGroup.add(torso);
-      const head = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), new THREE.MeshStandardMaterial({ color: 0xfde047 }));
-      head.position.y = 4.3;
-      playerGroup.add(head);
-      const legs = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 0.9), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-      legs.position.y = 0.75;
-      playerGroup.add(legs);
-
-      // Sichtbarer 3D-Rücken-Tank / Grasbeutel
-      const bagFrame = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.8, 0.8), new THREE.MeshStandardMaterial({ color: 0x0f172a, transparent: true, opacity: 0.6 }));
-      bagFrame.position.set(0, 2.7, 0.8);
-      playerGroup.add(bagFrame);
-      bagFillMesh = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.6, 0.65), new THREE.MeshStandardMaterial({ color: 0x4ade80 }));
-      bagFillMesh.position.set(0, 2.0, 0.8);
-      bagFillMesh.scale.y = 0.01;
-      playerGroup.add(bagFillMesh);
-
-      // Werkzeug
-      toolMesh = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.5, 2.4), new THREE.MeshStandardMaterial({ color: (SKINS[state.equippedSkin] || SKINS[0]).color }));
-      toolMesh.position.set(0, 0.6, -2.0);
-      playerGroup.add(toolMesh);
-
-      playerGroup.position.set(playerPos.x, playerPos.y, playerPos.z);
-      scene.add(playerGroup);
-    }
-
-    function applySkinColor() {
-      if (!toolMesh) return;
-      const skin = SKINS[state.equippedSkin] || SKINS[0];
-      toolMesh.material.color.setHex(skin.color);
-    }
-
-    function rebuildPets() {
-      petMeshes.forEach(p => { if (p.mesh) scene.remove(p.mesh); });
-      petMeshes = [];
-      for (let i = 0; i < state.pets; i++) {
-        const m = new THREE.Mesh(
-          new THREE.BoxGeometry(1.4, 0.7, 1.8),
-          new THREE.MeshStandardMaterial({ color: i === 0 ? 0xf59e0b : (i === 1 ? 0x38bdf8 : 0xec4899) })
-        );
-        m.position.set(playerPos.x + (i + 1) * 3, 0.4, playerPos.z);
-        scene.add(m);
-        petMeshes.push({ mesh: m, angle: i * 2.1 });
-      }
-    }
-
-    function buildWeatherParticles() {
-      const geo = new THREE.BufferGeometry();
-      const arr = [];
-      for (let i = 0; i < 320; i++) arr.push((Math.random() - 0.5) * 160, Math.random() * 60, (Math.random() - 0.5) * 160);
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
-      snowPoints = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.7 }));
-      scene.add(snowPoints);
-      rainPoints = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.45 }));
-      rainPoints.visible = false;
-      scene.add(rainPoints);
-    }
-
-    // =========================================================================
-    // 5. SPIELFLUSS, CREW-MULTIPLAYER & MODALS
-    // =========================================================================
-    function startGame(mode) {
-      try {
-        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+        if (!data) return;
+        const arr = Object.values(data).sort((a, b) => (b.totalCutEver || 0) - (a.totalCutEver || 0)).slice(0, 10);
+        renderLeaderboard(arr);
       } catch (e) {}
-      if (mode === 'solo') {
-        isCrewMode = false;
-        crewCode = null;
-        clearCrewPeers();
-        stopCrewSync();
-      }
-      isGameRunning = true;
-      document.getElementById('mainMenu').style.display = 'none';
-      document.getElementById('gameHud').style.display = 'block';
-      document.getElementById('inputPlayerName').value = state.playerName;
-      document.getElementById('inputPlayerId').value = state.playerId;
-      document.getElementById('inputCloudUrl').value = state.cloudUrl || DEFAULT_CLOUD_URL || '';
-      updateCrewHudBadge();
-      updateHUD();
-      showToast(isCrewMode ? `👥 Crew ${crewCode} aktiv!` : '🚚 Lauf zum Kompost-LKW (goldenes Licht) zum Verkaufen!');
     }
 
+    function renderLeaderboard(list) {
+      const el = document.getElementById('leaderboardList');
+      if (!el) return;
+      if (!list || list.length === 0) {
+        el.innerHTML = `<div class="text-slate-400 text-center py-2">Noch keine Cloud-Einträge.</div>`;
+        return;
+      }
+      el.innerHTML = list.map((p, i) => `
+        <div class="flex items-center justify-between bg-slate-800/70 rounded-lg px-3 py-1.5">
+          <span><strong>#${i + 1}</strong> ${p.name || 'Spieler'}</span>
+          <span class="text-emerald-300 font-bold">${formatNum(p.totalCutEver || 0)} Halme</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 4. CREW-MULTIPLAYER (5-stelliger Code, OHNE KI-Bots)
+    // =========================================================================
     function generateCrewCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
@@ -1210,631 +965,987 @@
       return code;
     }
 
-    function openCrewLobby() {
-      openModal('modalCrew');
-      const activeBox = document.getElementById('crewActiveBox');
-      const jcBox = document.getElementById('crewJoinCreateBox');
-      if (isCrewMode && crewCode) {
-        activeBox.classList.remove('hidden');
-        jcBox.classList.add('hidden');
-        document.getElementById('crewCodeDisplay').textContent = crewCode;
-        document.getElementById('crewPlayerCountText').textContent = Object.keys(crewPeers).length + 1;
-      } else {
-        activeBox.classList.add('hidden');
-        jcBox.classList.remove('hidden');
-      }
-      document.getElementById('crewStatusMsg').textContent = '';
-    }
-
-    function copyCrewCode() {
-      if (!crewCode) return;
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = crewCode;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('📋 Crew-Code kopiert: ' + crewCode);
-      } catch (e) {
-        showToast('Code: ' + crewCode);
-      }
-    }
-
-    async function createCrewRoom() {
-      const msg = document.getElementById('crewStatusMsg');
-      msg.textContent = 'Erstelle Crew-Raum...';
-      const code = generateCrewCode();
-      crewCode = code;
-      isCrewMode = true;
-      crewCutCount = 0;
-      state.levelGrassLeft = TARGET_GRASS;
-      state.levelStartTime = Date.now();
-      clearCrewPeers();
+    function startCrewSync() {
+      if (crewSyncTimer) clearInterval(crewSyncTimer);
+      updateCrewBadge();
       const base = getActiveCloudUrl();
-      if (base) {
+      if (!base || !crewCode) return;
+      crewSyncTimer = setInterval(async () => {
+        if (!crewCode || !playerGroup) return;
         try {
-          await fetch(`${base}grass_sim_pro/crews/${code}.json`, {
+          await fetch(`${base}grass_sim_pro/crews/${crewCode}/players/${state.playerId}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ hostId: state.playerId, levelIndex: state.currentLevelIndex || 0, createdAt: Date.now() })
+            body: JSON.stringify({
+              name: state.playerName,
+              x: Number(playerGroup.position.x.toFixed(2)),
+              z: Number(playerGroup.position.z.toFixed(2)),
+              ry: Number(playerGroup.rotation.y.toFixed(2)),
+              skin: state.skin,
+              cutCount: state.cutCount,
+              t: Date.now()
+            })
           });
-          setCloudStatus('ok', 'Cloud OK');
-        } catch (e) {
-          setCloudStatus('off', 'Offline (Lokal)');
-        }
-      }
-      startCrewSync();
-      closeAllModals();
-      buildWorld(state.currentLevelIndex || 0);
-      startGame('crew');
-      showToast(`👥 Crew erstellt! Code: ${code}`);
-    }
-
-    async function joinCrewRoom() {
-      const input = document.getElementById('inputCrewCode');
-      const msg = document.getElementById('crewStatusMsg');
-      const code = (input.value || '').trim().toUpperCase();
-      if (code.length !== 5) {
-        msg.textContent = 'Bitte einen gültigen 5-stelligen Code eingeben!';
-        return;
-      }
-      const base = getActiveCloudUrl();
-      if (!base) {
-        msg.textContent = 'Bitte zuerst eine Cloud-URL im ☁️ Cloud-Menü eintragen!';
-        return;
-      }
-      msg.textContent = 'Suche Crew-Raum ' + code + '...';
-      try {
-        const res = await fetch(`${base}grass_sim_pro/crews/${encodeURIComponent(code)}.json`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const room = await res.json();
-        if (!room) {
-          msg.textContent = '❌ Crew-Raum "' + code + '" nicht gefunden!';
-          return;
-        }
-        crewCode = code;
-        isCrewMode = true;
-        crewCutCount = 0;
-        state.currentLevelIndex = Number(room.levelIndex || 0);
-        state.levelGrassLeft = TARGET_GRASS;
-        state.levelStartTime = Date.now();
-        clearCrewPeers();
-        startCrewSync();
-        closeAllModals();
-        buildWorld(state.currentLevelIndex);
-        startGame('crew');
-        showToast(`🚀 Crew ${code} beigetreten!`);
-      } catch (e) {
-        msg.textContent = '⚠️ Cloud nicht erreichbar.';
-      }
-    }
-
-    function leaveCrewRoom() {
-      const base = getActiveCloudUrl();
-      if (crewCode && base) {
-        try {
-          fetch(`${base}grass_sim_pro/crews/${encodeURIComponent(crewCode)}/players/${encodeURIComponent(state.playerId)}.json`, { method: 'DELETE' }).catch(() => {});
+          const res = await fetch(`${base}grass_sim_pro/crews/${crewCode}/players.json`);
+          if (res.ok) {
+            const data = await res.json();
+            syncCrewPeers(data || {});
+          }
         } catch (e) {}
-      }
-      isCrewMode = false;
-      crewCode = null;
-      stopCrewSync();
-      clearCrewPeers();
-      updateCrewHudBadge();
-      closeAllModals();
-      showToast('🚪 Crew verlassen');
+      }, 600);
     }
 
-    function updateCrewHudBadge() {
-      const badge = document.getElementById('crewHudBadge');
-      if (!badge) return;
-      if (isCrewMode && crewCode) {
-        badge.classList.remove('hidden');
-        document.getElementById('crewBadgeCode').textContent = crewCode;
-        document.getElementById('crewBadgeCount').textContent = Object.keys(crewPeers).length + 1;
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    function startCrewSync() {
-      stopCrewSync();
-      crewSyncTick();
-      crewSyncTimer = setInterval(crewSyncTick, 400);
-    }
-
-    function stopCrewSync() {
-      if (crewSyncTimer) { clearInterval(crewSyncTimer); crewSyncTimer = null; }
-    }
-
-    function clearCrewPeers() {
-      Object.values(crewPeers).forEach(p => { if (p.mesh) scene.remove(p.mesh); });
-      crewPeers = {};
-    }
-
-    function makeNameSprite(text) {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 64;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
-      ctx.fillRect(10, 10, 236, 44);
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(10, 10, 236, 44);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 26px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText((text || 'Spieler').slice(0, 14), 128, 32);
-      const tex = new THREE.CanvasTexture(c);
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-      sp.scale.set(5.2, 1.3, 1);
-      sp.position.y = 6.2;
-      return sp;
-    }
-
-    function createPeerMesh(data) {
-      const g = new THREE.Group();
-      const skinColor = (SKINS[data.skin] || SKINS[0]).color;
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, 1.0), new THREE.MeshStandardMaterial({ color: 0x0ea5e9 }));
-      torso.position.y = 2.6; g.add(torso);
-      const head = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), new THREE.MeshStandardMaterial({ color: 0xfde047 }));
-      head.position.y = 4.3; g.add(head);
-      const legs = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 0.9), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-      legs.position.y = 0.75; g.add(legs);
-      const tool = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.5, 2.4), new THREE.MeshStandardMaterial({ color: skinColor }));
-      tool.position.set(0, 0.6, -2.0); g.add(tool);
-      g.add(makeNameSprite(data.name || 'Spieler'));
-      scene.add(g);
-      return g;
-    }
-
-    async function crewSyncTick() {
-      const base = getActiveCloudUrl();
-      if (!isCrewMode || !crewCode || !base) return;
+    function syncCrewPeers(data) {
       const now = Date.now();
-      const myPayload = {
-        x: Number(playerPos.x.toFixed(2)),
-        z: Number(playerPos.z.toFixed(2)),
-        rotY: Number((playerGroup ? playerGroup.rotation.y : 0).toFixed(2)),
-        tool: state.equippedTool || 0,
-        skin: state.equippedSkin || 0,
-        name: state.playerName || 'Spieler',
-        cutCount: crewCutCount,
-        ts: now
-      };
-      try {
-        await fetch(`${base}grass_sim_pro/crews/${encodeURIComponent(crewCode)}/players/${encodeURIComponent(state.playerId)}.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(myPayload)
-        });
-        const res = await fetch(`${base}grass_sim_pro/crews/${encodeURIComponent(crewCode)}/players.json`);
-        if (!res.ok) return;
-        const players = (await res.json()) || {};
-        let totalCut = 0;
-        const activeIds = new Set();
-
-        Object.entries(players).forEach(([pid, pdata]) => {
-          if (!pdata) return;
-          if (now - (pdata.ts || 0) > 15000) return;
-          totalCut += Number(pdata.cutCount || 0);
-          if (pid === state.playerId) return;
-          activeIds.add(pid);
-          if (!crewPeers[pid]) {
-            const mesh = createPeerMesh(pdata);
-            mesh.position.set(pdata.x || 0, 0, pdata.z || 0);
-            crewPeers[pid] = { mesh, targetX: pdata.x || 0, targetZ: pdata.z || 0, targetRotY: pdata.rotY || 0, lastSeen: now };
-          } else {
-            crewPeers[pid].targetX = pdata.x || 0;
-            crewPeers[pid].targetZ = pdata.z || 0;
-            crewPeers[pid].targetRotY = pdata.rotY || 0;
-            crewPeers[pid].lastSeen = now;
-          }
-        });
-
-        Object.keys(crewPeers).forEach(pid => {
-          if (!activeIds.has(pid)) {
-            if (crewPeers[pid].mesh) scene.remove(crewPeers[pid].mesh);
-            delete crewPeers[pid];
-          }
-        });
-
-        state.levelGrassLeft = Math.max(0, TARGET_GRASS - totalCut);
-        if (state.levelGrassLeft <= 0 && isGameRunning) completeCurrentLevel();
-        updateCrewHudBadge();
-      } catch (e) {}
+      let count = 1;
+      const aliveIds = new Set();
+      Object.entries(data).forEach(([pid, p]) => {
+        if (pid === state.playerId || !p) return;
+        if (now - (p.t || 0) > 15000) return;
+        aliveIds.add(pid);
+        count++;
+        if (!crewPeers[pid]) {
+          const g = new THREE.Group();
+          const body = new THREE.Mesh(
+            new THREE.BoxGeometry(1.5, 2.2, 1.0),
+            new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.45 })
+          );
+          body.position.y = 1.6;
+          g.add(body);
+          const head = new THREE.Mesh(
+            new THREE.BoxGeometry(1.0, 1.0, 1.0),
+            new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 })
+          );
+          head.position.y = 3.2;
+          g.add(head);
+          scene.add(g);
+          crewPeers[pid] = { group: g, name: p.name || 'Partner' };
+        }
+        crewPeers[pid].group.position.set(p.x || 0, 0, p.z || 0);
+        crewPeers[pid].group.rotation.y = p.ry || 0;
+      });
+      Object.keys(crewPeers).forEach(pid => {
+        if (!aliveIds.has(pid)) {
+          scene.remove(crewPeers[pid].group);
+          delete crewPeers[pid];
+        }
+      });
+      updateCrewBadge(count);
     }
 
-    function returnToMenu() {
-      isGameRunning = false;
-      stopCrewSync();
-      clearCrewPeers();
-      isCrewMode = false;
+    function leaveCrew() {
       crewCode = null;
-      closeAllModals();
-      document.getElementById('gameHud').style.display = 'none';
-      document.getElementById('mainMenu').style.display = 'flex';
-      cloudSave(false);
+      if (crewSyncTimer) clearInterval(crewSyncTimer);
+      Object.keys(crewPeers).forEach(pid => {
+        scene.remove(crewPeers[pid].group);
+        delete crewPeers[pid];
+      });
+      const b = document.getElementById('crewBadge');
+      if (b) b.classList.add('hidden');
+      showToast('Crew verlassen');
     }
 
-    function returnToMenuFromComplete() {
-      closeAllModals();
-      returnToMenu();
-    }
-
-    function dismissRotateOverlay() {
-      const el = document.getElementById('rotateOverlay');
-      if (el) el.classList.add('dismissed');
-    }
-
-    function openModal(id) {
-      closeAllModals();
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.add('open');
-      if (id === 'modalGarage') renderGarage();
-      if (id === 'modalUpgrades') renderUpgrades();
-      if (id === 'modalLevels') renderLevels();
-      if (id === 'modalMissions') renderMissions();
-      if (id === 'modalGifts') renderGifts();
-      if (id === 'modalCloud') {
-        document.getElementById('inputPlayerName').value = state.playerName;
-        document.getElementById('inputPlayerId').value = state.playerId;
-        document.getElementById('inputCloudUrl').value = state.cloudUrl || DEFAULT_CLOUD_URL || '';
-        loadLeaderboard();
+    function updateCrewBadge(count = 1) {
+      const b = document.getElementById('crewBadge');
+      const t = document.getElementById('crewBadgeText');
+      if (!b || !t) return;
+      if (!crewCode) {
+        b.classList.add('hidden');
+        return;
       }
-      if (id === 'modalSpin') updateSpinUI();
-    }
-    function closeAllModals() {
-      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+      b.classList.remove('hidden');
+      t.textContent = `CREW: ${crewCode} (${count})`;
     }
 
-    function switchGarageTab(tab) { currentGarageTab = tab; renderGarage(); }
-    function renderGarage() {
-      const c = document.getElementById('garageContent');
-      if (!c) return;
-      if (currentGarageTab === 'tools') {
-        c.innerHTML = TOOLS.map(t => {
-          const owned = state.ownedTools.includes(t.id);
-          const eq = state.equippedTool === t.id;
-          return `<div class="bg-slate-800 border border-slate-600 rounded-xl p-2.5 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-sm">${t.icon} ${t.name}</div>
-              <div class="text-xs text-lime-300">${formatMoney(BASE_BLADE_VALUE * t.mult)} / Halm • Radius ${t.radius}</div>
-            </div>
-            <button onclick="buyOrEquipTool(${t.id})" class="px-3 py-1.5 rounded-lg font-bold text-xs ${eq ? 'bg-emerald-600' : (owned ? 'bg-sky-600' : 'bg-amber-500 text-slate-900')}">
-              ${eq ? 'Aktiv' : (owned ? 'Ausrüsten' : formatMoney(t.price))}
-            </button>
-          </div>`;
-        }).join('');
-      } else if (currentGarageTab === 'skins') {
-        c.innerHTML = SKINS.map(s => {
-          const owned = state.ownedSkins.includes(s.id);
-          const eq = state.equippedSkin === s.id;
-          const hex = '#' + s.color.toString(16).padStart(6, '0');
-          return `<div class="bg-slate-800 border border-slate-600 rounded-xl p-2.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <div class="w-6 h-6 rounded-full border border-white" style="background:${hex}"></div>
-              <div class="font-bold text-sm">${s.name}</div>
-            </div>
-            <button onclick="buyOrEquipSkin(${s.id})" class="px-3 py-1.5 rounded-lg font-bold text-xs ${eq ? 'bg-emerald-600' : (owned ? 'bg-sky-600' : 'bg-amber-500 text-slate-900')}">
-              ${eq ? 'Aktiv' : (owned ? 'Nutzen' : formatMoney(s.price))}
-            </button>
-          </div>`;
-        }).join('');
-      } else {
-        c.innerHTML = [1, 2, 3].map(n => {
-          const owned = state.pets >= n;
-          const price = PET_PRICES[n];
-          return `<div class="bg-slate-800 border border-slate-600 rounded-xl p-2.5 flex items-center justify-between gap-2">
-            <div class="font-bold text-sm">🤖 Mäh-Roboter #${n}</div>
-            <button onclick="buyPet(${n})" class="px-3 py-1.5 rounded-lg font-bold text-xs ${owned ? 'bg-emerald-600' : 'bg-amber-500 text-slate-900'}">
-              ${owned ? 'Aktiv' : formatMoney(price)}
-            </button>
-          </div>`;
-        }).join('');
+    // =========================================================================
+    // 5. THREE.JS SZENE & REALISTISCHE 3D-GRAFIK
+    // =========================================================================
+    function createMowedGroundTexture(baseHex, stripeHex) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillStyle = stripeHex;
+      for (let y = 0; y < 512; y += 64) {
+        ctx.fillRect(0, y, 512, 32);
       }
-    }
-    function buyOrEquipTool(id) {
-      const t = TOOLS[id];
-      if (!state.ownedTools.includes(id)) {
-        if (state.money < t.price) { showToast('❌ Zu wenig Geld!'); return; }
-        state.money -= t.price;
-        state.ownedTools.push(id);
-        playTone(620, 0.12);
+      for (let i = 0; i < 8000; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.05)';
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
       }
-      state.equippedTool = id;
-      renderGarage(); updateHUD(); cloudSave(false);
-    }
-    function buyOrEquipSkin(id) {
-      const s = SKINS[id];
-      if (!state.ownedSkins.includes(id)) {
-        if (state.money < s.price) { showToast('❌ Zu wenig Geld!'); return; }
-        state.money -= s.price;
-        state.ownedSkins.push(id);
-      }
-      state.equippedSkin = id;
-      applySkinColor(); renderGarage(); updateHUD(); cloudSave(false);
-    }
-    function buyPet(n) {
-      if (state.pets >= n) return;
-      const price = PET_PRICES[n];
-      if (state.money < price) { showToast('❌ Zu wenig Geld!'); return; }
-      state.money -= price;
-      state.pets = n;
-      rebuildPets(); renderGarage(); updateHUD(); cloudSave(false);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(36, 36);
+      return tex;
     }
 
-    function renderUpgrades() {
-      const c = document.getElementById('upgradesContent');
-      if (!c) return;
-      const list = [
-        { k: 'bag', name: '🎒 Beutel-Größe', base: 300 },
-        { k: 'speed', name: '👟 Lauf-Speed', base: 400 },
-        { k: 'money', name: '💰 Geld verdient', base: 550 },
-        { k: 'fuel', name: '⚡ Akku-Kapazität', base: 350 }
-      ];
-      c.innerHTML = list.map(u => {
-        const lvl = state.upgrades[u.k] || 1;
-        const price = Math.floor(u.base * Math.pow(1.65, lvl - 1));
-        return `<div class="bg-slate-800 border border-slate-600 rounded-xl p-2.5 flex items-center justify-between">
-          <div>
-            <div class="font-bold text-sm">${u.name}</div>
-            <div class="text-xs text-slate-300">Stufe ${lvl}</div>
-          </div>
-          <button onclick="buyUpgrade('${u.k}', ${price})" class="bg-lime-500 text-slate-900 font-extrabold px-3 py-1.5 rounded-lg text-xs">
-            ${formatMoney(price)}
-          </button>
-        </div>`;
-      }).join('');
-      document.getElementById('rebirthCount').textContent = state.rebirths;
-      document.getElementById('btnRebirth').textContent = formatMoney(50000 * (state.rebirths + 1));
-    }
-    function buyUpgrade(k, price) {
-      if (state.money < price) { showToast('❌ Zu wenig Geld!'); return; }
-      state.money -= price;
-      state.upgrades[k] = (state.upgrades[k] || 1) + 1;
-      playTone(720, 0.12);
-      renderUpgrades(); updateHUD(); cloudSave(false);
-    }
-    function doRebirth() {
-      const cost = 50000 * (state.rebirths + 1);
-      if (state.money < cost) { showToast('❌ Zu wenig Geld für Wiedergeburt!'); return; }
-      state.money = 0; state.bag = 0; state.rebirths++;
-      playTone(880, 0.3);
-      showToast('♻️ Wiedergeburt! +50% Geld/Halm!');
-      renderUpgrades(); updateHUD(); cloudSave(false);
-    }
+    function initThree() {
+      const canvas = document.getElementById('gameCanvas');
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    function renderLevels() {
-      const c = document.getElementById('levelsContent');
-      if (!c) return;
-      c.innerHTML = LEVELS.map(l => {
-        const done = !!state.completedLevels[l.id];
-        const active = state.currentLevelIndex === l.id;
-        return `<div class="bg-slate-800 border ${active ? 'border-emerald-400' : 'border-slate-600'} rounded-xl p-2.5 flex items-center justify-between gap-2">
-          <div>
-            <div class="font-bold text-sm">${done ? '✅ ' : ''}${l.name}</div>
-            <div class="text-xs text-amber-300">Belohnung: ${formatMoney(l.reward)}</div>
-          </div>
-          <button onclick="selectLevel(${l.id})" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs">
-            ${active ? 'Aktiv' : 'Spielen'}
-          </button>
-        </div>`;
-      }).join('');
-    }
-    function selectLevel(idx) {
-      state.currentLevelIndex = idx;
-      state.levelGrassLeft = TARGET_GRASS;
-      state.levelStartTime = Date.now();
-      playerPos = { x: 0, y: 0, z: 12 };
-      buildWorld(idx);
-      closeAllModals();
-      startGame('solo');
-    }
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 900);
 
-    function renderMissions() {
-      const c = document.getElementById('missionsContent');
-      if (!c) return;
-      const ms = [
-        { id: 'm1', text: 'Mähe 1.000 Grashalme', need: 1000, reward: 500 },
-        { id: 'm2', text: 'Mähe 25.000 Grashalme', need: 25000, reward: 2500 },
-        { id: 'm3', text: 'Mähe 100.000 Grashalme', need: 100000, reward: 10000 }
-      ];
-      c.innerHTML = ms.map(m => {
-        const claimed = !!state.claimedMissions[m.id];
-        const ready = state.totalGrassMowed >= m.need && !claimed;
-        return `<div class="bg-slate-800 border border-slate-600 rounded-xl p-3 flex items-center justify-between">
-          <div>
-            <div class="font-bold text-sm">${m.text}</div>
-            <div class="text-xs text-slate-300">${formatNum(Math.min(state.totalGrassMowed, m.need))} / ${formatNum(m.need)}</div>
-          </div>
-          <button onclick="claimMission('${m.id}', ${m.reward})" class="px-3 py-1.5 rounded-lg font-bold text-xs ${claimed ? 'bg-slate-600' : (ready ? 'bg-amber-400 text-slate-900' : 'bg-slate-700 text-slate-400')}">
-            ${claimed ? 'Erledigt' : '+' + formatMoney(m.reward)}
-          </button>
-        </div>`;
-      }).join('');
-    }
-    function claimMission(id, reward) {
-      if (state.claimedMissions[id]) return;
-      state.claimedMissions[id] = true;
-      state.money += reward;
-      showToast('🏆 Mission erfüllt: +' + formatMoney(reward));
-      renderMissions(); updateHUD(); cloudSave(false);
-    }
+      // Lichter
+      ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+      scene.add(ambientLight);
 
-    function renderGifts() {
-      const c = document.getElementById('giftsContent');
-      if (!c) return;
-      c.innerHTML = [1, 2, 3, 4, 5, 6].map(n => {
-        const claimed = !!state.claimedGifts[n];
-        const reward = n * 400;
-        return `<button onclick="claimGift(${n}, ${reward})" class="bg-fuchsia-900/60 border border-fuchsia-400 rounded-xl p-3 text-center">
-          <div class="text-2xl mb-1">${claimed ? '✅' : '🎁'}</div>
-          <div class="font-bold text-xs">${claimed ? 'Offen' : '+' + formatMoney(reward)}</div>
-        </button>`;
-      }).join('');
-    }
-    function claimGift(n, reward) {
-      if (state.claimedGifts[n]) return;
-      state.claimedGifts[n] = true;
-      state.money += reward;
-      playTone(800, 0.15);
-      showToast('🎁 Geschenk geöffnet: +' + formatMoney(reward));
-      renderGifts(); updateHUD(); cloudSave(false);
-    }
+      hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3f6212, 0.65);
+      scene.add(hemiLight);
 
-    function updateSpinUI() {
-      const left = Math.max(0, 180000 - (Date.now() - (state.lastSpinTime || 0)));
-      const btn = document.getElementById('btnDoSpin');
-      const st = document.getElementById('spinStatus');
-      const badge = document.getElementById('spinBadge');
-      if (badge) badge.classList.toggle('hidden', left > 0);
-      if (st) st.textContent = left > 0 ? `Nächster Dreh in ${Math.ceil(left / 1000)}s` : 'Bereit zum Drehen!';
-      if (btn) btn.disabled = left > 0;
-    }
-    function doSpinWheel() {
-      if (Date.now() - (state.lastSpinTime || 0) < 180000) return;
-      state.lastSpinTime = Date.now();
-      const wheel = document.getElementById('spinWheelVisual');
-      if (wheel) wheel.style.transform = `rotate(${1440 + Math.random() * 720}deg)`;
-      setTimeout(() => {
-        const reward = [500, 1000, 1500, 2500][Math.floor(Math.random() * 4)];
-        state.money += reward;
-        showToast('🎡 Glücksrad Gewinn: +' + formatMoney(reward));
-        updateSpinUI(); updateHUD(); cloudSave(false);
-      }, 2200);
-    }
+      dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+      dirLight.position.set(110, 140, 80);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.set(1024, 1024);
+      dirLight.shadow.camera.near = 20;
+      dirLight.shadow.camera.far = 420;
+      const d = 180;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      scene.add(dirLight);
 
-    function bindEvents() {
+      // Skydome Gradient
+      const skyGeo = new THREE.SphereGeometry(520, 24, 16);
+      skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        uniforms: {
+          topColor: { value: new THREE.Color(0x60a5fa) },
+          bottomColor: { value: new THREE.Color(0xe0f2fe) }
+        },
+        vertexShader: `varying vec3 vWorldPosition; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vWorldPosition = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+        fragmentShader: `uniform vec3 topColor; uniform vec3 bottomColor; varying vec3 vWorldPosition; void main(){ float h = normalize(vWorldPosition).y; gl_FragColor = vec4(mix(bottomColor, topColor, max(pow(max(h, 0.0), 0.6), 0.0)), 1.0); }`
+      });
+      scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+      buildPlayer();
+      buildWorld(state.levelId);
+      buildRobots();
+
       window.addEventListener('resize', () => {
-        if (!camera || !renderer) return;
+        if (!renderer || !camera) return;
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
-      window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') doJump(); });
+    }
+
+    function buildPlayer() {
+      playerGroup = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.55 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.65 });
+      const pantMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.55), pantMat);
+      legL.position.set(-0.35, 0.55, 0);
+      legL.castShadow = true;
+      const legR = legL.clone();
+      legR.position.x = 0.35;
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.4, 0.8), bodyMat);
+      torso.position.y = 1.8;
+      torso.castShadow = true;
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), skinMat);
+      head.position.y = 3.05;
+      head.castShadow = true;
+
+      // Sichtbarer 3D-Rücken-Tank (Grasbeutel)
+      const tankFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 1.3, 0.65),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.35, transparent: true, opacity: 0.65 })
+      );
+      tankFrame.position.set(0, 1.85, 0.7);
+      playerTankFill = new THREE.Mesh(
+        new THREE.BoxGeometry(0.92, 1.12, 0.52),
+        new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.7 })
+      );
+      playerTankFill.position.set(0, 1.3, 0.7);
+      playerTankFill.scale.y = 0.01;
+
+      // Mäher-Kopf vorne
+      mowerHead = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.1, 1.25, 0.45, 16),
+        new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.35, metalness: 0.45 })
+      );
+      mowerHead.position.set(0, 0.3, -1.7);
+      mowerHead.castShadow = true;
+
+      playerGroup.add(legL, legR, torso, head, tankFrame, playerTankFill, mowerHead);
+      playerGroup.position.set(14, 0, 14);
+      scene.add(playerGroup);
+      applySkinColor();
+    }
+
+    function createCompostTruck(x, z) {
+      const truck = new THREE.Group();
+      truck.position.set(x, 0, z);
+
+      const bed = new THREE.Mesh(
+        new THREE.BoxGeometry(10, 4.8, 16),
+        new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.55, metalness: 0.25 })
+      );
+      bed.position.set(0, 4.2, -2);
+      bed.castShadow = true;
+
+      const cab = new THREE.Mesh(
+        new THREE.BoxGeometry(9.2, 5.2, 6.2),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3, metalness: 0.5 })
+      );
+      cab.position.set(0, 4.4, 9.1);
+      cab.castShadow = true;
+
+      const windshield = new THREE.Mesh(
+        new THREE.BoxGeometry(8.2, 2.4, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.1, metalness: 0.8 })
+      );
+      windshield.position.set(0, 5.4, 12.25);
+
+      const bumper = new THREE.Mesh(
+        new THREE.BoxGeometry(9.8, 1.2, 0.8),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 })
+      );
+      bumper.position.set(0, 1.8, 12.5);
+      truck.add(bed, cab, windshield, bumper);
+
+      const wheelGeo = new THREE.CylinderGeometry(1.7, 1.7, 1.2, 14);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
+      [[-5, 1.7, -6], [5, 1.7, -6], [-5, 1.7, 2], [5, 1.7, 2], [-5, 1.7, 9], [5, 1.7, 9]].forEach(([wx, wy, wz]) => {
+        const w = new THREE.Mesh(wheelGeo, wheelMat);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(wx, wy, wz);
+        truck.add(w);
+      });
+
+      [-3.5, 3.5].forEach(lx => {
+        const tail = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, 0.8, 0.3),
+          new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.5 })
+        );
+        tail.position.set(lx, 2.5, -10.1);
+        truck.add(tail);
+      });
+
+      const beacon = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.55, 0.65, 1.1, 10),
+        new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 2.0 })
+      );
+      beacon.position.set(0, 7.6, 9.0);
+      truck.add(beacon);
+      truckBeacons.push(beacon);
+
+      const beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(5.5, 12, 95, 18, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+      );
+      beam.position.set(0, 47.5, 0);
+      truck.add(beam);
+      truckLightBeams.push(beam);
+
+      // Boden-Verkaufszone (Radius ~12)
+      const zoneRing = new THREE.Mesh(
+        new THREE.RingGeometry(10.5, 12.2, 32),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+      );
+      zoneRing.rotation.x = -Math.PI / 2;
+      zoneRing.position.y = 0.08;
+      truck.add(zoneRing);
+
+      return truck;
+    }
+
+    function applySkinColor() {
+      if (!mowerHead) return;
+      const sk = SKINS.find(s => s.id === state.skin) || SKINS[0];
+      mowerHead.material.color.setHex(sk.color);
+    }
+
+    function buildWorld(levelId) {
+      const lvl = LEVELS[levelId] || LEVELS[0];
+      skyMat.uniforms.topColor.value.setHex(isNight ? 0x0f172a : lvl.sky);
+      skyMat.uniforms.bottomColor.value.setHex(isNight ? 0x1e293b : lvl.horizon);
+      scene.fog = new THREE.FogExp2(isNight ? 0x0f172a : lvl.fog, 0.0028);
+
+      // Alte Welt-Gruppe entfernen
+      const oldWorld = scene.getObjectByName('worldGroup');
+      if (oldWorld) scene.remove(oldWorld);
+      const wg = new THREE.Group();
+      wg.name = 'worldGroup';
+      houseWindows = [];
+      truckBeacons = [];
+      truckLightBeams = [];
+
+      // Boden mit Mähstreifen-Textur
+      const groundGeo = new THREE.PlaneGeometry(WORLD_HALF * 2 + 24, WORLD_HALF * 2 + 24);
+      const groundMat = new THREE.MeshStandardMaterial({
+        map: createMowedGroundTexture(lvl.ground, lvl.stripe),
+        roughness: 0.92,
+        metalness: 0.02
+      });
+      groundMesh = new THREE.Mesh(groundGeo, groundMat);
+      groundMesh.rotation.x = -Math.PI / 2;
+      groundMesh.receiveShadow = true;
+      wg.add(groundMesh);
+
+      // Schotterwege von der Mitte zu allen 4 Eck-LKWs
+      const pathMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.96 });
+      TRUCK_POSITIONS.slice(1).forEach(tp => {
+        const pathLen = Math.hypot(tp.x, tp.z);
+        const pathMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.5, pathLen), pathMat);
+        pathMesh.rotation.x = -Math.PI / 2;
+        pathMesh.position.set(tp.x / 2, 0.04, tp.z / 2);
+        pathMesh.rotation.z = -Math.atan2(tp.x, tp.z);
+        pathMesh.receiveShadow = true;
+        wg.add(pathMesh);
+      });
+
+      // Zaun mit Pfosten & Querstreben
+      const fenceMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
+      const postGeo = new THREE.BoxGeometry(0.8, 4.2, 0.8);
+      for (let i = -WORLD_HALF; i <= WORLD_HALF; i += 22) {
+        [
+          [i, -WORLD_HALF], [i, WORLD_HALF],
+          [-WORLD_HALF, i], [WORLD_HALF, i]
+        ].forEach(([fx, fz]) => {
+          const post = new THREE.Mesh(postGeo, fenceMat);
+          post.position.set(fx, 2.1, fz);
+          wg.add(post);
+        });
+      }
+      const railGeo = new THREE.BoxGeometry(WORLD_HALF * 2, 0.45, 0.35);
+      [-WORLD_HALF, WORLD_HALF].forEach(z => {
+        const r = new THREE.Mesh(railGeo, fenceMat);
+        r.position.set(0, 2.8, z);
+        wg.add(r);
+      });
+      const railSideGeo = new THREE.BoxGeometry(0.35, 0.45, WORLD_HALF * 2);
+      [-WORLD_HALF, WORLD_HALF].forEach(x => {
+        const r = new THREE.Mesh(railSideGeo, fenceMat);
+        r.position.set(x, 2.8, 0);
+        wg.add(r);
+      });
+
+      // Zweistöckiges Haus mit Dachüberstand, Sockel, Terrasse & Fenstern
+      const house = new THREE.Group();
+      house.position.set(-120, 0, -110);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(36, 1.5, 24), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 }));
+      base.position.y = 0.75;
+      const walls = new THREE.Mesh(new THREE.BoxGeometry(34, 15, 22), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.8 }));
+      walls.position.y = 8.5;
+      walls.castShadow = true;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(26, 10, 4), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.75 }));
+      roof.position.y = 21;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      const terrace = new THREE.Mesh(new THREE.BoxGeometry(20, 0.6, 8), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 }));
+      terrace.position.set(0, 0.3, 14.5);
+      house.add(base, walls, roof, terrace);
+      [-9, 0, 9].forEach(wx => {
+        [5.5, 11.5].forEach(wy => {
+          const wMat = new THREE.MeshStandardMaterial({
+            color: isNight ? 0xfef08a : 0x38bdf8,
+            emissive: isNight ? 0xf59e0b : 0x000000,
+            emissiveIntensity: isNight ? 1.2 : 0,
+            roughness: 0.2
+          });
+          const win = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.2, 0.4), wMat);
+          win.position.set(wx, wy, 11.1);
+          house.add(win);
+          houseWindows.push(wMat);
+        });
+      });
+      wg.add(house);
+
+      // Mehrteilige Bäume mit Rindenstamm
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: lvl.snow ? 0xdbeafe : 0x2f6f3e, roughness: 0.82 });
+      const treeCoords = [
+        [-145, 40], [-150, 120], [140, 80], [90, 140], [-40, 145], [150, -30], [-70, -140], [30, -145]
+      ];
+      treeCoords.forEach(([tx, tz]) => {
+        const tg = new THREE.Group();
+        tg.position.set(tx, 0, tz);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.5, 9, 8), trunkMat);
+        trunk.position.y = 4.5;
+        trunk.castShadow = true;
+        const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(6.5), leafMat);
+        c1.position.y = 11;
+        c1.castShadow = true;
+        const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(4.8), leafMat);
+        c2.position.set(3.2, 13.5, 1.5);
+        tg.add(trunk, c1, c2);
+        wg.add(tg);
+      });
+
+      // 5 detaillierte Kompost-LKWs (Mitte + alle 4 Ecken)
+      TRUCK_POSITIONS.forEach(tp => {
+        wg.add(createCompostTruck(tp.x, tp.z));
+      });
+
+      // Gekreuzte 3D-Grashalm-Büschel (InstancedMesh)
+      const bladeGeo = new THREE.PlaneGeometry(1.5, 2.4);
+      bladeGeo.translate(0, 1.2, 0);
+      const bladeMat = new THREE.MeshStandardMaterial({ color: lvl.grass, side: THREE.DoubleSide, roughness: 0.72 });
+      const total = GRASS_COUNT_PER_AXIS * GRASS_COUNT_PER_AXIS;
+      grassInstA = new THREE.InstancedMesh(bladeGeo, bladeMat, total);
+      grassInstB = new THREE.InstancedMesh(bladeGeo, bladeMat, total);
+      grassGrid = [];
+      const dummy = new THREE.Object3D();
+      const span = (WORLD_HALF - 10) * 2;
+      const step = span / GRASS_COUNT_PER_AXIS;
+      let idx = 0;
+
+      for (let ix = 0; ix < GRASS_COUNT_PER_AXIS; ix++) {
+        for (let iz = 0; iz < GRASS_COUNT_PER_AXIS; iz++) {
+          const x = -(WORLD_HALF - 10) + ix * step + (Math.random() - 0.5) * 1.4;
+          const z = -(WORLD_HALF - 10) + iz * step + (Math.random() - 0.5) * 1.4;
+          const hScale = 0.75 + Math.random() * 0.65;
+          const rotY = Math.random() * Math.PI;
+          const tilt = (Math.random() - 0.5) * 0.18;
+
+          dummy.position.set(x, 0, z);
+          dummy.rotation.set(tilt, rotY, 0);
+          dummy.scale.set(1, hScale, 1);
+          dummy.updateMatrix();
+          grassInstA.setMatrixAt(idx, dummy.matrix);
+
+          dummy.rotation.set(tilt, rotY + Math.PI / 2, 0);
+          dummy.updateMatrix();
+          grassInstB.setMatrixAt(idx, dummy.matrix);
+
+          grassGrid.push({ x, z, hScale, rotY, tilt, alive: true });
+          idx++;
+        }
+      }
+      grassInstA.instanceMatrix.needsUpdate = true;
+      grassInstB.instanceMatrix.needsUpdate = true;
+      wg.add(grassInstA, grassInstB);
+
+      // Wetter-Partikel
+      const pCount = 260;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 200;
+        pPos[i * 3 + 1] = Math.random() * 60;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 200;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: lvl.snow ? 0xffffff : 0xbae6fd, size: lvl.snow ? 1.1 : 0.7, transparent: true, opacity: 0.75 });
+      particleSystem = new THREE.Points(pGeo, pMat);
+      particleSystem.visible = weatherMode === 1 || lvl.snow;
+      wg.add(particleSystem);
+
+      scene.add(wg);
+      updateHUD();
+    }
+
+    function buildRobots() {
+      robotMeshes.forEach(r => scene.remove(r.mesh));
+      robotMeshes = [];
+      for (let i = 0; i < state.robotsOwned; i++) {
+        const def = ROBOT_DEFS[i] || ROBOT_DEFS[0];
+        const m = new THREE.Mesh(
+          new THREE.BoxGeometry(2.2, 1.0, 2.8),
+          new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.3, metalness: 0.5 })
+        );
+        m.position.set(10 + i * 8, 0.5, 10);
+        m.castShadow = true;
+        scene.add(m);
+        robotMeshes.push({ mesh: m, angle: Math.random() * Math.PI * 2, timer: 0 });
+      }
+    }
+
+    // =========================================================================
+    // 6. UI / HUD / MODALS
+    // =========================================================================
+    function updateHUD() {
+      const lvl = LEVELS[state.levelId] || LEVELS[0];
+      const cap = getBagCapacity();
+      const left = Math.max(0, TARGET_GRASS - state.cutCount);
+      const pct = Math.min(100, Math.floor((state.cutCount / TARGET_GRASS) * 100));
+
+      const setText = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      setText('hudWorldName', lvl.name.toUpperCase());
+      setText('hudGrassLeft', formatNum(left));
+      setText('hudProgressPct', pct + '%');
+      const pb = document.getElementById('hudProgressBar');
+      if (pb) pb.style.width = pct + '%';
+
+      setText('hudMoney', '$' + state.money.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      setText('hudBladeValue', `$${getValuePerBlade().toFixed(2)} / Halm`);
+      setText('hudBattery', Math.floor(state.battery) + '%');
+      setText('hudBagText', `${formatNum(state.bag)} / ${formatNum(cap)}`);
+      const bb = document.getElementById('hudBagBar');
+      if (bb) bb.style.width = Math.min(100, (state.bag / cap) * 100) + '%';
+
+      let rIdx = 0;
+      for (let i = 0; i < RANKS.length; i++) if (state.totalCutEver >= RANKS[i].min) rIdx = i;
+      setText('hudRankTitle', `RANG ${rIdx + 1}`);
+      setText('hudRankName', RANKS[rIdx].name);
+
+      if (playerTankFill) {
+        const ratio = Math.max(0.01, Math.min(1, state.bag / cap));
+        playerTankFill.scale.y = ratio;
+        playerTankFill.position.y = 1.3 + ratio * 0.55;
+      }
+
+      const wb = document.getElementById('wheelBadge');
+      if (wb) wb.classList.toggle('hidden', Date.now() - state.lastWheelSpin < 60000);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.remove('hidden');
+      if (id === 'modalUpgrades') renderUpgrades();
+      if (id === 'modalGarage') renderGarage();
+      if (id === 'modalWorlds') renderWorlds();
+      if (id === 'modalMissions') renderMissions();
+      if (id === 'modalGifts') renderGifts();
+      if (id === 'modalTrophies') renderTrophies();
+      if (id === 'modalCloud') {
+        const u = document.getElementById('inputCloudUrl');
+        if (u) u.value = DEFAULT_CLOUD_URL;
+        const n = document.getElementById('inputPlayerName');
+        if (n) n.value = state.playerName;
+        const pid = document.getElementById('cloudPlayerId');
+        if (pid) pid.textContent = state.playerId;
+        loadLeaderboard();
+      }
+    }
+
+    function renderUpgrades() {
+      const defs = [
+        { key: 'radius', title: 'Schnittbreite', desc: '+2.2m Mäh-Radius' },
+        { key: 'speed', title: 'Lauf- & Fahrtempo', desc: '+12% Geschwindigkeit' },
+        { key: 'bag', title: 'Grasbeutel-Größe', desc: '+1.250 Halme Kapazität' },
+        { key: 'value', title: 'Halm-Wert', desc: '+35% Geld pro Halm' }
+      ];
+      document.getElementById('upgradesList').innerHTML = defs.map(d => {
+        const cost = getUpgradeCost(d.key);
+        const lvl = state.upgrades[d.key];
+        return `
+          <div class="flex items-center justify-between bg-slate-800/80 border border-slate-600 rounded-xl p-3">
+            <div>
+              <div class="font-black text-sm text-white">${d.title} <span class="text-emerald-400">St. ${lvl}</span></div>
+              <div class="text-xs text-slate-300">${d.desc}</div>
+            </div>
+            <button onclick="buyUpgrade('${d.key}')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs cursor-pointer">$${formatNum(cost)}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.buyUpgrade = function (key) {
+      const cost = getUpgradeCost(key);
+      if (state.money < cost) { showToast('❌ Nicht genug Geld!'); return; }
+      state.money -= cost;
+      state.upgrades[key]++;
+      playBeep(700, 0.12);
+      showToast('✅ Upgrade gekauft!');
+      renderUpgrades();
+      updateHUD();
+      saveLocal();
+      cloudSave(false);
+    };
+
+    function renderGarage() {
+      document.getElementById('skinsList').innerHTML = SKINS.map(s => {
+        const owned = state.ownedSkins.includes(s.id);
+        const active = state.skin === s.id;
+        return `
+          <button onclick="selectSkin('${s.id}')" class="p-2.5 rounded-xl border ${active ? 'border-emerald-400 bg-emerald-900/40' : 'border-slate-600 bg-slate-800/80'} text-center cursor-pointer">
+            <div class="w-7 h-7 mx-auto rounded-full mb-1 border border-white/40" style="background:#${s.color.toString(16).padStart(6, '0')}"></div>
+            <div class="text-[11px] font-bold text-white">${s.name}</div>
+            <div class="text-[10px] text-emerald-300 font-bold">${active ? 'Aktiv' : owned ? 'Wählen' : '$' + formatNum(s.cost)}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('robotsList').innerHTML = ROBOT_DEFS.map((r, i) => {
+        const owned = state.robotsOwned > i;
+        return `
+          <div class="flex items-center justify-between bg-slate-800/80 border border-slate-600 rounded-xl p-2.5">
+            <div class="text-xs font-bold text-white">🤖 ${r.name}</div>
+            <button onclick="buyRobot(${i})" class="px-3 py-1.5 rounded-lg ${owned ? 'bg-slate-600 text-slate-300' : 'bg-sky-500 text-white'} font-black text-xs cursor-pointer">
+              ${owned ? 'Aktiv' : '$' + formatNum(r.cost)}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.selectSkin = function (id) {
+      const s = SKINS.find(x => x.id === id);
+      if (!s) return;
+      if (!state.ownedSkins.includes(id)) {
+        if (state.money < s.cost) { showToast('❌ Nicht genug Geld!'); return; }
+        state.money -= s.cost;
+        state.ownedSkins.push(id);
+      }
+      state.skin = id;
+      applySkinColor();
+      renderGarage();
+      saveLocal();
+    };
+
+    window.buyRobot = function (idx) {
+      if (state.robotsOwned > idx) return;
+      const def = ROBOT_DEFS[idx];
+      if (state.money < def.cost) { showToast('❌ Nicht genug Geld!'); return; }
+      state.money -= def.cost;
+      state.robotsOwned = idx + 1;
+      buildRobots();
+      renderGarage();
+      updateHUD();
+      saveLocal();
+      showToast('🤖 Mäh-Roboter gestartet!');
+    };
+
+    function renderWorlds() {
+      document.getElementById('worldsList').innerHTML = LEVELS.map(l => {
+        const done = state.completedLevels.includes(l.id);
+        const cur = state.levelId === l.id;
+        return `
+          <button onclick="switchWorld(${l.id})" class="p-2.5 rounded-xl border ${cur ? 'border-emerald-400 bg-emerald-900/40' : 'border-slate-600 bg-slate-800/80'} text-left cursor-pointer">
+            <div class="text-xs font-black text-white">${done ? '✅ ' : ''}${l.id + 1}. ${l.name}</div>
+            <div class="text-[10px] text-amber-300 font-bold">Belohnung: $${formatNum(l.reward)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.switchWorld = function (id) {
+      state.levelId = id;
+      state.cutCount = 0;
+      levelFinishedFlag = false;
+      buildWorld(id);
+      playerGroup.position.set(14, 0, 14);
+      document.getElementById('modalWorlds').classList.add('hidden');
+      document.getElementById('mainMenu').classList.add('hidden');
+      document.getElementById('hudLayer').classList.remove('hidden');
+      gameActive = true;
+      saveLocal();
+      showToast(`🌍 ${LEVELS[id].name} geladen!`);
+    };
+
+    function renderMissions() {
+      const mDefs = [
+        { id: 'm1', text: 'Mähe 5.000 Halme', goal: 5000, reward: 500 },
+        { id: 'm2', text: 'Mähe 50.000 Halme', goal: 50000, reward: 2500 },
+        { id: 'm3', text: 'Mähe 500.000 Halme', goal: 500000, reward: 12000 }
+      ];
+      document.getElementById('missionsList').innerHTML = mDefs.map(m => {
+        const claimed = state.claimedMissions.includes(m.id);
+        const ready = state.totalCutEver >= m.goal && !claimed;
+        return `
+          <div class="flex items-center justify-between bg-slate-800/80 border border-slate-600 rounded-xl p-3">
+            <div>
+              <div class="text-xs font-black text-white">${m.text}</div>
+              <div class="text-[10px] text-emerald-300">Belohnung: $${formatNum(m.reward)}</div>
+            </div>
+            <button onclick="claimMission('${m.id}', ${m.goal}, ${m.reward})" class="px-3 py-1.5 rounded-lg ${claimed ? 'bg-slate-600 text-slate-300' : ready ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-400'} text-xs font-black cursor-pointer">
+              ${claimed ? 'Erhalten' : ready ? 'Abholen' : 'Offen'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.claimMission = function (id, goal, reward) {
+      if (state.claimedMissions.includes(id) || state.totalCutEver < goal) return;
+      state.claimedMissions.push(id);
+      state.money += reward;
+      playBeep(820, 0.14);
+      showToast(`🏆 +$${formatNum(reward)} abgeholt!`);
+      renderMissions();
+      updateHUD();
+      saveLocal();
+    };
+
+    function renderGifts() {
+      const gDefs = [
+        { id: 'g1', name: 'Willkommens-Bonus', reward: 250 },
+        { id: 'g2', name: 'Profi-Startpaket', reward: 750 }
+      ];
+      document.getElementById('giftsList').innerHTML = gDefs.map(g => {
+        const claimed = state.claimedGifts.includes(g.id);
+        return `
+          <div class="flex items-center justify-between bg-slate-800/80 border border-slate-600 rounded-xl p-3">
+            <div class="text-xs font-black text-white">🎁 ${g.name} ($${g.reward})</div>
+            <button onclick="claimGift('${g.id}', ${g.reward})" class="px-3 py-1.5 rounded-lg ${claimed ? 'bg-slate-600 text-slate-300' : 'bg-amber-400 text-slate-950'} text-xs font-black cursor-pointer">
+              ${claimed ? 'Abgeholt' : 'Öffnen'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.claimGift = function (id, reward) {
+      if (state.claimedGifts.includes(id)) return;
+      state.claimedGifts.push(id);
+      state.money += reward;
+      playBeep(760, 0.15);
+      showToast(`🎁 +$${reward} erhalten!`);
+      renderGifts();
+      updateHUD();
+      saveLocal();
+    };
+
+    function renderTrophies() {
+      document.getElementById('trophiesContent').innerHTML = [
+        { icon: '🥉', label: 'Welten', val: `${state.completedLevels.length}/16` },
+        { icon: '🥈', label: 'Halme gesamt', val: formatNum(state.totalCutEver) },
+        { icon: '🥇', label: 'Roboter', val: `${state.robotsOwned}/3` }
+      ].map(t => `
+        <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-3">
+          <div class="text-3xl mb-1">${t.icon}</div>
+          <div class="text-[10px] text-slate-300">${t.label}</div>
+          <div class="text-xs font-black text-emerald-300">${t.val}</div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. INPUT & EVENT-LISTENER
+    // =========================================================================
+    function bindEvents() {
+      const bindClick = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', fn);
+      };
+
+      bindClick('btnPlayAnyway', () => {
+        document.getElementById('rotateOverlay').classList.remove('active-portrait');
+      });
+
+      bindClick('btnStartSolo', () => {
+        document.getElementById('mainMenu').classList.add('hidden');
+        document.getElementById('hudLayer').classList.remove('hidden');
+        gameActive = true;
+        playBeep(600, 0.1);
+      });
+
+      bindClick('btnOpenCrew', () => openModal('modalCrew'));
+      bindClick('btnMenuWorlds', () => openModal('modalWorlds'));
+      bindClick('btnMenuCloud', () => openModal('modalCloud'));
+      bindClick('btnMenuTrophies', () => openModal('modalTrophies'));
+
+      bindClick('btnOpenGarage', () => openModal('modalGarage'));
+      bindClick('btnOpenUpgrades', () => openModal('modalUpgrades'));
+      bindClick('btnOpenWorlds', () => openModal('modalWorlds'));
+      bindClick('btnOpenMissions', () => openModal('modalMissions'));
+      bindClick('btnOpenGifts', () => openModal('modalGifts'));
+      bindClick('btnOpenWheel', () => openModal('modalWheel'));
+      bindClick('btnOpenCloud', () => openModal('modalCloud'));
+      bindClick('btnCloudDot', () => openModal('modalCloud'));
+
+      bindClick('btnBackMenu', () => {
+        gameActive = false;
+        document.getElementById('hudLayer').classList.add('hidden');
+        document.getElementById('mainMenu').classList.remove('hidden');
+      });
+
+      bindClick('btnCompleteToMenu', () => {
+        document.getElementById('modalLevelComplete').classList.add('hidden');
+        document.getElementById('hudLayer').classList.add('hidden');
+        document.getElementById('mainMenu').classList.remove('hidden');
+        gameActive = false;
+      });
+
+      bindClick('btnCamToggle', () => {
+        firstPerson = !firstPerson;
+        showToast(firstPerson ? '🎥 Egoperspektive' : '🎥 Third-Person');
+      });
+
+      bindClick('btnDayNight', () => {
+        isNight = !isNight;
+        const lvl = LEVELS[state.levelId] || LEVELS[0];
+        skyMat.uniforms.topColor.value.setHex(isNight ? 0x0f172a : lvl.sky);
+        skyMat.uniforms.bottomColor.value.setHex(isNight ? 0x1e293b : lvl.horizon);
+        scene.fog.color.setHex(isNight ? 0x0f172a : lvl.fog);
+        dirLight.intensity = isNight ? 0.32 : 1.15;
+        ambientLight.intensity = isNight ? 0.25 : 0.45;
+        houseWindows.forEach(w => {
+          w.color.setHex(isNight ? 0xfef08a : 0x38bdf8);
+          w.emissive.setHex(isNight ? 0xf59e0b : 0x000000);
+          w.emissiveIntensity = isNight ? 1.2 : 0;
+        });
+      });
+
+      bindClick('btnWeather', () => {
+        weatherMode = weatherMode === 0 ? 1 : 0;
+        if (particleSystem) particleSystem.visible = weatherMode === 1;
+        showToast(weatherMode === 1 ? '❄️ Wetter aktiv' : '☀️ Klarer Himmel');
+      });
+
+      bindClick('btnSound', () => {
+        soundOn = !soundOn;
+        document.getElementById('btnSound').textContent = soundOn ? '🔊' : '🔇';
+      });
+
+      // Glücksrad
+      bindClick('btnSpinWheel', () => {
+        if (isSpinningWheel) return;
+        if (Date.now() - state.lastWheelSpin < 60000) {
+          showToast('⏳ Nächster Dreh in Kürze!');
+          return;
+        }
+        isSpinningWheel = true;
+        const wd = document.getElementById('wheelDisplay');
+        wd.style.transform = 'rotate(1440deg)';
+        setTimeout(() => {
+          isSpinningWheel = false;
+          wd.style.transform = 'rotate(0deg)';
+          state.lastWheelSpin = Date.now();
+          const prizes = [250, 500, 1000, 2000];
+          const win = prizes[Math.floor(Math.random() * prizes.length)];
+          state.money += win;
+          document.getElementById('wheelStatus').textContent = `Gewonnen: +$${win}!`;
+          showToast(`🎡 +$${win} gewonnen!`);
+          updateHUD();
+          saveLocal();
+        }, 2200);
+      });
+
+      // Crew
+      bindClick('btnCreateCrew', () => {
+        crewCode = generateCrewCode();
+        document.getElementById('createdCrewCode').textContent = crewCode;
+        document.getElementById('createdCrewBox').classList.remove('hidden');
+        startCrewSync();
+        showToast(`Crew ${crewCode} erstellt!`);
+      });
+      bindClick('btnCopyCrewCode', () => {
+        try {
+          const inp = document.createElement('input');
+          inp.value = crewCode || '';
+          document.body.appendChild(inp);
+          inp.select();
+          document.execCommand('copy');
+          document.body.removeChild(inp);
+          showToast('📋 Code kopiert!');
+        } catch (e) {}
+      });
+      bindClick('btnCopyCrewHud', () => document.getElementById('btnCopyCrewCode').click());
+      bindClick('btnLeaveCrewHud', () => leaveCrew());
+      bindClick('btnJoinCrew', () => {
+        const val = (document.getElementById('inputJoinCrewCode').value || '').trim().toUpperCase();
+        if (val.length !== 5) { showToast('❌ Bitte 5-stelligen Code eingeben'); return; }
+        crewCode = val;
+        document.getElementById('modalCrew').classList.add('hidden');
+        document.getElementById('mainMenu').classList.add('hidden');
+        document.getElementById('hudLayer').classList.remove('hidden');
+        gameActive = true;
+        startCrewSync();
+        showToast(`👥 Crew ${crewCode} beigetreten!`);
+      });
+
+      // Cloud Buttons
+      bindClick('btnCloudSaveNow', () => cloudSave(true));
+      bindClick('btnCloudLoadNow', () => loadLeaderboard());
+
+      // Modal schließen
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.getAttribute('data-close'));
+          if (target) target.classList.add('hidden');
+        });
+      });
+
+      // Tastatur
+      window.addEventListener('keydown', e => {
+        keys[e.code] = true;
+        if (e.code === 'Space' && isGrounded && gameActive) {
+          playerVelY = 14;
+          isGrounded = false;
+        }
+      });
       window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-      // Kamera-Drehung auf Canvas
-      const canvas = document.getElementById('gameCanvas');
-      canvas.addEventListener('pointerdown', e => { isDraggingCam = true; lastDragX = e.clientX; });
-      window.addEventListener('pointermove', e => {
-        if (!isDraggingCam) return;
-        const dx = e.clientX - lastDragX;
-        lastDragX = e.clientX;
-        camYaw -= dx * 0.006;
-      });
-      window.addEventListener('pointerup', () => { isDraggingCam = false; });
+      // Sprung-Button
+      const jb = document.getElementById('jumpBtn');
+      const doJump = e => {
+        if (e) e.preventDefault();
+        if (isGrounded && gameActive) { playerVelY = 14; isGrounded = false; }
+      };
+      jb.addEventListener('touchstart', doJump, { passive: false });
+      jb.addEventListener('pointerdown', doJump);
 
-      // Touch-Joystick (touch* + pointer*)
+      // Touch-Joystick (touch* und pointer*)
       const joy = document.getElementById('touchJoystick');
-      const knob = document.getElementById('joyKnob');
-      function handleJoy(clientX, clientY) {
+      const knob = document.getElementById('joystickKnob');
+      const maxR = 36;
+      const updateJoy = (cx, cy) => {
         const rect = joy.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const maxR = rect.width * 0.36;
-        let dx = clientX - cx, dy = clientY - cy;
+        let dx = cx - (rect.left + rect.width / 2);
+        let dy = cy - (rect.top + rect.height / 2);
         const dist = Math.hypot(dx, dy);
         if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
         knob.style.transform = `translate(${dx}px, ${dy}px)`;
         joyVec.x = dx / maxR;
         joyVec.y = dy / maxR;
-      }
-      const endJoy = () => { joyActive = false; joyVec.x = 0; joyVec.y = 0; knob.style.transform = 'translate(0px, 0px)'; };
-      joy.addEventListener('pointerdown', e => { e.stopPropagation(); joyActive = true; try { joy.setPointerCapture(e.pointerId); } catch (err) {} handleJoy(e.clientX, e.clientY); });
-      joy.addEventListener('pointermove', e => { if (!joyActive) return; e.stopPropagation(); handleJoy(e.clientX, e.clientY); });
-      joy.addEventListener('pointerup', endJoy);
-      joy.addEventListener('pointercancel', endJoy);
-      joy.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); joyActive = true; if (e.touches[0]) handleJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-      joy.addEventListener('touchmove', e => { e.preventDefault(); e.stopPropagation(); if (e.touches[0]) handleJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-      joy.addEventListener('touchend', endJoy);
-
-      // Sprung-Button
-      const jumpBtn = document.getElementById('jumpBtn');
-      jumpBtn.addEventListener('pointerdown', e => { e.stopPropagation(); doJump(); });
-      jumpBtn.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); doJump(); }, { passive: false });
-
-      // Top-Left HUD Buttons
-      document.getElementById('btnCamMode').onclick = e => {
-        isFirstPerson = !isFirstPerson;
-        e.target.textContent = isFirstPerson ? '1ST' : '3RD';
       };
-      document.getElementById('btnDayNight').onclick = e => {
-        isNight = !isNight;
-        const lvl = LEVELS[state.currentLevelIndex] || LEVELS[0];
-        const c = isNight ? 0x0f172a : lvl.sky;
-        renderer.setClearColor(c, 1);
-        scene.fog = new THREE.FogExp2(c, 0.0036);
-        hemiLight.intensity = isNight ? 0.4 : 0.85;
-        dirLight.intensity = isNight ? 0.35 : 1.15;
-        e.target.textContent = isNight ? '🌙' : '🌞';
+      const resetJoy = () => {
+        joyPointerId = null;
+        joyVec.x = 0;
+        joyVec.y = 0;
+        knob.style.transform = 'translate(0px, 0px)';
       };
-      document.getElementById('btnWeather').onclick = e => {
-        weatherMode = (weatherMode + 1) % 3;
-        snowPoints.visible = weatherMode === 0;
-        rainPoints.visible = weatherMode === 1;
-        e.target.textContent = weatherMode === 0 ? '❄️' : (weatherMode === 1 ? '🌧️' : '☀️');
-      };
-      document.getElementById('btnMute').onclick = e => { isMuted = !isMuted; e.target.textContent = isMuted ? '🔇' : '🔊'; };
-      document.getElementById('btnHome').onclick = returnToMenu;
-    }
+      joy.addEventListener('pointerdown', e => { joyPointerId = e.pointerId; updateJoy(e.clientX, e.clientY); });
+      window.addEventListener('pointermove', e => { if (joyPointerId === e.pointerId) updateJoy(e.clientX, e.clientY); });
+      window.addEventListener('pointerup', e => { if (joyPointerId === e.pointerId) resetJoy(); });
+      joy.addEventListener('touchstart', e => { e.preventDefault(); if (e.touches[0]) updateJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+      joy.addEventListener('touchmove', e => { e.preventDefault(); if (e.touches[0]) updateJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+      joy.addEventListener('touchend', resetJoy);
 
-    function doJump() {
-      if (!isGrounded) return;
-      playerVelY = 14;
-      isGrounded = false;
-      playTone(320, 0.1);
-    }
-
-    function updateHUD() {
-      const lvl = LEVELS[state.currentLevelIndex] || LEVELS[0];
-      const rank = getRankInfo();
-      const cap = getBagCapacity();
-      const pct = Math.min(100, Math.floor(((TARGET_GRASS - state.levelGrassLeft) / TARGET_GRASS) * 100));
-
-      document.getElementById('hudWorldName').textContent = lvl.name;
-      document.getElementById('hudGrassLeft').textContent = formatNum(state.levelGrassLeft);
-      document.getElementById('hudProgressBar').style.width = pct + '%';
-      document.getElementById('hudProgressText').textContent = pct + '%';
-      document.getElementById('hudRankBadge').textContent = `RANG ${rank.rank} • ${rank.title}`;
-      document.getElementById('hudMoney').textContent = formatMoney(state.money);
-      document.getElementById('hudPerBlade').textContent = formatMoney(getValuePerBlade());
-      document.getElementById('hudFuel').textContent = Math.floor(state.fuel) + '%';
-      document.getElementById('bagBar').style.width = Math.min(100, (state.bag / cap) * 100) + '%';
-      document.getElementById('bagText').textContent = `${formatNum(state.bag)} / ${formatNum(cap)}`;
-      document.getElementById('comboBar').style.width = Math.min(100, combo) + '%';
-      document.getElementById('turboBadge').classList.toggle('hidden', turboTimer <= 0);
-      if (bagFillMesh) {
-        const f = Math.max(0.01, Math.min(1, state.bag / cap));
-        bagFillMesh.scale.y = f;
-        bagFillMesh.position.y = 1.9 + f * 0.8;
-      }
-      updateSpinUI();
+      // Kamera drehen per Ziehen auf dem Canvas
+      const cvs = document.getElementById('gameCanvas');
+      cvs.addEventListener('pointerdown', e => { dragCamId = e.pointerId; lastDragX = e.clientX; lastDragY = e.clientY; });
+      window.addEventListener('pointermove', e => {
+        if (dragCamId === e.pointerId && gameActive) {
+          camYaw -= (e.clientX - lastDragX) * 0.0055;
+          camPitch = Math.max(0.18, Math.min(1.05, camPitch + (e.clientY - lastDragY) * 0.004));
+          lastDragX = e.clientX;
+          lastDragY = e.clientY;
+        }
+      });
+      window.addEventListener('pointerup', e => { if (dragCamId === e.pointerId) dragCamId = null; });
     }
 
     // =========================================================================
-    // 6. HAUPTSCHLEIFE (Animation, Mähen, Kompost-LKW Verkauf, Crew, Pets)
+    // 8. HAUPTSCHLEIFE (60 FPS)
     // =========================================================================
-    function animate(now) {
+    let lastTime = performance.now();
+    const zeroMat = new THREE.Matrix4().makeScale(0, 0, 0);
+
+    function animate() {
       requestAnimationFrame(animate);
-      const dt = Math.min(0.05, (now - lastClock) / 1000 || 0.016);
-      lastClock = now;
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
 
-      if (snowPoints && snowPoints.visible) {
-        snowPoints.position.y -= dt * 4;
-        if (snowPoints.position.y < -15) snowPoints.position.y = 15;
-      }
-      if (rainPoints && rainPoints.visible) {
-        rainPoints.position.y -= dt * 18;
-        if (rainPoints.position.y < -15) rainPoints.position.y = 15;
-      }
-      if (truckBeacon) truckBeacon.rotation.y += dt * 1.2;
+      truckBeacons.forEach(b => { b.rotation.y += dt * 4; });
+      const beamOpacity = 0.13 + Math.sin(now * 0.004) * 0.05;
+      truckLightBeams.forEach(bm => { bm.material.opacity = beamOpacity; });
 
-      if (isGameRunning) {
+      if (particleSystem && particleSystem.visible) {
+        particleSystem.position.y -= dt * 10;
+        if (particleSystem.position.y < -30) particleSystem.position.y = 30;
+      }
+
+      if (gameActive && playerGroup) {
+        // Bewegung
         let mx = joyVec.x;
         let mz = joyVec.y;
         if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
@@ -1843,154 +1954,200 @@
         if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
 
         const len = Math.hypot(mx, mz);
-        if (len > 0.05) {
+        if (len > 0.05 && state.battery > 0.1) {
           mx /= Math.max(1, len);
           mz /= Math.max(1, len);
-          const speed = getMoveSpeed() * (state.fuel > 0 ? 1 : 0.45);
-          const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
-          const wx = mx * cos + mz * sin;
-          const wz = -mx * sin + mz * cos;
-          playerPos.x = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, playerPos.x + wx * speed * dt));
-          playerPos.z = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, playerPos.z + wz * speed * dt));
-          playerGroup.rotation.y = Math.atan2(-wx, -wz);
+          const sinY = Math.sin(camYaw);
+          const cosY = Math.cos(camYaw);
+          const worldX = mx * cosY + mz * sinY;
+          const worldZ = -mx * sinY + mz * cosY;
+          const speed = getMoveSpeed();
+
+          playerGroup.position.x = Math.max(-WORLD_HALF + 4, Math.min(WORLD_HALF - 4, playerGroup.position.x + worldX * speed * dt));
+          playerGroup.position.z = Math.max(-WORLD_HALF + 4, Math.min(WORLD_HALF - 4, playerGroup.position.z + worldZ * speed * dt));
+          playerGroup.rotation.y = Math.atan2(-worldX, -worldZ);
+          state.battery = Math.max(0, state.battery - dt * 0.35);
+          if (mowerHead) mowerHead.rotation.y += dt * 12;
         }
 
-        if (!isGrounded) {
-          playerVelY -= 32 * dt;
-          playerPos.y += playerVelY * dt;
-          if (playerPos.y <= 0) { playerPos.y = 0; playerVelY = 0; isGrounded = true; }
+        // Schwerkraft & Sprung
+        playerVelY -= 32 * dt;
+        playerGroup.position.y += playerVelY * dt;
+        if (playerGroup.position.y <= 0) {
+          playerGroup.position.y = 0;
+          playerVelY = 0;
+          isGrounded = true;
         }
-        playerGroup.position.set(playerPos.x, playerPos.y, playerPos.z);
 
-        // Mähen prüfen
-        const tool = TOOLS[state.equippedTool] || TOOLS[0];
+        const px = playerGroup.position.x;
+        const pz = playerGroup.position.z;
+
+        // Verkauf & Akku laden an allen 5 Kompost-LKWs (Mitte + alle 4 Ecken)
+        const nearTruck = TRUCK_POSITIONS.some(tp => Math.hypot(px - tp.x, pz - tp.z) < 16);
+        if (nearTruck) {
+          if (state.bag > 0) {
+            const earn = state.bag * getValuePerBlade();
+            state.money += earn;
+            state.bag = 0;
+            playBeep(880, 0.18, 0.06);
+            showToast(`🚚 Verkauft! +$${earn.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+            saveLocal();
+            cloudSave(false);
+          }
+          if (state.battery < 100) state.battery = Math.min(100, state.battery + dt * 45);
+          updateHUD();
+        }
+
+        // Gras mähen (1 Büschel = exakt 10 Halme)
         const cap = getBagCapacity();
-        let mowedNow = 0;
-        const dummy = new THREE.Object3D();
-        if (grassInst && state.fuel > 0) {
+        const cutR = getCutRadius();
+        if (state.bag < cap && state.battery > 0.2) {
+          let mowedNow = 0;
           for (let i = 0; i < grassGrid.length; i++) {
             const g = grassGrid[i];
             if (!g.alive) continue;
-            const d = Math.hypot(g.x - playerPos.x, g.z - playerPos.z);
-            if (d < tool.radius && state.bag < cap) {
+            if (Math.hypot(g.x - px, g.z - pz) <= cutR) {
               g.alive = false;
-              grassScale[i] = 0;
-              dummy.position.set(g.x, -10, g.z);
-              dummy.scale.setScalar(0);
-              dummy.updateMatrix();
-              grassInst.setMatrixAt(i, dummy.matrix);
+              grassInstA.setMatrixAt(i, zeroMat);
+              grassInstB.setMatrixAt(i, zeroMat);
               mowedNow++;
+              if (state.bag + mowedNow * GRASS_PER_BLADE >= cap) break;
             }
           }
           if (mowedNow > 0) {
-            grassInst.instanceMatrix.needsUpdate = true;
-            const gainGrass = Math.floor(mowedNow * 580);
-            state.bag = Math.min(cap, state.bag + Math.floor(gainGrass * GRASS_FILL_RATE));
-            if (isCrewMode) crewCutCount += gainGrass;
-            state.levelGrassLeft = Math.max(0, state.levelGrassLeft - gainGrass);
-            state.totalGrassMowed += gainGrass;
-            state.fuel = Math.max(0, state.fuel - 0.12 * mowedNow / (1 + (state.upgrades.fuel - 1) * 0.3));
-            combo = Math.min(100, combo + mowedNow * 2);
-            if (combo >= 100 && turboTimer <= 0) {
-              turboTimer = 10;
-              showToast('🔥 TURBO-BOOST AKTIV! 10s 2× Geld & Speed!');
+            grassInstA.instanceMatrix.needsUpdate = true;
+            grassInstB.instanceMatrix.needsUpdate = true;
+            const spaceLeft = cap - state.bag;
+            const gainGrass = Math.min(mowedNow * GRASS_PER_BLADE, spaceLeft);
+            state.bag += gainGrass;
+            state.cutCount = Math.min(TARGET_GRASS, state.cutCount + gainGrass);
+            state.totalCutEver += gainGrass;
+            playBeep(240 + Math.random() * 80, 0.04, 0.015);
+
+            // Automatisches Nachwachs-System außerhalb des Spieler-Radius (< 20% lebendig)
+            let aliveCount = 0;
+            for (let j = 0; j < grassGrid.length; j++) if (grassGrid[j].alive) aliveCount++;
+            if (aliveCount < Math.floor(grassGrid.length * 0.2) && state.cutCount < TARGET_GRASS) {
+              const dummyR = new THREE.Object3D();
+              for (let j = 0; j < grassGrid.length; j++) {
+                const g = grassGrid[j];
+                if (!g.alive && Math.hypot(g.x - px, g.z - pz) > cutR + 14) {
+                  g.alive = true;
+                  dummyR.position.set(g.x, 0, g.z);
+                  dummyR.rotation.set(g.tilt, g.rotY, 0);
+                  dummyR.scale.set(1, g.hScale, 1);
+                  dummyR.updateMatrix();
+                  grassInstA.setMatrixAt(j, dummyR.matrix);
+
+                  dummyR.rotation.set(g.tilt, g.rotY + Math.PI / 2, 0);
+                  dummyR.updateMatrix();
+                  grassInstB.setMatrixAt(j, dummyR.matrix);
+                }
+              }
+              grassInstA.instanceMatrix.needsUpdate = true;
+              grassInstB.instanceMatrix.needsUpdate = true;
+              showToast('🌱 Frischer Rasen ist nachgewachsen!');
             }
-            if (state.bag >= cap) showToast('🎒 BEUTEL VOLL! Lauf zum Kompost-LKW!');
-            if (state.levelGrassLeft <= 0) completeCurrentLevel();
+
+            updateHUD();
+            if (state.cutCount >= TARGET_GRASS && !levelFinishedFlag) {
+              levelFinishedFlag = true;
+              const lvl = LEVELS[state.levelId] || LEVELS[0];
+              state.money += lvl.reward;
+              if (!state.completedLevels.includes(lvl.id)) state.completedLevels.push(lvl.id);
+              document.getElementById('completeWorldText').textContent = `${lvl.name}: 10.000.000 Gras gemäht!`;
+              document.getElementById('completeRewardText').textContent = `+$${formatNum(lvl.reward)} Belohnung`;
+              openModal('modalLevelComplete');
+              saveLocal();
+              cloudSave(false);
+            }
           }
         }
-        if (turboTimer > 0) turboTimer = Math.max(0, turboTimer - dt);
-        else combo = Math.max(0, combo - dt * 10);
 
-        // Spezial-Büschel
-        specialTufts.forEach(s => {
-          if (!s.alive) return;
-          s.mesh.rotation.y += dt * 2;
-          if (Math.hypot(s.mesh.position.x - playerPos.x, s.mesh.position.z - playerPos.z) < 4.5) {
-            s.alive = false;
-            s.mesh.visible = false;
-            const bonus = s.type === 'rainbow' ? 1200 : 450;
-            state.money += bonus;
-            playTone(900, 0.18);
-            showToast(s.type === 'rainbow' ? `🌈 Regenbogen-Büschel: +${formatMoney(bonus)}!` : `✨ Gold-Büschel: +${formatMoney(bonus)}!`);
-          }
+        // Autonome Mäh-Roboter
+        robotMeshes.forEach(r => {
+          r.timer -= dt;
+          if (r.timer <= 0) { r.angle += (Math.random() - 0.5) * 2.2; r.timer = 2.5; }
+          r.mesh.position.x = Math.max(-WORLD_HALF + 8, Math.min(WORLD_HALF - 8, r.mesh.position.x + Math.cos(r.angle) * 9 * dt));
+          r.mesh.position.z = Math.max(-WORLD_HALF + 8, Math.min(WORLD_HALF - 8, r.mesh.position.z + Math.sin(r.angle) * 9 * dt));
+          r.mesh.rotation.y = -r.angle;
         });
 
-        // Mäh-Roboter (Pets) – im Crew-Modus ausgeblendet (keine KI!)
-        petMeshes.forEach((p, idx) => {
-          p.mesh.visible = !isCrewMode;
-          if (!isCrewMode) {
-            p.angle += dt * 1.1;
-            p.mesh.position.x = playerPos.x + Math.cos(p.angle) * (5 + idx * 2.5);
-            p.mesh.position.z = playerPos.z + Math.sin(p.angle) * (5 + idx * 2.5);
+        // Boss-Event (Riesen-Unkraut)
+        const banner = document.getElementById('bossBanner');
+        if (!bossActive) {
+          bossCooldown -= dt;
+          if (bossCooldown <= 0) {
+            bossActive = true;
+            bossTimer = 30;
+            bossMesh = new THREE.Mesh(
+              new THREE.DodecahedronGeometry(4.5),
+              new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, emissiveIntensity: 0.6 })
+            );
+            bossMesh.position.set((Math.random() - 0.5) * 160, 4.5, (Math.random() - 0.5) * 160);
+            scene.add(bossMesh);
+            banner.classList.remove('hidden');
+            showToast('👹 Riesen-Unkraut erschienen!');
           }
-        });
-
-        // Echte Crew-Mitspieler flüssig interpolieren
-        if (isCrewMode) {
-          Object.values(crewPeers).forEach(peer => {
-            peer.mesh.position.x += (peer.targetX - peer.mesh.position.x) * Math.min(1, dt * 10);
-            peer.mesh.position.z += (peer.targetZ - peer.mesh.position.z) * Math.min(1, dt * 10);
-            peer.mesh.rotation.y += (peer.targetRotY - peer.mesh.rotation.y) * Math.min(1, dt * 10);
-          });
-        }
-
-        // Kompost-LKW Verkauf & Akku-Aufladung
-        const distTruck = Math.hypot(playerPos.x - TRUCK_POS.x, playerPos.z - TRUCK_POS.z);
-        if (distTruck < 12) {
-          if (state.fuel < 100) state.fuel = 100;
-          if (state.bag > 0) {
-            const earn = state.bag * getValuePerBlade() * (turboTimer > 0 ? 2 : 1);
-            state.money += earn;
-            state.totalEarned += earn;
-            state.bag = 0;
-            playTone(660, 0.22);
-            showToast(`🚚 Verkauft! +${formatMoney(earn)} & Akku 100%`);
-            cloudSave(false);
-          }
-        }
-
-        // Kamera-Position
-        if (isFirstPerson) {
-          camera.position.set(playerPos.x, playerPos.y + 4.1, playerPos.z);
-          camera.lookAt(
-            playerPos.x - Math.sin(camYaw) * 20,
-            playerPos.y + 3.2,
-            playerPos.z - Math.cos(camYaw) * 20
-          );
         } else {
-          camera.position.set(
-            playerPos.x + Math.sin(camYaw) * 22,
-            playerPos.y + 13,
-            playerPos.z + Math.cos(camYaw) * 22
-          );
-          camera.lookAt(playerPos.x, playerPos.y + 2.5, playerPos.z);
+          bossTimer -= dt;
+          if (bossMesh) bossMesh.rotation.y += dt * 2;
+          document.getElementById('bossBannerText').textContent = `👹 RIESEN-UNKRAUT! ${Math.ceil(bossTimer)}s`;
+          if (bossMesh && Math.hypot(px - bossMesh.position.x, pz - bossMesh.position.z) < cutR + 4.5) {
+            scene.remove(bossMesh);
+            bossMesh = null;
+            bossActive = false;
+            bossCooldown = 55;
+            banner.classList.add('hidden');
+            state.money += 1000;
+            showToast('🔥 Boss besiegt! +$1,000 Bonus');
+            updateHUD();
+          } else if (bossTimer <= 0) {
+            if (bossMesh) scene.remove(bossMesh);
+            bossMesh = null;
+            bossActive = false;
+            bossCooldown = 50;
+            banner.classList.add('hidden');
+          }
         }
-        updateHUD();
+
+        // Kamera
+        if (firstPerson) {
+          camera.position.set(px, playerGroup.position.y + 3.2, pz);
+          camera.rotation.order = 'YXZ';
+          camera.rotation.y = camYaw;
+          camera.rotation.x = -camPitch + 0.35;
+        } else {
+          const dist = 20;
+          const cx = px + Math.sin(camYaw) * dist * Math.cos(camPitch);
+          const cy = playerGroup.position.y + 4 + Math.sin(camPitch) * dist;
+          const cz = pz + Math.cos(camYaw) * dist * Math.cos(camPitch);
+          camera.position.set(cx, cy, cz);
+          camera.lookAt(px, playerGroup.position.y + 2, pz);
+        }
       } else {
-        const t = now * 0.00025;
-        camera.position.set(Math.sin(t) * 38, 18, Math.cos(t) * 38);
-        camera.lookAt(0, 2, 0);
+        // Menü-Rundflug
+        const a = now * 0.00018;
+        camera.position.set(Math.sin(a) * 140, 58, Math.cos(a) * 140);
+        camera.lookAt(0, 0, 0);
       }
 
       renderer.render(scene, camera);
     }
 
-    function completeCurrentLevel() {
-      const lvl = LEVELS[state.currentLevelIndex] || LEVELS[0];
-      const sec = Math.floor((Date.now() - state.levelStartTime) / 1000);
-      state.completedLevels[lvl.id] = true;
-      state.money += lvl.reward;
-      if (trophyMowerMesh) trophyMowerMesh.visible = true;
-      document.getElementById('completeWorldText').textContent = `${lvl.name}: 1.000.000 Gras gemäht!`;
-      document.getElementById('completeTimeText').textContent = `${Math.floor(sec / 60)}m ${sec % 60}s`;
-      document.getElementById('completeRewardText').textContent = '+' + formatMoney(lvl.reward);
-      isGameRunning = false;
-      openModal('modalLevelComplete');
-      cloudSave(false);
-    }
-
-    window.onload = initThree;
+    // Start
+    window.addEventListener('load', () => {
+      try {
+        loadLocal();
+        initThree();
+        bindEvents();
+        updateHUD();
+        setInterval(() => cloudSave(false), 20000);
+        animate();
+      } catch (e) {
+        console.error('Init-Fehler:', e);
+      }
+    });
   </script>
 </body>
 </html>
