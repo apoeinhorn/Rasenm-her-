@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Gras-Schnitt Simulator Pro 3D (Realistic Edition)</title>
+  <title>GRAS-SCHNITT SIMULATOR PRO 3D (Realistic Edition)</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Three.js r128 via CDN -->
@@ -47,10 +47,10 @@
     }
 
     .glass-btn {
-      background: rgba(15, 23, 42, 0.64);
+      background: rgba(15, 23, 42, 0.66);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
       transition: transform 0.12s ease, background 0.15s ease;
       pointer-events: auto;
@@ -58,7 +58,7 @@
     }
     .glass-btn:active {
       transform: scale(0.92);
-      background: rgba(30, 41, 59, 0.9);
+      background: rgba(30, 41, 59, 0.92);
     }
 
     #hudLayer {
@@ -118,7 +118,7 @@
 
     #hudRightMenu {
       position: fixed;
-      top: max(108px, calc(env(safe-area-inset-top) + 100px));
+      top: max(136px, calc(env(safe-area-inset-top) + 128px));
       right: max(10px, env(safe-area-inset-right));
       display: flex;
       flex-direction: column;
@@ -132,7 +132,7 @@
       bottom: max(10px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      width: min(320px, 50vw);
+      width: min(330px, 52vw);
       pointer-events: none;
       z-index: 25;
       text-align: center;
@@ -140,7 +140,7 @@
 
     #crewBadge {
       position: fixed;
-      top: max(86px, calc(env(safe-area-inset-top) + 78px));
+      top: max(88px, calc(env(safe-area-inset-top) + 80px));
       left: 50%;
       transform: translateX(-50%);
       pointer-events: auto;
@@ -203,7 +203,7 @@
       position: fixed;
       inset: 0;
       z-index: 500;
-      background: rgba(2, 6, 23, 0.74);
+      background: rgba(2, 6, 23, 0.76);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: flex;
@@ -353,7 +353,7 @@
         🌿 GRAS-SCHNITT SIMULATOR <span class="text-emerald-400">PRO 3D</span>
       </h1>
       <p class="text-slate-200/90 font-medium text-xs sm:text-sm mt-2 mb-5">
-        Realistic Edition • 16 Welten (360×360) • 10.000.000 Gras-Ziel • $0.05 / Halm
+        Realistic Edition • 16 Welten (360×360) • 5.000.000 Gras-Ziel • $0,01 / Halm
       </p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
@@ -387,7 +387,7 @@
 
     <div id="hudTopCenter" class="glass-panel">
       <div id="hudWorldName" class="text-[10px] sm:text-xs font-black text-slate-100 tracking-widest uppercase hud-outline-dark">GRAS ÜBRIG</div>
-      <div id="hudGrassLeft" class="text-2xl sm:text-3xl font-black text-[#4ade80] leading-tight hud-outline">10.000.000</div>
+      <div id="hudGrassLeft" class="text-2xl sm:text-3xl font-black text-[#4ade80] leading-tight hud-outline">5.000.000</div>
       <div class="flex items-center gap-2 mt-1">
         <div class="flex-1 h-2.5 bg-slate-950/90 rounded-full overflow-hidden border border-white/25">
           <div id="hudProgressBar" class="h-full bg-gradient-to-r from-[#22c55e] to-[#a3e635] transition-all duration-150" style="width: 0%;"></div>
@@ -403,6 +403,11 @@
           <div id="hudMoney" class="text-base sm:text-lg font-black text-[#fde047] leading-tight hud-outline-dark">$0,00</div>
         </div>
       </div>
+      <!-- LIVE-GRASWERT-ANZEIGE (pro Halm & pro 10er-Büschel) -->
+      <div class="glass-panel rounded-xl px-2.5 py-1 text-right border border-emerald-400/40">
+        <div id="hudBladeVal" class="text-[10px] font-black text-emerald-300 leading-tight hud-outline-dark">$0,01 / Halm</div>
+        <div id="hudTuftVal" class="text-[9.5px] font-bold text-lime-200 leading-tight hud-outline-dark">$0,10 / Büschel</div>
+      </div>
       <div class="glass-panel rounded-full px-2.5 py-0.5 text-[10px] font-black text-emerald-300 hud-outline-dark flex items-center gap-1.5">
         <span>🔋</span>
         <span id="hudBatteryText">100%</span>
@@ -413,7 +418,7 @@
       <div class="glass-panel rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-black text-sky-200 flex items-center gap-2 border-sky-400/50">
         <span>👥 CREW <strong id="crewBadgeCode" class="text-white tracking-widest">-----</strong></span>
         <span>• <span id="crewBadgeCount">1</span> Spieler</span>
-        <span>• <span id="crewBadgeCut" class="text-emerald-300">0</span>/10M</span>
+        <span>• <span id="crewBadgeCut" class="text-emerald-300">0</span>/5M</span>
         <button id="btnLeaveCrew" class="ml-1 px-1.5 py-0.5 rounded bg-red-500/80 text-white text-[9px] cursor-pointer">✕</button>
       </div>
     </div>
@@ -421,22 +426,25 @@
     <div id="hudLeftMenu">
       <button id="btnOpenGarage" class="glass-btn round-hud-btn" title="Garage, Skins &amp; Roboter">🏠</button>
       <button id="btnOpenUpgrades" class="glass-btn round-hud-btn" title="Verbesserungen">⬆️</button>
-      <button id="btnOpenWorlds" class="glass-btn round-hud-btn" title="16 Welten">🗺️</button>
-      <button id="btnBackMenu" class="glass-btn round-hud-btn" title="Hauptmenü">🚪</button>
+      <button id="btnOpenMissions" class="glass-btn round-hud-btn" title="Missionen">🏆</button>
+      <button id="btnOpenCloud" class="glass-btn round-hud-btn" title="Crew &amp; Cloud">☁️</button>
     </div>
 
     <div id="hudRightMenu">
-      <button id="btnOpenMissions" class="glass-btn round-hud-btn" title="Missionen">🏆</button>
+      <button id="btnOpenWorlds" class="glass-btn round-hud-btn" title="16 Welten">🗺️</button>
       <button id="btnOpenWheel" class="glass-btn round-hud-btn" title="Glücksrad">
         🎡
         <span id="wheelBadge" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center">!</span>
       </button>
       <button id="btnOpenRebirth" class="glass-btn round-hud-btn" title="Wiedergeburt">♻️</button>
-      <button id="btnOpenCloud" class="glass-btn round-hud-btn" title="Cloud &amp; Profil">☁️</button>
+      <button id="btnBackMenu" class="glass-btn round-hud-btn" title="Hauptmenü">🚪</button>
     </div>
 
     <div id="hudBottomCenter">
-      <div class="text-[11px] font-black text-[#fef08a] tracking-wider uppercase hud-outline-dark mb-0.5">GRASBEUTEL</div>
+      <div class="flex items-center justify-center gap-2 text-[11px] font-black tracking-wider uppercase hud-outline-dark mb-0.5">
+        <span class="text-[#fef08a]">GRASBEUTEL</span>
+        <span id="hudBagValue" class="text-[#86efac]">($0,00)</span>
+      </div>
       <div class="glass-panel rounded-full p-1 relative overflow-hidden h-8 border-2 border-[#4ade80]/70 bg-slate-950/85">
         <div id="hudBagBar" class="h-full rounded-full bg-gradient-to-r from-[#16a34a] via-[#4ade80] to-[#a3e635] transition-all duration-150" style="width: 0%;"></div>
         <div class="absolute inset-0 flex items-center justify-center text-xs font-black text-white hud-outline-dark">
@@ -537,7 +545,7 @@
         <button data-close="modalCrew" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
       </div>
       <p class="text-xs text-slate-300 mb-3">
-        Spiele mit echten Freunden über einen 5-stelligen Code (keine KI-Bots). <strong>Alle im Raum bauen gemeinsam die 10.000.000 Halme ab!</strong>
+        Spiele mit echten Freunden über einen 5-stelligen Code (keine KI-Bots). <strong>Alle im Raum bauen gemeinsam die 5.000.000 Halme ab!</strong>
       </p>
       <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-3 mb-3 space-y-2">
         <button id="btnCreateCrew" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">➕ NEUE CREW ERSTELLEN</button>
@@ -592,7 +600,7 @@
     <div class="modal-card text-center">
       <div class="text-6xl mb-2">🎉🏆</div>
       <h2 class="text-2xl font-black text-yellow-300 mb-1">WELT ABGESCHLOSSEN!</h2>
-      <p id="completeWorldText" class="text-slate-200 font-semibold mb-3">10.000.000 Gras gemäht!</p>
+      <p id="completeWorldText" class="text-slate-200 font-semibold mb-3">5.000.000 Gras gemäht!</p>
       <div id="completeRewardText" class="text-emerald-300 font-black text-lg mb-5">+$2.500 Belohnung</div>
       <button id="btnCompleteToMenu" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg cursor-pointer">Zurück ins Hauptmenü</button>
     </div>
@@ -602,13 +610,13 @@
     // =========================================================================
     // 1. GLOBALE KONSTANTEN
     // =========================================================================
-    let DEFAULT_CLOUD_URL = 'https://rasenmeaher-default-rtdb.europe-west1.firebasedatabase.app/';// Hier deine Firebase-URL eintragen (z.B. 'https://dein-projekt.firebasedatabase.app/')
-    const STORAGE_KEY = 'grass_sim_pro_3d_save_v8';
+    let DEFAULT_CLOUD_URL = 'https://rasenmeaher-default-rtdb.europe-west1.firebasedatabase.app/';
+    const STORAGE_KEY = 'grass_sim_pro_3d_save_v10';
     const AUTH_USERS_KEY = 'gs_auth_users_v1';
     const AUTH_SESSION_KEY = 'gs_auth_session_v1';
-    const TARGET_GRASS = 10000000;
+    const TARGET_GRASS = 5000000;
     const GRASS_PER_BLADE = 10;
-    const BASE_BLADE_VALUE = 0.05;
+    const BASE_BLADE_VALUE = 0.01;
     const WORLD_HALF = 176; // 360x360 Weltgröße
     const GRASS_COUNT_PER_AXIS = 64; // 64x64 = 4096 performante Büschel
 
@@ -622,11 +630,11 @@
 
     const LEVELS = [
       { id: 0, name: 'Hinterhof-Winter', sky: 0x8ec5e8, horizon: 0xe6f4fb, fog: 0xc2deed, ground: '#3e6e3a', stripe: '#345e31', grass: 0x39a94b, reward: 2500 },
-      { id: 1, name: 'Korallenbucht-Resort', sky: 0x4cc9f0, horizon: 0xdff8ff, fog: 0xaee6f7, ground: '#4a8f4d', stripe: '#3e7b41', grass: 0x38c172, reward: 3500 },
-      { id: 2, name: 'Fossil-Hügel', sky: 0xe2b887, horizon: 0xf9e5cb, fog: 0xe7cfa8, ground: '#78863b', stripe: '#687532', grass: 0x9aa842, reward: 4500 },
-      { id: 3, name: 'Lantern County', sky: 0x5c7cfa, horizon: 0xdbe4ff, fog: 0xbac8ff, ground: '#3e7a44', stripe: '#326638', grass: 0x40c057, reward: 5500 },
-      { id: 4, name: 'Glashaus-Gärten', sky: 0x74c0fc, horizon: 0xe7f5ff, fog: 0xc5e4fb, ground: '#2f855a', stripe: '#276749', grass: 0x48bb78, reward: 6500 },
-      { id: 5, name: 'Kupferleitungslager', sky: 0xb08968, horizon: 0xf2e1d0, fog: 0xdcc5b0, ground: '#5c6b3c', stripe: '#4e5b32', grass: 0x7e9447, reward: 7500 },
+      { id: 1, name: 'Sommer-Park', sky: 0x4cc9f0, horizon: 0xdff8ff, fog: 0xaee6f7, ground: '#4a8f4d', stripe: '#3e7b41', grass: 0x38c172, reward: 3500 },
+      { id: 2, name: 'Herbst-Garten', sky: 0xe2b887, horizon: 0xf9e5cb, fog: 0xe7cfa8, ground: '#78863b', stripe: '#687532', grass: 0x9aa842, reward: 4500 },
+      { id: 3, name: 'Neon-Nacht', sky: 0x1e1b4b, horizon: 0x4c1d95, fog: 0x312e81, ground: '#2e3c5c', stripe: '#25314d', grass: 0x22d3ee, reward: 5500 },
+      { id: 4, name: 'Goldenes Feld', sky: 0x60a5fa, horizon: 0xfef3c7, fog: 0xfde68a, ground: '#856d2a', stripe: '#705b22', grass: 0xeab308, reward: 6500 },
+      { id: 5, name: 'Vulkan-Oase', sky: 0x991b1b, horizon: 0xfca5a5, fog: 0x7f1d1d, ground: '#4a3f3a', stripe: '#3b322e', grass: 0x84cc16, reward: 7500 },
       { id: 6, name: 'Alpen-Tal', sky: 0x60a5fa, horizon: 0xe0f2fe, fog: 0xbae6fd, ground: '#3b7a3e', stripe: '#306633', grass: 0x4ade80, reward: 9000 },
       { id: 7, name: 'Kirschblüten-Park', sky: 0xf9a8d4, horizon: 0xfdf2f8, fog: 0xfbcfe8, ground: '#4e8a4c', stripe: '#40743f', grass: 0x68c46a, reward: 10500 },
       { id: 8, name: 'Wüsten-Oase', sky: 0xfbbf24, horizon: 0xfef3c7, fog: 0xfde68a, ground: '#9c8b46', stripe: '#87783b', grass: 0xb5a642, reward: 12000 },
@@ -640,12 +648,12 @@
     ];
 
     const SKINS = [
-      { id: 'classic', name: 'Standard', color: 0x22c55e, cost: 0, valueMult: 1.0, radiusBonus: 0, speedBonus: 0 },
-      { id: 'cobalt', name: 'Kobalt-Pro', color: 0x3b82f6, cost: 1500, valueMult: 1.3, radiusBonus: 0.4, speedBonus: 1 },
-      { id: 'gold', name: 'Gold-Edition', color: 0xfacc15, cost: 5000, valueMult: 1.8, radiusBonus: 0.8, speedBonus: 2 },
-      { id: 'crimson', name: 'Turbo-Rot', color: 0xef4444, cost: 12000, valueMult: 2.5, radiusBonus: 1.2, speedBonus: 4 },
-      { id: 'cyber', name: 'Neon-Cyber', color: 0x06b6d4, cost: 28000, valueMult: 3.5, radiusBonus: 1.7, speedBonus: 5 },
-      { id: 'galaxy', name: 'Galaxie', color: 0xa855f7, cost: 50000, valueMult: 5.0, radiusBonus: 2.4, speedBonus: 7 }
+      { id: 'classic', name: 'Standard', color: 0x22c55e, cost: 0, valueMult: 1.0, radiusMult: 1.0, speedMult: 1.0 },
+      { id: 'cobalt', name: 'Kobalt-Pro', color: 0x3b82f6, cost: 1500, valueMult: 1.25, radiusMult: 1.15, speedMult: 1.1 },
+      { id: 'gold', name: 'Gold-Edition', color: 0xfacc15, cost: 5000, valueMult: 1.6, radiusMult: 1.3, speedMult: 1.2 },
+      { id: 'crimson', name: 'Turbo-Rot', color: 0xef4444, cost: 12000, valueMult: 2.1, radiusMult: 1.45, speedMult: 1.35 },
+      { id: 'cyber', name: 'Neon-Cyber', color: 0x06b6d4, cost: 28000, valueMult: 3.0, radiusMult: 1.6, speedMult: 1.45 },
+      { id: 'galaxy', name: 'Galaxie', color: 0xa855f7, cost: 50000, valueMult: 4.5, radiusMult: 1.85, speedMult: 1.6 }
     ];
 
     const ROBOT_DEFS = [
@@ -679,6 +687,11 @@
       ownedSkins: ['classic'],
       robotsOwned: 0,
       robotLevels: [1, 1, 1],
+      robotStatsLevels: [
+        { speedLevel: 1, powerLevel: 1, bagLevel: 1 },
+        { speedLevel: 1, powerLevel: 1, bagLevel: 1 },
+        { speedLevel: 1, powerLevel: 1, bagLevel: 1 }
+      ],
       robotBags: [0, 0, 0],
       truckDeliveries: 0,
       totalMoneyEarned: 0,
@@ -693,7 +706,7 @@
     let isPlaying = false;
     let firstPerson = false;
     let isNight = false;
-    let weatherMode = 0; // 0=Sonne, 1=Regen
+    let weatherMode = 0;
     let soundEnabled = true;
     let audioCtx = null;
     let toastTimer = null;
@@ -766,33 +779,49 @@
     }
 
     function getValuePerBlade() {
-      const mult = 1 + (state.rebirths || 0) * 0.5;
+      const rebirthMult = 1 + (state.rebirths || 0) * 0.5;
       const sk = getSkinData();
-      return BASE_BLADE_VALUE * Math.pow(1.35, state.upgrades.value - 1) * mult * sk.valueMult;
+      return BASE_BLADE_VALUE * Math.pow(1.35, (state.upgrades.value || 1) - 1) * rebirthMult * sk.valueMult;
     }
 
     function getBagCapacity() {
-      return 2500 + (state.upgrades.bag - 1) * 1250;
+      return 2500 + ((state.upgrades.bag || 1) - 1) * 1250;
     }
 
     function getCutRadius() {
-      return 5.5 + (state.upgrades.radius - 1) * 2.2 + getSkinData().radiusBonus;
+      return (5.5 + ((state.upgrades.radius || 1) - 1) * 2.2) * getSkinData().radiusMult;
     }
 
     function getMoveSpeed() {
-      return 22 * Math.pow(1.12, state.upgrades.speed - 1) + getSkinData().speedBonus;
+      return 22 * Math.pow(1.12, (state.upgrades.speed || 1) - 1) * getSkinData().speedMult;
     }
 
     function getRobotStats(idx) {
       const def = ROBOT_DEFS[idx] || ROBOT_DEFS[0];
-      const lv = (state.robotLevels && state.robotLevels[idx]) ? state.robotLevels[idx] : 1;
+      if (!Array.isArray(state.robotStatsLevels)) {
+        state.robotStatsLevels = [
+          { speedLevel: 1, powerLevel: 1, bagLevel: 1 },
+          { speedLevel: 1, powerLevel: 1, bagLevel: 1 },
+          { speedLevel: 1, powerLevel: 1, bagLevel: 1 }
+        ];
+      }
+      const stLv = state.robotStatsLevels[idx] || { speedLevel: 1, powerLevel: 1, bagLevel: 1 };
+      const speedLevel = Math.max(1, Number(stLv.speedLevel) || 1);
+      const powerLevel = Math.max(1, Number(stLv.powerLevel) || 1);
+      const bagLevel = Math.max(1, Number(stLv.bagLevel) || 1);
+
       return {
-        bagMax: def.baseBag + (lv - 1) * Math.floor(def.baseBag * 0.5),
-        speed: def.baseSpeed + (lv - 1) * 1.8,
-        radius: def.baseRadius + (lv - 1) * 0.7,
-        cutMult: def.cutMult,
-        upgradeCost: Math.floor(def.upgBase * Math.pow(1.65, lv - 1)),
-        lv
+        speedLevel,
+        powerLevel,
+        bagLevel,
+        bagMax: def.baseBag + (bagLevel - 1) * Math.floor(def.baseBag * 0.55),
+        speed: def.baseSpeed + (speedLevel - 1) * 2.4,
+        radius: def.baseRadius + (powerLevel - 1) * 0.85,
+        cutMult: def.cutMult + (powerLevel - 1),
+        speedCost: Math.floor(def.upgBase * Math.pow(1.6, speedLevel - 1)),
+        powerCost: Math.floor(def.upgBase * 1.15 * Math.pow(1.65, powerLevel - 1)),
+        bagCost: Math.floor(def.upgBase * 0.9 * Math.pow(1.55, bagLevel - 1)),
+        lv: speedLevel + powerLevel + bagLevel - 2
       };
     }
 
@@ -819,6 +848,19 @@
           state = Object.assign(state, parsed);
           state.upgrades = Object.assign({ radius: 1, speed: 1, bag: 1, value: 1, battery: 1 }, parsed.upgrades || {});
           if (!Array.isArray(state.robotLevels) || state.robotLevels.length < 3) state.robotLevels = [1, 1, 1];
+          if (!Array.isArray(state.robotStatsLevels) || state.robotStatsLevels.length < 3) {
+            state.robotStatsLevels = [
+              { speedLevel: 1, powerLevel: 1, bagLevel: 1 },
+              { speedLevel: 1, powerLevel: 1, bagLevel: 1 },
+              { speedLevel: 1, powerLevel: 1, bagLevel: 1 }
+            ];
+          } else {
+            state.robotStatsLevels = state.robotStatsLevels.map((st, i) => ({
+              speedLevel: Math.max(1, Number(st && st.speedLevel) || Number(state.robotLevels[i]) || 1),
+              powerLevel: Math.max(1, Number(st && st.powerLevel) || Number(state.robotLevels[i]) || 1),
+              bagLevel: Math.max(1, Number(st && st.bagLevel) || Number(state.robotLevels[i]) || 1)
+            }));
+          }
           if (!Array.isArray(state.robotBags) || state.robotBags.length < 3) state.robotBags = [0, 0, 0];
           state.truckDeliveries = Number(state.truckDeliveries || 0);
           state.totalMoneyEarned = Number(state.totalMoneyEarned || 0);
@@ -908,7 +950,7 @@
       users[emailHash] = acc;
       saveLocalUsers(users);
       currentSession = { name, email, emailHash };
-      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
+      try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession)); } catch (e) {}
       state.playerName = name;
       saveLocal();
       updateProfileUI();
@@ -953,7 +995,7 @@
         return;
       }
       currentSession = { name: acc.name, email: acc.email, emailHash };
-      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
+      try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession)); } catch (e) {}
       state.playerName = acc.name;
       saveLocal();
       updateProfileUI();
@@ -962,7 +1004,7 @@
     }
 
     function handleLogout() {
-      localStorage.removeItem(AUTH_SESSION_KEY);
+      try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
       currentSession = null;
       updateProfileUI();
       document.getElementById('modalCloud').classList.add('hidden');
@@ -1078,14 +1120,12 @@
           const players = await res.json() || {};
           const now = Date.now();
           let sumCut = 0;
-          let activeIds = new Set();
+          const activeIds = new Set();
           Object.entries(players).forEach(([id, p]) => {
             if (!p || (now - (p.updatedAt || 0) > 20000)) return;
             activeIds.add(id);
             sumCut += Number(p.cut || 0);
-            if (id !== state.playerId) {
-              updateCrewAvatar(id, p);
-            }
+            if (id !== state.playerId) updateCrewAvatar(id, p);
           });
           Object.keys(crewAvatars).forEach(id => {
             if (!activeIds.has(id)) {
@@ -1438,7 +1478,6 @@
       scene.fog = new THREE.FogExp2(lv.fog, 0.0028);
       worldGroup.add(createSkydome(lv.sky, lv.horizon));
 
-      // Boden mit Mähstreifen
       const groundMat = new THREE.MeshStandardMaterial({
         map: createMowedGroundTexture(lv.ground, lv.stripe),
         roughness: 0.92,
@@ -1449,7 +1488,6 @@
       ground.receiveShadow = true;
       worldGroup.add(ground);
 
-      // Schotterwege von der Mitte zu den 4 Ecken
       const pathMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.95 });
       for (let i = 1; i < TRUCK_POSITIONS.length; i++) {
         const tp = TRUCK_POSITIONS[i];
@@ -1461,10 +1499,8 @@
         worldGroup.add(path);
       }
 
-      // 5 Kompost-LKWs
       TRUCK_POSITIONS.forEach(tp => createCompostTruck(tp.x, tp.z));
 
-      // Maschendrahtzaun
       const fenceTex = createChainLinkTexture();
       const fenceMat = new THREE.MeshBasicMaterial({ map: fenceTex, transparent: true, side: THREE.DoubleSide });
       const fenceH = 6.5;
@@ -1481,7 +1517,6 @@
         worldGroup.add(f);
       });
 
-      // Hintergrund-Szenerie (Nadelbäume, roter Schuppen, bunte Lichtertürme)
       const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
       const pineMat = new THREE.MeshStandardMaterial({ color: 0x1e5631, roughness: 0.85 });
       for (let i = 0; i < 42; i++) {
@@ -1499,7 +1534,6 @@
         worldGroup.add(tree);
       }
 
-      // Werkstatt-Schuppen mit rotem Dach
       const shed = new THREE.Group();
       const shedWall = new THREE.Mesh(new THREE.BoxGeometry(28, 10, 14), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 }));
       shedWall.position.y = 5;
@@ -1509,7 +1543,6 @@
       shed.position.set(0, 0, -WORLD_HALF - 22);
       worldGroup.add(shed);
 
-      // Zwei Lichter-/Jahrmarkt-Türme am Horizont
       const towerColors = [0xef4444, 0xfacc15, 0x38bdf8, 0x4ade80, 0xc084fc];
       [-95, 110].forEach(tx => {
         const tower = new THREE.Group();
@@ -1529,7 +1562,6 @@
         worldGroup.add(tower);
       });
 
-      // Dichtes 3D-Gras (InstancedMesh, gekreuzte Planes)
       const bladeTex = createGrassBladeTexture();
       const planeGeo = new THREE.PlaneGeometry(5.8, 5.2);
       planeGeo.translate(0, 2.4, 0);
@@ -1621,6 +1653,7 @@
       const left = Math.max(0, TARGET_GRASS - currentCut);
       const pct = Math.min(100, Math.floor((currentCut / TARGET_GRASS) * 100));
       const lv = LEVELS[state.levelId] || LEVELS[0];
+      const bladeVal = getValuePerBlade();
 
       document.getElementById('hudWorldName').textContent = `${lv.name} • GRAS ÜBRIG`;
       document.getElementById('hudGrassLeft').textContent = formatNum(left);
@@ -1628,12 +1661,15 @@
       document.getElementById('hudProgressPct').textContent = `${pct}%`;
 
       document.getElementById('hudMoney').textContent = formatMoney(state.money);
+      document.getElementById('hudBladeVal').textContent = `${formatMoney(bladeVal)} / Halm`;
+      document.getElementById('hudTuftVal').textContent = `${formatMoney(bladeVal * GRASS_PER_BLADE)} / Büschel`;
       document.getElementById('hudBatteryText').textContent = `${Math.floor(state.battery)}%`;
 
       const bagCap = getBagCapacity();
       const bagPct = Math.min(100, (state.bag / bagCap) * 100);
       document.getElementById('hudBagBar').style.width = `${bagPct}%`;
       document.getElementById('hudBagText').textContent = `${formatNum(state.bag)} / ${formatNum(bagCap)}`;
+      document.getElementById('hudBagValue').textContent = `(${formatMoney(state.bag * bladeVal)})`;
 
       if (playerTankFill) {
         const s = Math.max(0.05, bagPct / 100);
@@ -1658,7 +1694,7 @@
         }
         state.money += lv.reward;
         state.totalMoneyEarned += lv.reward;
-        document.getElementById('completeWorldText').textContent = `${lv.name} – 10.000.000 Gras gemäht!`;
+        document.getElementById('completeWorldText').textContent = `${lv.name} – 5.000.000 Gras gemäht!`;
         document.getElementById('completeRewardText').textContent = `+$${formatNum(lv.reward)} Belohnung`;
         document.getElementById('modalLevelComplete').classList.remove('hidden');
         saveLocal();
@@ -1706,7 +1742,7 @@
           <button onclick="selectSkin('${s.id}')" class="p-2.5 rounded-xl border ${active ? 'border-emerald-400 bg-emerald-900/40' : 'border-slate-600 bg-slate-800/80'} text-center cursor-pointer flex flex-col justify-between">
             <div class="w-7 h-7 mx-auto rounded-full mb-1 border border-white/40 shadow" style="background:#${s.color.toString(16).padStart(6, '0')}"></div>
             <div class="text-[11px] font-black text-white">${s.name}</div>
-            <div class="text-[9.5px] text-sky-200 font-semibold leading-tight my-1">${s.valueMult}× Wert • +${s.radiusBonus}m • +${s.speedBonus} Tempo</div>
+            <div class="text-[9.5px] text-sky-200 font-semibold leading-tight my-1">${s.valueMult}× Wert • ${s.radiusMult}× Rad. • ${s.speedMult}× Tempo</div>
             <div class="text-[10px] text-emerald-300 font-black">${active ? 'Aktiv' : owned ? 'Wählen' : '$' + formatNum(s.cost)}</div>
           </button>
         `;
@@ -1718,17 +1754,34 @@
         const bag = Math.floor((state.robotBags && state.robotBags[i]) ? state.robotBags[i] : 0);
         const rm = robotMeshes.find(x => x.idx === i);
         const statusText = !owned ? 'Noch nicht gekauft' : (rm && rm.state === 'sell' ? 'Fährt zum LKW' : 'Mäht Gras');
-        return `
-          <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-2.5 flex items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-black text-white">🤖 ${r.name} ${owned ? `<span class="text-amber-300">Lv. ${st.lv}</span>` : ''}</div>
-              <div class="text-[10px] text-slate-300">${owned ? `${statusText} • Beutel: <strong class="text-emerald-300">${formatNum(bag)}/${formatNum(st.bagMax)}</strong> • ${st.cutMult} Büschel/Schnitt` : `Preis: $${formatNum(r.cost)} • ${st.cutMult} Büschel/Schnitt`}</div>
+        if (!owned) {
+          return `
+            <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-black text-white">🤖 ${r.name}</div>
+                <div class="text-[10px] text-slate-300">Preis: $${formatNum(r.cost)} • ${st.cutMult} Büschel/Schnitt • Beutel: ${formatNum(st.bagMax)}</div>
+              </div>
+              <button onclick="buyRobot(${i})" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white font-black text-xs cursor-pointer">$${formatNum(r.cost)}</button>
             </div>
-            <div>
-              ${owned
-                ? `<button onclick="upgradeRobot(${i})" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] cursor-pointer">⬆️ $${formatNum(st.upgradeCost)}</button>`
-                : `<button onclick="buyRobot(${i})" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white font-black text-xs cursor-pointer">$${formatNum(r.cost)}</button>`
-              }
+          `;
+        }
+        return `
+          <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-black text-white">🤖 ${r.name} <span class="text-emerald-300 font-bold text-[10px]">• ${statusText}</span></div>
+              <div class="text-[10px] text-slate-200 font-bold">Beutel: <span class="text-emerald-300">${formatNum(bag)}/${formatNum(st.bagMax)}</span></div>
+            </div>
+            <div class="text-[10px] text-slate-300">Tempo: ${st.speed.toFixed(1)} • Schnittkraft: ${st.cutMult} Büschel (${st.radius.toFixed(1)}m)</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="upgradeRobotStat(${i}, 'speedLevel')" class="px-2 py-1.5 rounded-lg bg-sky-500/90 hover:bg-sky-400 text-white font-black text-[10px] cursor-pointer text-center">
+                ⚡ Tempo Lv.${st.speedLevel}<br/><span class="text-amber-200">$${formatNum(st.speedCost)}</span>
+              </button>
+              <button onclick="upgradeRobotStat(${i}, 'powerLevel')" class="px-2 py-1.5 rounded-lg bg-emerald-500/90 hover:bg-emerald-400 text-slate-950 font-black text-[10px] cursor-pointer text-center">
+                🔪 Kraft Lv.${st.powerLevel}<br/><span class="text-slate-900">$${formatNum(st.powerCost)}</span>
+              </button>
+              <button onclick="upgradeRobotStat(${i}, 'bagLevel')" class="px-2 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[10px] cursor-pointer text-center">
+                🎒 Beutel Lv.${st.bagLevel}<br/><span class="text-slate-900">$${formatNum(st.bagCost)}</span>
+              </button>
             </div>
           </div>
         `;
@@ -1753,24 +1806,36 @@
     window.buyRobot = function (idx) {
       if (state.robotsOwned > idx) return;
       const def = ROBOT_DEFS[idx];
+      if (!def) return;
       if (state.money < def.cost) { showToast('❌ Nicht genug Geld!'); return; }
       state.money -= def.cost;
       state.robotsOwned = idx + 1;
       buildRobots();
+      playBeep(760, 0.14);
+      showToast(`🤖 ${def.name} gekauft!`);
       renderGarage();
       updateHUD();
       saveLocal();
-      showToast(`🤖 ${def.name} gestartet!`);
     };
 
-    window.upgradeRobot = function (idx) {
+    window.upgradeRobotStat = function (idx, statKey) {
       if (state.robotsOwned <= idx) return;
+      if (!Array.isArray(state.robotStatsLevels)) {
+        state.robotStatsLevels = [
+          { speedLevel: 1, powerLevel: 1, bagLevel: 1 },
+          { speedLevel: 1, powerLevel: 1, bagLevel: 1 },
+          { speedLevel: 1, powerLevel: 1, bagLevel: 1 }
+        ];
+      }
       const st = getRobotStats(idx);
-      if (state.money < st.upgradeCost) { showToast('❌ Nicht genug Geld!'); return; }
-      state.money -= st.upgradeCost;
-      state.robotLevels[idx] = (state.robotLevels[idx] || 1) + 1;
+      const cost = statKey === 'speedLevel' ? st.speedCost : (statKey === 'powerLevel' ? st.powerCost : st.bagCost);
+      if (state.money < cost) { showToast('❌ Nicht genug Geld!'); return; }
+      state.money -= cost;
+      state.robotStatsLevels[idx][statKey] = (state.robotStatsLevels[idx][statKey] || 1) + 1;
+      state.robotLevels[idx] = state.robotStatsLevels[idx].speedLevel + state.robotStatsLevels[idx].powerLevel + state.robotStatsLevels[idx].bagLevel - 2;
+      const label = statKey === 'speedLevel' ? 'Tempo' : (statKey === 'powerLevel' ? 'Schnittkraft' : 'Beutel');
       playBeep(740, 0.12);
-      showToast(`🤖 ${ROBOT_DEFS[idx].name} auf Lv. ${state.robotLevels[idx]}!`);
+      showToast(`🤖 ${ROBOT_DEFS[idx].name} ${label} Lv. ${state.robotStatsLevels[idx][statKey]}!`);
       renderGarage();
       updateHUD();
       saveLocal();
@@ -1808,7 +1873,7 @@
         { id: 'm2', text: 'Mähe 50.000 Halme', prog: state.totalCutEver, goal: 50000, reward: 2500 },
         { id: 'm3', text: 'Mähe 500.000 Halme', prog: state.totalCutEver, goal: 500000, reward: 12000 },
         { id: 'm4', text: 'Mähe 2.000.000 Halme', prog: state.totalCutEver, goal: 2000000, reward: 35000 },
-        { id: 'm5', text: 'Mähe 10.000.000 Halme', prog: state.totalCutEver, goal: 10000000, reward: 150000 },
+        { id: 'm5', text: 'Mähe 5.000.000 Halme', prog: state.totalCutEver, goal: 5000000, reward: 100000 },
         { id: 'm6', text: 'Verdiene $2.500 gesamt', prog: state.totalMoneyEarned, goal: 2500, reward: 800 },
         { id: 'm7', text: 'Verdiene $25.000 gesamt', prog: state.totalMoneyEarned, goal: 25000, reward: 4000 },
         { id: 'm8', text: 'Verdiene $100.000 gesamt', prog: state.totalMoneyEarned, goal: 100000, reward: 18000 },
@@ -1873,7 +1938,6 @@
       const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
       lastTime = now;
 
-      // Warnlichter aller 5 LKWs animieren
       const pulse = 0.5 + 0.5 * Math.sin(now * 0.008);
       truckBeacons.forEach(tb => {
         tb.beacon.material.emissiveIntensity = 0.8 + pulse * 2.0;
@@ -1902,7 +1966,6 @@
           state.battery = Math.max(0, state.battery - dt * (1.2 / (1 + (state.upgrades.battery - 1) * 0.25)));
         }
 
-        // Sprung-Physik
         playerVelY -= 42 * dt;
         playerGroup.position.y += playerVelY * dt;
         if (playerGroup.position.y <= 0) {
@@ -1914,7 +1977,6 @@
         const px = playerGroup.position.x;
         const pz = playerGroup.position.z;
 
-        // Gras mähen (Spieler)
         const bagCap = getBagCapacity();
         if (state.bag < bagCap && state.battery > 0) {
           const cutR = getCutRadius();
@@ -1949,7 +2011,7 @@
           }
         }
 
-        // Nachwachs-System (< 20 % lebendige Büschel)
+        // Nachwachs-System unter 20 %
         let aliveCount = 0;
         for (let i = 0; i < grassGrid.length; i++) if (grassGrid[i].alive) aliveCount++;
         if (aliveCount < grassGrid.length * 0.2) {
@@ -2086,7 +2148,6 @@
           grassInstB.instanceMatrix.needsUpdate = true;
         }
 
-        // Kamera-Position
         if (firstPerson) {
           camera.position.set(px, playerGroup.position.y + 3.2, pz);
           camera.rotation.order = 'YXZ';
@@ -2110,7 +2171,6 @@
     // 8. EVENTS & INITIALISIERUNG
     // =========================================================================
     function bindEvents() {
-      // Auth Tabs & Buttons
       document.getElementById('authTabRegister').addEventListener('click', () => {
         document.getElementById('authRegisterForm').classList.remove('hidden');
         document.getElementById('authLoginForm').classList.add('hidden');
@@ -2129,7 +2189,6 @@
       document.getElementById('btnAuthLogin').addEventListener('click', handleLogin);
       document.getElementById('btnAuthLogout').addEventListener('click', handleLogout);
 
-      // Hauptmenü
       document.getElementById('btnStartSolo').addEventListener('click', () => {
         crewCode = null;
         stopCrewSync();
@@ -2145,7 +2204,6 @@
       document.getElementById('btnMenuCloud').addEventListener('click', () => { updateProfileUI(); cloudLoadLeaderboard(); document.getElementById('modalCloud').classList.remove('hidden'); });
       document.getElementById('btnMenuTrophies').addEventListener('click', () => { renderTrophies(); document.getElementById('modalTrophies').classList.remove('hidden'); });
 
-      // HUD-Buttons
       document.getElementById('btnCamToggle').addEventListener('click', () => { firstPerson = !firstPerson; showToast(firstPerson ? '🎥 Egoperspektive' : '🎥 3rd-Person'); });
       document.getElementById('btnDayNight').addEventListener('click', () => {
         isNight = !isNight;
@@ -2186,7 +2244,6 @@
         btn.addEventListener('click', () => document.getElementById(btn.getAttribute('data-close')).classList.add('hidden'));
       });
 
-      // Glücksrad & Wiedergeburt
       document.getElementById('btnSpinWheel').addEventListener('click', () => {
         const canSpin = (Date.now() - (state.lastWheelSpin || 0)) >= 120000;
         if (!canSpin) { showToast('⏳ Bitte kurz warten.'); return; }
@@ -2217,7 +2274,6 @@
         saveLocal();
       });
 
-      // Crew Buttons
       document.getElementById('btnCreateCrew').addEventListener('click', () => {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         crewCode = Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
@@ -2267,7 +2323,6 @@
         showToast('👋 Crew verlassen.');
       });
 
-      // Cloud Buttons
       document.getElementById('btnCloudSaveNow').addEventListener('click', () => {
         state.cloudUrl = (document.getElementById('inputCloudUrl').value || '').trim();
         saveLocal();
@@ -2286,14 +2341,12 @@
         document.getElementById('mainMenu').classList.remove('hidden');
       });
 
-      // Tastatur
       window.addEventListener('keydown', e => {
         keys[e.code] = true;
         if (e.code === 'Space' && isGrounded && isPlaying) { playerVelY = 18; isGrounded = false; }
       });
       window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-      // Touch-Joystick
       const joyEl = document.getElementById('touchJoystick');
       const knobEl = document.getElementById('joystickKnob');
       joyEl.addEventListener('touchstart', e => {
@@ -2329,7 +2382,6 @@
       joyEl.addEventListener('touchend', resetJoy);
       joyEl.addEventListener('touchcancel', resetJoy);
 
-      // Sprung-Button
       document.getElementById('jumpBtn').addEventListener('touchstart', e => {
         e.preventDefault();
         if (isGrounded && isPlaying) { playerVelY = 18; isGrounded = false; }
@@ -2338,7 +2390,6 @@
         if (isGrounded && isPlaying) { playerVelY = 18; isGrounded = false; }
       });
 
-      // Kamera-Drehung auf Canvas
       const canvas = document.getElementById('gameCanvas');
       canvas.addEventListener('touchstart', e => {
         if (camTouchId === null) {
