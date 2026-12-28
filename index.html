@@ -39,15 +39,15 @@
     }
 
     .glass-panel {
-      background: rgba(15, 23, 42, 0.56);
+      background: rgba(15, 23, 42, 0.58);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     }
 
     .glass-btn {
-      background: rgba(15, 23, 42, 0.62);
+      background: rgba(15, 23, 42, 0.64);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.22);
@@ -58,7 +58,7 @@
     }
     .glass-btn:active {
       transform: scale(0.92);
-      background: rgba(30, 41, 59, 0.88);
+      background: rgba(30, 41, 59, 0.9);
     }
 
     #hudLayer {
@@ -85,7 +85,7 @@
       left: 50%;
       transform: translateX(-50%);
       min-width: 196px;
-      max-width: 46vw;
+      max-width: 48vw;
       padding: 6px 14px;
       border-radius: 16px;
       text-align: center;
@@ -118,7 +118,7 @@
 
     #hudRightMenu {
       position: fixed;
-      top: max(106px, calc(env(safe-area-inset-top) + 98px));
+      top: max(108px, calc(env(safe-area-inset-top) + 100px));
       right: max(10px, env(safe-area-inset-right));
       display: flex;
       flex-direction: column;
@@ -132,7 +132,7 @@
       bottom: max(10px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      width: min(320px, 52vw);
+      width: min(320px, 50vw);
       pointer-events: none;
       z-index: 25;
       text-align: center;
@@ -140,20 +140,11 @@
 
     #crewBadge {
       position: fixed;
-      top: max(80px, calc(env(safe-area-inset-top) + 72px));
+      top: max(86px, calc(env(safe-area-inset-top) + 78px));
       left: 50%;
       transform: translateX(-50%);
       pointer-events: auto;
       z-index: 35;
-    }
-
-    #bossBanner {
-      position: fixed;
-      top: max(118px, calc(env(safe-area-inset-top) + 110px));
-      left: 50%;
-      transform: translateX(-50%);
-      pointer-events: none;
-      z-index: 36;
     }
 
     #touchJoystick {
@@ -164,7 +155,7 @@
       height: 112px;
       border-radius: 50%;
       background: rgba(15, 23, 42, 0.36);
-      border: 2px solid rgba(255, 255, 255, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.36);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       z-index: 9999;
@@ -193,8 +184,8 @@
       width: 78px;
       height: 78px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.92), rgba(148, 163, 184, 0.72));
-      border: 3px solid rgba(255, 255, 255, 0.85);
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.94), rgba(148, 163, 184, 0.74));
+      border: 3px solid rgba(255, 255, 255, 0.88);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
       z-index: 9999;
       touch-action: none;
@@ -226,7 +217,7 @@
       width: min(560px, 94vw);
       max-height: 88dvh;
       overflow-y: auto;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 22px;
       padding: 18px;
@@ -236,7 +227,7 @@
 
     #toastBox {
       position: fixed;
-      top: max(72px, calc(env(safe-area-inset-top) + 64px));
+      top: max(76px, calc(env(safe-area-inset-top) + 68px));
       left: 50%;
       transform: translateX(-50%);
       z-index: 950;
@@ -271,6 +262,24 @@
       pointer-events: auto;
       user-select: text;
       -webkit-user-select: text;
+    }
+
+    .hud-outline {
+      text-shadow:
+        -1.5px -1.5px 0 #052e16,
+         1.5px -1.5px 0 #052e16,
+        -1.5px  1.5px 0 #052e16,
+         1.5px  1.5px 0 #052e16,
+         0 3px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .hud-outline-dark {
+      text-shadow:
+        -1.5px -1.5px 0 #020617,
+         1.5px -1.5px 0 #020617,
+        -1.5px  1.5px 0 #020617,
+         1.5px  1.5px 0 #020617,
+         0 3px 6px rgba(0, 0, 0, 0.6);
     }
   </style>
 </head>
@@ -377,45 +386,40 @@
     </div>
 
     <div id="hudTopCenter" class="glass-panel">
-      <div id="hudWorldName" class="text-[10px] sm:text-xs font-bold text-slate-200 tracking-widest uppercase">HINTERHOF-WINTER</div>
-      <div id="hudGrassLeft" class="text-xl sm:text-2xl font-black text-emerald-300 leading-tight">10.000.000</div>
-      <div class="w-full h-2 bg-slate-900/80 rounded-full overflow-hidden mt-1 border border-white/15">
-        <div id="hudProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-lime-300 transition-all duration-150" style="width: 0%;"></div>
+      <div id="hudWorldName" class="text-[10px] sm:text-xs font-black text-slate-100 tracking-widest uppercase hud-outline-dark">GRAS ÜBRIG</div>
+      <div id="hudGrassLeft" class="text-2xl sm:text-3xl font-black text-[#4ade80] leading-tight hud-outline">10.000.000</div>
+      <div class="flex items-center gap-2 mt-1">
+        <div class="flex-1 h-2.5 bg-slate-950/90 rounded-full overflow-hidden border border-white/25">
+          <div id="hudProgressBar" class="h-full bg-gradient-to-r from-[#22c55e] to-[#a3e635] transition-all duration-150" style="width: 0%;"></div>
+        </div>
+        <div id="hudProgressPct" class="text-xs font-black text-white hud-outline-dark min-w-[34px] text-right">0%</div>
       </div>
-      <div id="hudProgressPct" class="text-[10px] font-bold text-slate-300 mt-0.5">0%</div>
-    </div>
-
-    <div id="crewBadge" class="hidden glass-panel px-3 py-1 rounded-full flex items-center gap-2 text-[10px] sm:text-[11px] font-bold text-sky-300">
-      <span id="crewBadgeText">CREW: ----- (1)</span>
-      <button id="btnCopyCrewHud" class="px-1.5 py-0.5 rounded bg-sky-500/30 text-white cursor-pointer">📋</button>
-      <button id="btnLeaveCrewHud" class="px-1.5 py-0.5 rounded bg-red-500/30 text-red-200 cursor-pointer">✕</button>
-    </div>
-
-    <div id="bossBanner" class="hidden glass-panel px-4 py-1.5 rounded-full border border-red-400/60 bg-red-950/70 text-center">
-      <div id="bossBannerText" class="text-xs font-black text-red-300">👹 RIESEN-UNKRAUT! 30s</div>
     </div>
 
     <div id="hudTopRight">
-      <div class="flex items-center gap-2">
-        <div class="glass-panel px-2.5 py-1 rounded-xl text-right">
-          <div id="hudRankTitle" class="text-[9px] font-bold text-amber-300 uppercase">RANG 1</div>
-          <div id="hudRankName" class="text-[10px] font-bold text-white leading-none">Garten-Azubi</div>
-        </div>
-        <div class="glass-panel px-3 py-1.5 rounded-xl flex items-center gap-1.5 border-emerald-400/40">
-          <span class="text-sm">💵</span>
-          <span id="hudMoney" class="text-sm sm:text-base font-black text-emerald-300">$0.00</span>
+      <div class="glass-panel rounded-2xl px-3 py-1.5 flex items-center gap-2.5">
+        <div class="text-right">
+          <div id="hudRank" class="text-[10px] font-black text-amber-300 uppercase leading-none hud-outline-dark">RANG 1 • ANFÄNGER</div>
+          <div id="hudMoney" class="text-base sm:text-lg font-black text-[#fde047] leading-tight hud-outline-dark">$0,00</div>
         </div>
       </div>
-      <div class="flex items-center gap-1.5">
-        <div id="hudBladeValue" class="glass-panel px-2.5 py-0.5 rounded-full text-[10px] font-bold text-lime-300">$0.05 / Halm</div>
-        <div class="glass-panel px-2.5 py-0.5 rounded-full text-[10px] font-bold text-amber-300 flex items-center gap-1">
-          ⚡ <span id="hudBattery">100%</span>
-        </div>
+      <div class="glass-panel rounded-full px-2.5 py-0.5 text-[10px] font-black text-emerald-300 hud-outline-dark flex items-center gap-1.5">
+        <span>🔋</span>
+        <span id="hudBatteryText">100%</span>
+      </div>
+    </div>
+
+    <div id="crewBadge" class="hidden">
+      <div class="glass-panel rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-black text-sky-200 flex items-center gap-2 border-sky-400/50">
+        <span>👥 CREW <strong id="crewBadgeCode" class="text-white tracking-widest">-----</strong></span>
+        <span>• <span id="crewBadgeCount">1</span> Spieler</span>
+        <span>• <span id="crewBadgeCut" class="text-emerald-300">0</span>/10M</span>
+        <button id="btnLeaveCrew" class="ml-1 px-1.5 py-0.5 rounded bg-red-500/80 text-white text-[9px] cursor-pointer">✕</button>
       </div>
     </div>
 
     <div id="hudLeftMenu">
-      <button id="btnOpenGarage" class="glass-btn round-hud-btn" title="Garage &amp; Skins">🏠</button>
+      <button id="btnOpenGarage" class="glass-btn round-hud-btn" title="Garage, Skins &amp; Roboter">🏠</button>
       <button id="btnOpenUpgrades" class="glass-btn round-hud-btn" title="Verbesserungen">⬆️</button>
       <button id="btnOpenWorlds" class="glass-btn round-hud-btn" title="16 Welten">🗺️</button>
       <button id="btnBackMenu" class="glass-btn round-hud-btn" title="Hauptmenü">🚪</button>
@@ -432,13 +436,14 @@
     </div>
 
     <div id="hudBottomCenter">
-      <div class="glass-panel rounded-full p-1 relative overflow-hidden h-7 border border-emerald-400/40">
-        <div id="hudBagBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-150" style="width: 0%;"></div>
-        <div class="absolute inset-0 flex items-center justify-center text-[11px] font-black text-white drop-shadow">
+      <div class="text-[11px] font-black text-[#fef08a] tracking-wider uppercase hud-outline-dark mb-0.5">GRASBEUTEL</div>
+      <div class="glass-panel rounded-full p-1 relative overflow-hidden h-8 border-2 border-[#4ade80]/70 bg-slate-950/85">
+        <div id="hudBagBar" class="h-full rounded-full bg-gradient-to-r from-[#16a34a] via-[#4ade80] to-[#a3e635] transition-all duration-150" style="width: 0%;"></div>
+        <div class="absolute inset-0 flex items-center justify-center text-xs font-black text-white hud-outline-dark">
           <span id="hudBagText">0 / 2.500</span>
         </div>
       </div>
-      <div class="text-[10px] sm:text-[11px] font-bold text-slate-200 drop-shadow mt-1">
+      <div class="text-[10px] sm:text-[11px] font-bold text-slate-100 hud-outline-dark mt-1">
         🚚 Verkauf &amp; Akku nur an den 5 Kompost-LKWs
       </div>
     </div>
@@ -484,7 +489,7 @@
   <div id="modalMissions" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-lg font-black text-white">🏆 Missionen</h2>
+        <h2 class="text-lg font-black text-white">🏆 Missionen (12)</h2>
         <button data-close="modalMissions" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
       </div>
       <div id="missionsList" class="space-y-2"></div>
@@ -597,14 +602,16 @@
     // =========================================================================
     // 1. GLOBALE KONSTANTEN
     // =========================================================================
-    let DEFAULT_CLOUD_URL = 'https://rasenmeaher-default-rtdb.europe-west1.firebasedatabase.app/';// Leer lassen, damit der Nutzer die URL in Koder in 1 Zeile eintragen kann
-    const STORAGE_KEY = 'grass_sim_pro_3d_save_v7';
+    let DEFAULT_CLOUD_URL = 'https://rasenmeaher-default-rtdb.europe-west1.firebasedatabase.app/';// Hier deine Firebase-URL eintragen (z.B. 'https://dein-projekt.firebasedatabase.app/')
+    const STORAGE_KEY = 'grass_sim_pro_3d_save_v8';
     const AUTH_USERS_KEY = 'gs_auth_users_v1';
     const AUTH_SESSION_KEY = 'gs_auth_session_v1';
     const TARGET_GRASS = 10000000;
     const GRASS_PER_BLADE = 10;
     const BASE_BLADE_VALUE = 0.05;
-    const WORLD_HALF = 176; // 360x360 Welt
+    const WORLD_HALF = 176; // 360x360 Weltgröße
+    const GRASS_COUNT_PER_AXIS = 64; // 64x64 = 4096 performante Büschel
+
     const TRUCK_POSITIONS = [
       { x: 0, z: 0 },
       { x: 132, z: -128 },
@@ -612,52 +619,52 @@
       { x: 132, z: 128 },
       { x: -132, z: 128 }
     ];
-    const GRASS_COUNT_PER_AXIS = 64; // 64x64 = 4096 performante Büschel
 
     const LEVELS = [
-      { id: 0, name: 'Hinterhof-Winter', sky: 0x8ec5e8, horizon: 0xe6f4fb, fog: 0xc2deed, ground: '#3e6e3a', stripe: '#345e31', grass: 0x39a94b, reward: 2500, snow: true },
-      { id: 1, name: 'Korallenbucht-Resort', sky: 0x4cc9f0, horizon: 0xdff8ff, fog: 0xaee6f7, ground: '#4a8f4d', stripe: '#3e7b41', grass: 0x38c172, reward: 3500, snow: false },
-      { id: 2, name: 'Fossil-Hügel', sky: 0xe2b887, horizon: 0xf9e5cb, fog: 0xe7cfa8, ground: '#78863b', stripe: '#687532', grass: 0x9aa842, reward: 4500, snow: false },
-      { id: 3, name: 'Lantern County', sky: 0x5c7cfa, horizon: 0xdbe4ff, fog: 0xbac8ff, ground: '#3e7a44', stripe: '#326638', grass: 0x40c057, reward: 5500, snow: false },
-      { id: 4, name: 'Glashaus-Gärten', sky: 0x74c0fc, horizon: 0xe7f5ff, fog: 0xc5e4fb, ground: '#2f855a', stripe: '#276749', grass: 0x48bb78, reward: 6500, snow: false },
-      { id: 5, name: 'Kupferleitungslager', sky: 0xb08968, horizon: 0xf2e1d0, fog: 0xdcc5b0, ground: '#5c6b3c', stripe: '#4e5b32', grass: 0x7e9447, reward: 7500, snow: false },
-      { id: 6, name: 'Alpen-Tal', sky: 0x60a5fa, horizon: 0xe0f2fe, fog: 0xbae6fd, ground: '#3b7a3e', stripe: '#306633', grass: 0x4ade80, reward: 9000, snow: false },
-      { id: 7, name: 'Kirschblüten-Park', sky: 0xf9a8d4, horizon: 0xfdf2f8, fog: 0xfbcfe8, ground: '#4e8a4c', stripe: '#40743f', grass: 0x68c46a, reward: 10500, snow: false },
-      { id: 8, name: 'Wüsten-Oase', sky: 0xfbbf24, horizon: 0xfef3c7, fog: 0xfde68a, ground: '#9c8b46', stripe: '#87783b', grass: 0xb5a642, reward: 12000, snow: false },
-      { id: 9, name: 'Nebel-Moor', sky: 0x64748b, horizon: 0xcbd5e1, fog: 0x94a3b8, ground: '#375a45', stripe: '#2d4a39', grass: 0x477a58, reward: 14000, snow: false },
-      { id: 10, name: 'Lavendel-Felder', sky: 0xa78bfa, horizon: 0xede9fe, fog: 0xddd6fe, ground: '#4e6e48', stripe: '#405c3b', grass: 0x8b5cf6, reward: 16000, snow: false },
-      { id: 11, name: 'Nordlicht-Tundra', sky: 0x0f766e, horizon: 0x99f6e4, fog: 0x5eead4, ground: '#467068', stripe: '#395c55', grass: 0x2dd4bf, reward: 18000, snow: true },
-      { id: 12, name: 'Vulkan-Gärten', sky: 0x7f1d1d, horizon: 0xfca5a5, fog: 0x991b1b, ground: '#4a3f3a', stripe: '#3d342f', grass: 0x65a30d, reward: 21000, snow: false },
-      { id: 13, name: 'Bambus-Hain', sky: 0x34d399, horizon: 0xd1fae5, fog: 0xa7f3d0, ground: '#2d6a4f', stripe: '#245740', grass: 0x52b788, reward: 24000, snow: false },
-      { id: 14, name: 'Herbst-Wald', sky: 0xf97316, horizon: 0xffedd5, fog: 0xfed7aa, ground: '#785a32', stripe: '#634a28', grass: 0xd97706, reward: 28000, snow: false },
-      { id: 15, name: 'Himmels-Plateau', sky: 0x38bdf8, horizon: 0xf0f9ff, fog: 0xbae6fd, ground: '#469d72', stripe: '#38855f', grass: 0x6ee7b7, reward: 35000, snow: false }
+      { id: 0, name: 'Hinterhof-Winter', sky: 0x8ec5e8, horizon: 0xe6f4fb, fog: 0xc2deed, ground: '#3e6e3a', stripe: '#345e31', grass: 0x39a94b, reward: 2500 },
+      { id: 1, name: 'Korallenbucht-Resort', sky: 0x4cc9f0, horizon: 0xdff8ff, fog: 0xaee6f7, ground: '#4a8f4d', stripe: '#3e7b41', grass: 0x38c172, reward: 3500 },
+      { id: 2, name: 'Fossil-Hügel', sky: 0xe2b887, horizon: 0xf9e5cb, fog: 0xe7cfa8, ground: '#78863b', stripe: '#687532', grass: 0x9aa842, reward: 4500 },
+      { id: 3, name: 'Lantern County', sky: 0x5c7cfa, horizon: 0xdbe4ff, fog: 0xbac8ff, ground: '#3e7a44', stripe: '#326638', grass: 0x40c057, reward: 5500 },
+      { id: 4, name: 'Glashaus-Gärten', sky: 0x74c0fc, horizon: 0xe7f5ff, fog: 0xc5e4fb, ground: '#2f855a', stripe: '#276749', grass: 0x48bb78, reward: 6500 },
+      { id: 5, name: 'Kupferleitungslager', sky: 0xb08968, horizon: 0xf2e1d0, fog: 0xdcc5b0, ground: '#5c6b3c', stripe: '#4e5b32', grass: 0x7e9447, reward: 7500 },
+      { id: 6, name: 'Alpen-Tal', sky: 0x60a5fa, horizon: 0xe0f2fe, fog: 0xbae6fd, ground: '#3b7a3e', stripe: '#306633', grass: 0x4ade80, reward: 9000 },
+      { id: 7, name: 'Kirschblüten-Park', sky: 0xf9a8d4, horizon: 0xfdf2f8, fog: 0xfbcfe8, ground: '#4e8a4c', stripe: '#40743f', grass: 0x68c46a, reward: 10500 },
+      { id: 8, name: 'Wüsten-Oase', sky: 0xfbbf24, horizon: 0xfef3c7, fog: 0xfde68a, ground: '#9c8b46', stripe: '#87783b', grass: 0xb5a642, reward: 12000 },
+      { id: 9, name: 'Nebel-Moor', sky: 0x64748b, horizon: 0xcbd5e1, fog: 0x94a3b8, ground: '#375a45', stripe: '#2d4a39', grass: 0x477a58, reward: 14000 },
+      { id: 10, name: 'Lavendel-Felder', sky: 0xa78bfa, horizon: 0xede9fe, fog: 0xddd6fe, ground: '#4e6e48', stripe: '#405c3b', grass: 0x8b5cf6, reward: 16000 },
+      { id: 11, name: 'Nordlicht-Tundra', sky: 0x0f766e, horizon: 0x99f6e4, fog: 0x5eead4, ground: '#467068', stripe: '#395c55', grass: 0x2dd4bf, reward: 18000 },
+      { id: 12, name: 'Vulkan-Gärten', sky: 0x7f1d1d, horizon: 0xfca5a5, fog: 0x991b1b, ground: '#4a3f3a', stripe: '#3d342f', grass: 0x65a30d, reward: 21000 },
+      { id: 13, name: 'Bambus-Hain', sky: 0x34d399, horizon: 0xd1fae5, fog: 0xa7f3d0, ground: '#2d6a4f', stripe: '#245740', grass: 0x52b788, reward: 24000 },
+      { id: 14, name: 'Herbst-Wald', sky: 0xf97316, horizon: 0xffedd5, fog: 0xfed7aa, ground: '#785a32', stripe: '#634a28', grass: 0xd97706, reward: 28000 },
+      { id: 15, name: 'Himmels-Plateau', sky: 0x38bdf8, horizon: 0xf0f9ff, fog: 0xbae6fd, ground: '#469d72', stripe: '#38855f', grass: 0x6ee7b7, reward: 35000 }
     ];
 
     const SKINS = [
-      { id: 'classic', name: 'Standard', color: 0x22c55e, cost: 0 },
-      { id: 'cobalt', name: 'Kobalt-Pro', color: 0x3b82f6, cost: 1500 },
-      { id: 'gold', name: 'Gold-Edition', color: 0xfacc15, cost: 5000 },
-      { id: 'crimson', name: 'Turbo-Rot', color: 0xef4444, cost: 12000 },
-      { id: 'cyber', name: 'Neon-Cyber', color: 0x06b6d4, cost: 25000 },
-      { id: 'galaxy', name: 'Galaxie', color: 0xa855f7, cost: 50000 }
+      { id: 'classic', name: 'Standard', color: 0x22c55e, cost: 0, valueMult: 1.0, radiusBonus: 0, speedBonus: 0 },
+      { id: 'cobalt', name: 'Kobalt-Pro', color: 0x3b82f6, cost: 1500, valueMult: 1.3, radiusBonus: 0.4, speedBonus: 1 },
+      { id: 'gold', name: 'Gold-Edition', color: 0xfacc15, cost: 5000, valueMult: 1.8, radiusBonus: 0.8, speedBonus: 2 },
+      { id: 'crimson', name: 'Turbo-Rot', color: 0xef4444, cost: 12000, valueMult: 2.5, radiusBonus: 1.2, speedBonus: 4 },
+      { id: 'cyber', name: 'Neon-Cyber', color: 0x06b6d4, cost: 28000, valueMult: 3.5, radiusBonus: 1.7, speedBonus: 5 },
+      { id: 'galaxy', name: 'Galaxie', color: 0xa855f7, cost: 50000, valueMult: 5.0, radiusBonus: 2.4, speedBonus: 7 }
     ];
 
     const ROBOT_DEFS = [
-      { id: 0, name: 'Mäh-Bot Alpha', cost: 2500, color: 0x38bdf8 },
-      { id: 1, name: 'Mäh-Bot Beta', cost: 7500, color: 0xf59e0b },
-      { id: 2, name: 'Mäh-Bot Gamma', cost: 18000, color: 0xec4899 }
+      { id: 0, name: 'Mäh-Bot Alpha', cost: 2500, color: 0x38bdf8, baseBag: 350, baseSpeed: 10, baseRadius: 4.5, cutMult: 1, upgBase: 1200 },
+      { id: 1, name: 'Mäh-Bot Beta', cost: 7500, color: 0xf59e0b, baseBag: 700, baseSpeed: 13, baseRadius: 5.5, cutMult: 2, upgBase: 2800 },
+      { id: 2, name: 'Mäh-Bot Gamma', cost: 18000, color: 0xec4899, baseBag: 1400, baseSpeed: 16, baseRadius: 6.5, cutMult: 4, upgBase: 6000 }
     ];
 
     const RANKS = [
-      { min: 0, name: 'Garten-Azubi' },
-      { min: 50000, name: 'Rasen-Profi' },
-      { min: 250000, name: 'Schnitt-Meister' },
-      { min: 1000000, name: 'Park-Direktor' },
-      { min: 5000000, name: 'Gras-Legende' },
-      { min: 20000000, name: 'Kaiser des Grüns' }
+      { min: 0, title: 'RANG 1 • ANFÄNGER' },
+      { min: 10000, title: 'RANG 2 • GÄRTNER' },
+      { min: 100000, title: 'RANG 3 • PROFI' },
+      { min: 1000000, title: 'RANG 4 • MEISTER' },
+      { min: 5000000, title: 'RANG 5 • LEGENDE' }
     ];
 
-    // Spielzustand
+    // =========================================================================
+    // 2. SPIELZUSTAND & HELFER
+    // =========================================================================
     let state = {
       money: 0,
       bag: 0,
@@ -671,6 +678,10 @@
       skin: 'classic',
       ownedSkins: ['classic'],
       robotsOwned: 0,
+      robotLevels: [1, 1, 1],
+      robotBags: [0, 0, 0],
+      truckDeliveries: 0,
+      totalMoneyEarned: 0,
       claimedMissions: [],
       lastWheelSpin: 0,
       playerName: 'Mäher-' + Math.floor(1000 + Math.random() * 9000),
@@ -678,61 +689,86 @@
       cloudUrl: ''
     };
 
-    // Laufzeitvariablen
-    let gameActive = false;
-    let soundOn = true;
-    let isNight = false;
-    let weatherMode = 0;
+    let currentSession = null;
+    let isPlaying = false;
     let firstPerson = false;
-    let levelFinishedFlag = false;
-    let isSpinningWheel = false;
-    let authSession = null;
-    let crewCode = null;
-    let crewSyncTimer = null;
-    let crewPeers = {};
-    let crewMyCut = 0;
-    let crewTotalCut = 0;
-    let crewPlayerCount = 1;
+    let isNight = false;
+    let weatherMode = 0; // 0=Sonne, 1=Regen
+    let soundEnabled = true;
     let audioCtx = null;
     let toastTimer = null;
 
-    // Three.js Objekte
-    let scene, camera, renderer, dirLight, ambientLight, hemiLight, skyMat;
-    let playerGroup, playerTankFill, mowerHead, groundMesh;
-    let houseWindows = [];
-    let truckBeacons = [];
-    let truckLightBeams = [];
-    let grassInstA, grassInstB;
+    // Crew Multiplayer Zustand
+    let crewCode = null;
+    let crewMyCut = 0;
+    let crewTotalCut = 0;
+    let crewPlayerCount = 1;
+    let crewSyncTimer = null;
+    let crewAvatars = {};
+
+    // Three.js Variablen
+    let scene, camera, renderer, sunLight, hemiLight;
+    let playerGroup, mowerHead, playerTankFill;
+    let worldGroup, grassInstA, grassInstB;
     let grassGrid = [];
+    let truckBeacons = [];
     let robotMeshes = [];
-    let particleSystem = null;
-    let bossMesh = null;
-    let bossActive = false;
-    let bossTimer = 0;
-    let bossCooldown = 45;
-
-    // Steuerung
-    const keys = {};
+    let camYaw = 0, camPitch = 0.28;
+    let playerVelY = 0, isGrounded = true;
+    let keys = {};
     let joyVec = { x: 0, y: 0 };
-    let joyPointerId = null;
-    let camYaw = 0;
-    let camPitch = 0.42;
-    let dragCamId = null;
-    let lastDragX = 0;
-    let lastDragY = 0;
-    let playerVelY = 0;
-    let isGrounded = true;
+    let joyTouchId = null;
+    let camTouchId = null;
+    let lastCamTouch = { x: 0, y: 0 };
+    let lastTime = 0;
+    let levelCompleteShown = false;
 
-    // =========================================================================
-    // 2. HILFSFUNKTIONEN
-    // =========================================================================
+    const dummy = new THREE.Object3D();
+    const zeroMat = new THREE.Matrix4().makeScale(0, 0, 0);
+
     function formatNum(n) {
       return Math.floor(Number(n) || 0).toLocaleString('de-DE');
     }
 
+    function formatMoney(n) {
+      return '$' + (Number(n) || 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      try {
+        const box = document.getElementById('toastBox');
+        const txt = document.getElementById('toastText');
+        if (!box || !txt) return;
+        txt.textContent = msg;
+        box.classList.remove('opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2200);
+      } catch (e) {}
+    }
+
+    function playBeep(freq = 600, dur = 0.08, vol = 0.04) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = vol;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function getSkinData() {
+      return SKINS.find(s => s.id === state.skin) || SKINS[0];
+    }
+
     function getValuePerBlade() {
       const mult = 1 + (state.rebirths || 0) * 0.5;
-      return BASE_BLADE_VALUE * Math.pow(1.35, state.upgrades.value - 1) * mult;
+      const sk = getSkinData();
+      return BASE_BLADE_VALUE * Math.pow(1.35, state.upgrades.value - 1) * mult * sk.valueMult;
     }
 
     function getBagCapacity() {
@@ -740,67 +776,39 @@
     }
 
     function getCutRadius() {
-      return 5.5 + (state.upgrades.radius - 1) * 2.2;
+      return 5.5 + (state.upgrades.radius - 1) * 2.2 + getSkinData().radiusBonus;
     }
 
     function getMoveSpeed() {
-      return 22 * Math.pow(1.12, state.upgrades.speed - 1);
+      return 22 * Math.pow(1.12, state.upgrades.speed - 1) + getSkinData().speedBonus;
     }
 
-    function getBatteryDrainFactor() {
-      return Math.pow(0.82, (state.upgrades.battery || 1) - 1);
+    function getRobotStats(idx) {
+      const def = ROBOT_DEFS[idx] || ROBOT_DEFS[0];
+      const lv = (state.robotLevels && state.robotLevels[idx]) ? state.robotLevels[idx] : 1;
+      return {
+        bagMax: def.baseBag + (lv - 1) * Math.floor(def.baseBag * 0.5),
+        speed: def.baseSpeed + (lv - 1) * 1.8,
+        radius: def.baseRadius + (lv - 1) * 0.7,
+        cutMult: def.cutMult,
+        upgradeCost: Math.floor(def.upgBase * Math.pow(1.65, lv - 1)),
+        lv
+      };
     }
 
-    function getUpgradeCost(key) {
-      const lvl = state.upgrades[key] || 1;
-      const base = { radius: 80, speed: 60, bag: 50, value: 120, battery: 90 }[key] || 100;
-      return Math.floor(base * Math.pow(1.72, lvl - 1));
+    function getActiveCloudUrl() {
+      const url = (state.cloudUrl || DEFAULT_CLOUD_URL || '').trim();
+      if (!url) return '';
+      return url.endsWith('/') ? url : url + '/';
     }
 
-    function getRebirthCost() {
-      return 25000 * Math.pow(2, state.rebirths || 0);
-    }
-
-    function showToast(msg) {
-      const box = document.getElementById('toastBox');
-      const txt = document.getElementById('toastText');
-      if (!box || !txt) return;
-      txt.textContent = msg;
-      box.classList.remove('opacity-0');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2400);
-    }
-
-    function playBeep(freq = 520, dur = 0.08, vol = 0.04) {
-      if (!soundOn) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = 'triangle';
-        o.frequency.value = freq;
-        g.gain.value = vol;
-        o.connect(g);
-        g.connect(audioCtx.destination);
-        o.start();
-        o.stop(audioCtx.currentTime + dur);
-      } catch (e) {}
-    }
-
-    function setCloudStatus(ok, text) {
-      const color = ok === 'sync' ? 'bg-amber-400' : ok ? 'bg-emerald-400' : 'bg-red-400';
-      document.querySelectorAll('.cloud-status-dot').forEach(d => {
-        d.className = `cloud-status-dot w-2.5 h-2.5 rounded-full ${color} inline-block`;
-      });
-      const lbl = document.getElementById('cloudStatusLabel');
-      if (lbl) lbl.textContent = text;
-      const mt = document.getElementById('menuCloudText');
-      if (mt) mt.textContent = text;
-    }
-
+    // =========================================================================
+    // 3. LOKALES SPEICHERN & AUTH (SHA-256 + FALLBACK)
+    // =========================================================================
     function saveLocal() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
 
     function loadLocal() {
@@ -810,404 +818,330 @@
           const parsed = JSON.parse(raw);
           state = Object.assign(state, parsed);
           state.upgrades = Object.assign({ radius: 1, speed: 1, bag: 1, value: 1, battery: 1 }, parsed.upgrades || {});
+          if (!Array.isArray(state.robotLevels) || state.robotLevels.length < 3) state.robotLevels = [1, 1, 1];
+          if (!Array.isArray(state.robotBags) || state.robotBags.length < 3) state.robotBags = [0, 0, 0];
+          state.truckDeliveries = Number(state.truckDeliveries || 0);
+          state.totalMoneyEarned = Number(state.totalMoneyEarned || 0);
           if (state.cloudUrl) DEFAULT_CLOUD_URL = state.cloudUrl;
         }
       } catch (e) {}
     }
 
-    function getActiveCloudUrl() {
-      const url = (DEFAULT_CLOUD_URL || '').trim();
-      if (!url) return '';
-      return url.endsWith('/') ? url : url + '/';
-    }
-
-    // =========================================================================
-    // 3. AUTHENTIFIZIERUNG (SHA-256 + Fallback, dauerhafte Sitzung)
-    // =========================================================================
-    async function hashString(str) {
-      const clean = String(str || '');
+    async function sha256Hex(str) {
       try {
-        if (window.crypto && window.crypto.subtle) {
-          const buf = new TextEncoder().encode(clean);
-          const digest = await window.crypto.subtle.digest('SHA-256', buf);
-          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
         }
       } catch (e) {}
-      let h1 = 0xdeadbeef ^ clean.length;
-      let h2 = 0x41c6ce57 ^ clean.length;
-      for (let i = 0; i < clean.length; i++) {
-        const ch = clean.charCodeAt(i);
-        h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
       }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+      return ('00000000' + (h >>> 0).toString(16)).slice(-8);
     }
 
-    function loadLocalUsers() {
-      try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '{}') || {}; } catch (e) { return {}; }
+    function getLocalUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '{}') || {};
+      } catch (e) { return {}; }
     }
 
     function saveLocalUsers(users) {
-      try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users)); } catch (e) {}
+      try {
+        localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+      } catch (e) {}
     }
 
     function updateProfileUI() {
-      const pn = document.getElementById('profileNameDisplay');
-      const pe = document.getElementById('profileEmailDisplay');
-      if (pn) pn.textContent = authSession ? authSession.name : state.playerName;
-      if (pe) pe.textContent = authSession ? authSession.email : 'Nicht angemeldet';
-    }
-
-    function saveAuthSession(session) {
-      authSession = session;
-      try {
-        if (session) localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
-        else localStorage.removeItem(AUTH_SESSION_KEY);
-      } catch (e) {}
-      if (session && session.name) {
-        state.playerName = session.name.slice(0, 16);
-        saveLocal();
+      const nameEl = document.getElementById('profileNameDisplay');
+      const emailEl = document.getElementById('profileEmailDisplay');
+      if (currentSession) {
+        if (nameEl) nameEl.textContent = currentSession.name;
+        if (emailEl) emailEl.textContent = currentSession.email;
+      } else {
+        if (nameEl) nameEl.textContent = state.playerName;
+        if (emailEl) emailEl.textContent = 'Nicht angemeldet';
       }
-      updateProfileUI();
     }
 
-    function loadAuthSession() {
+    function initAuth() {
       try {
         const raw = localStorage.getItem(AUTH_SESSION_KEY);
         if (raw) {
-          authSession = JSON.parse(raw);
-          if (authSession && authSession.name) state.playerName = authSession.name.slice(0, 16);
+          currentSession = JSON.parse(raw);
+          if (currentSession && currentSession.name) {
+            state.playerName = currentSession.name;
+            updateProfileUI();
+            document.getElementById('authOverlay').classList.add('hidden');
+            return;
+          }
         }
-      } catch (e) {
-        authSession = null;
-      }
-      updateProfileUI();
+      } catch (e) {}
+      document.getElementById('authOverlay').classList.remove('hidden');
     }
 
     function showAuthError(msg) {
       const el = document.getElementById('authError');
       if (!el) return;
-      if (!msg) {
-        el.classList.add('hidden');
-        el.textContent = '';
-      } else {
-        el.textContent = msg;
-        el.classList.remove('hidden');
-      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
     }
 
     async function handleRegister() {
-      const name = (document.getElementById('authRegName').value || '').trim().slice(0, 16);
+      const name = (document.getElementById('authRegName').value || '').trim();
       const email = (document.getElementById('authRegEmail').value || '').trim().toLowerCase();
-      const pass = document.getElementById('authRegPass').value || '';
-      if (name.length < 2) { showAuthError('Bitte einen Namen (min. 2 Zeichen) eingeben.'); return; }
-      if (!email.includes('@') || !email.includes('.')) { showAuthError('Bitte eine gültige E-Mail-Adresse eingeben.'); return; }
-      if (pass.length < 4) { showAuthError('Passwort muss mindestens 4 Zeichen haben.'); return; }
-      showAuthError('');
-
-      const emailHash = await hashString(email);
-      const passHash = await hashString(pass);
-      const users = loadLocalUsers();
+      const pass = (document.getElementById('authRegPass').value || '').trim();
+      if (!name || !email.includes('@') || pass.length < 4) {
+        showAuthError('Bitte Namen, gültige E-Mail und Passwort (min. 4 Zeichen) eingeben.');
+        return;
+      }
+      const passHash = await sha256Hex(pass);
+      const emailHash = await sha256Hex(email);
+      const users = getLocalUsers();
       if (users[emailHash]) {
         showAuthError('Diese E-Mail ist bereits registriert. Bitte melde dich an.');
         return;
       }
-
-      const account = { name, email, passHash, createdAt: Date.now(), playerId: state.playerId };
-      users[emailHash] = account;
+      const acc = { name, email, passHash, createdAt: Date.now() };
+      users[emailHash] = acc;
       saveLocalUsers(users);
+      currentSession = { name, email, emailHash };
+      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
+      state.playerName = name;
+      saveLocal();
+      updateProfileUI();
 
-      const base = getActiveCloudUrl();
-      if (base) {
+      const cloudUrl = getActiveCloudUrl();
+      if (cloudUrl) {
         try {
-          await fetch(`${base}grass_sim_pro/accounts/${emailHash}.json`, {
+          await fetch(`${cloudUrl}grass_sim_pro/accounts/${emailHash}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(account)
+            body: JSON.stringify(acc)
           });
         } catch (e) {}
       }
 
-      saveAuthSession({ name, email, emailHash });
       document.getElementById('authOverlay').classList.add('hidden');
-      showToast(`👋 Willkommen, ${name}!`);
-      cloudSave(false);
+      showToast(`✅ Willkommen, ${name}!`);
     }
 
     async function handleLogin() {
       const email = (document.getElementById('authLoginEmail').value || '').trim().toLowerCase();
-      const pass = document.getElementById('authLoginPass').value || '';
-      if (!email.includes('@')) { showAuthError('Bitte eine gültige E-Mail-Adresse eingeben.'); return; }
-      if (!pass) { showAuthError('Bitte dein Passwort eingeben.'); return; }
-      showAuthError('');
+      const pass = (document.getElementById('authLoginPass').value || '').trim();
+      if (!email.includes('@') || !pass) {
+        showAuthError('Bitte E-Mail und Passwort eingeben.');
+        return;
+      }
+      const passHash = await sha256Hex(pass);
+      const emailHash = await sha256Hex(email);
+      const users = getLocalUsers();
+      let acc = users[emailHash];
 
-      const emailHash = await hashString(email);
-      const passHash = await hashString(pass);
-      const users = loadLocalUsers();
-      let account = users[emailHash] || null;
-
-      const base = getActiveCloudUrl();
-      if (!account && base) {
+      const cloudUrl = getActiveCloudUrl();
+      if (!acc && cloudUrl) {
         try {
-          const res = await fetch(`${base}grass_sim_pro/accounts/${emailHash}.json`);
-          if (res.ok) {
-            const remote = await res.json();
-            if (remote && remote.passHash) {
-              account = remote;
-              users[emailHash] = remote;
-              saveLocalUsers(users);
-            }
-          }
+          const res = await fetch(`${cloudUrl}grass_sim_pro/accounts/${emailHash}.json`);
+          if (res.ok) acc = await res.json();
         } catch (e) {}
       }
 
-      if (!account || account.passHash !== passHash) {
+      if (!acc || acc.passHash !== passHash) {
         showAuthError('E-Mail oder Passwort ist falsch.');
         return;
       }
-
-      if (account.playerId) state.playerId = account.playerId;
-      saveAuthSession({ name: account.name, email: account.email, emailHash });
+      currentSession = { name: acc.name, email: acc.email, emailHash };
+      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
+      state.playerName = acc.name;
+      saveLocal();
+      updateProfileUI();
       document.getElementById('authOverlay').classList.add('hidden');
-      showToast(`✅ Eingeloggt als ${account.name}!`);
+      showToast(`🔑 Willkommen zurück, ${acc.name}!`);
     }
 
     function handleLogout() {
-      saveAuthSession(null);
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      currentSession = null;
+      updateProfileUI();
       document.getElementById('modalCloud').classList.add('hidden');
-      document.getElementById('hudLayer').classList.add('hidden');
-      document.getElementById('mainMenu').classList.remove('hidden');
       document.getElementById('authOverlay').classList.remove('hidden');
-      gameActive = false;
-      showToast('🚪 Abgemeldet');
+      showToast('👋 Abgemeldet');
     }
 
     // =========================================================================
-    // 4. CLOUD SYNC & BESTENLISTE
+    // 4. CLOUD & CREW MULTIPLAYER (FIREBASE RTDB)
     // =========================================================================
-    async function cloudSave(manual = false) {
-      const urlEl = document.getElementById('inputCloudUrl');
-      if (urlEl && urlEl.value.trim()) {
-        state.cloudUrl = urlEl.value.trim();
-        DEFAULT_CLOUD_URL = state.cloudUrl;
-      }
-      saveLocal();
+    function updateCloudStatus(text, ok = true) {
+      const lbl = document.getElementById('cloudStatusLabel');
+      const mLbl = document.getElementById('menuCloudText');
+      if (lbl) lbl.textContent = text;
+      if (mLbl) mLbl.textContent = text;
+      document.querySelectorAll('.cloud-status-dot').forEach(dot => {
+        dot.classList.toggle('bg-emerald-400', ok);
+        dot.classList.toggle('bg-amber-400', !ok);
+      });
+    }
 
-      const base = getActiveCloudUrl();
-      if (!base) {
-        setCloudStatus(true, 'Lokal gespeichert');
-        if (manual) showToast('💾 Lokal gespeichert (keine Cloud-URL)');
-        renderLeaderboard([{ name: state.playerName + ' (Du)', totalCutEver: state.totalCutEver }]);
+    async function cloudSave(manual = false) {
+      const url = getActiveCloudUrl();
+      if (!url) {
+        updateCloudStatus('Lokal bereit', true);
+        if (manual) showToast('💾 Lokal gespeichert (keine Cloud-URL).');
         return;
       }
-      setCloudStatus('sync', 'Sync...');
       try {
-        const res = await fetch(`${base}grass_sim_pro/players/${state.playerId}.json`, {
+        await fetch(`${url}grass_sim_pro/leaderboard/${state.playerId}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name: state.playerName,
-            money: state.money,
+            money: Math.floor(state.money),
             totalCutEver: state.totalCutEver,
-            levelId: state.levelId,
+            rebirths: state.rebirths,
             updatedAt: Date.now()
           })
         });
-        if (res.ok) {
-          setCloudStatus(true, 'Cloud OK');
-          if (manual) showToast('☁️ In der Cloud gespeichert!');
-          loadLeaderboard();
-        } else {
-          setCloudStatus(false, 'Offline');
-        }
+        updateCloudStatus('Cloud verbunden', true);
+        if (manual) showToast('☁️ In Cloud gespeichert!');
       } catch (e) {
-        setCloudStatus(false, 'Offline');
+        updateCloudStatus('Lokal (Cloud offline)', false);
+        if (manual) showToast('⚠️ Cloud nicht erreichbar.');
       }
     }
 
-    async function loadLeaderboard() {
-      const base = getActiveCloudUrl();
-      if (!base) {
-        renderLeaderboard([{ name: state.playerName + ' (Du)', totalCutEver: state.totalCutEver }]);
+    async function cloudLoadLeaderboard() {
+      const list = document.getElementById('leaderboardList');
+      if (!list) return;
+      const url = getActiveCloudUrl();
+      if (!url) {
+        list.innerHTML = `<div class="bg-slate-900/70 rounded-lg px-3 py-2 flex justify-between"><span>1. ${state.playerName} (Du)</span><span class="text-emerald-300 font-bold">${formatNum(state.totalCutEver)} Halme</span></div>`;
         return;
       }
       try {
-        const res = await fetch(`${base}grass_sim_pro/players.json`);
-        if (!res.ok) return;
+        const res = await fetch(`${url}grass_sim_pro/leaderboard.json`);
         const data = await res.json();
-        if (!data) return;
-        const arr = Object.values(data).sort((a, b) => (b.totalCutEver || 0) - (a.totalCutEver || 0)).slice(0, 10);
-        renderLeaderboard(arr);
-      } catch (e) {}
+        const rows = Object.values(data || {}).sort((a, b) => (b.totalCutEver || 0) - (a.totalCutEver || 0)).slice(0, 10);
+        if (rows.length === 0) {
+          list.innerHTML = `<div class="text-slate-400 text-center py-2">Noch keine Einträge.</div>`;
+          return;
+        }
+        list.innerHTML = rows.map((r, i) => `
+          <div class="bg-slate-900/70 rounded-lg px-3 py-1.5 flex justify-between">
+            <span class="font-bold">${i + 1}. ${r.name || 'Spieler'}</span>
+            <span class="text-emerald-300 font-bold">${formatNum(r.totalCutEver || 0)}</span>
+          </div>
+        `).join('');
+      } catch (e) {
+        list.innerHTML = `<div class="text-slate-400 text-center py-2">Cloud-Fehler beim Laden.</div>`;
+      }
     }
 
-    function renderLeaderboard(list) {
-      const el = document.getElementById('leaderboardList');
-      if (!el) return;
-      if (!list || list.length === 0) {
-        el.innerHTML = `<div class="text-slate-400 text-center py-2">Noch keine Einträge.</div>`;
+    function updateCrewBadge(count) {
+      const badge = document.getElementById('crewBadge');
+      if (!crewCode) {
+        if (badge) badge.classList.add('hidden');
         return;
       }
-      el.innerHTML = list.map((p, i) => `
-        <div class="flex items-center justify-between bg-slate-800/70 rounded-lg px-3 py-1.5">
-          <span><strong>#${i + 1}</strong> ${p.name || 'Spieler'}</span>
-          <span class="text-emerald-300 font-bold">${formatNum(p.totalCutEver || 0)} Halme</span>
-        </div>
-      `).join('');
-    }
-
-    // =========================================================================
-    // 5. CREW-MULTIPLAYER (5-stelliger Code, GEMEINSAMES 10.000.000-GRAS-ZIEL)
-    // =========================================================================
-    function generateCrewCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      return code;
-    }
-
-    function createNameSprite(text) {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 64;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-      ctx.fillRect(8, 8, 240, 48);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(8, 8, 240, 48);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 26px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(String(text || 'Spieler').slice(0, 14), 128, 33);
-      const tex = new THREE.CanvasTexture(c);
-      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-      const sp = new THREE.Sprite(mat);
-      sp.scale.set(5.2, 1.3, 1);
-      sp.position.y = 4.5;
-      return sp;
-    }
-
-    function updateCrewBadge(count = 1) {
-      const b = document.getElementById('crewBadge');
-      const t = document.getElementById('crewBadgeText');
-      if (!b || !t) return;
-      if (!crewCode) { b.classList.add('hidden'); return; }
-      b.classList.remove('hidden');
-      t.textContent = `CREW: ${crewCode} (${count}) • Du: ${formatNum(crewMyCut)} • Gesamt: ${formatNum(crewTotalCut)}`;
-    }
-
-    function checkCrewLevelComplete() {
-      if (crewCode && crewTotalCut >= TARGET_GRASS && !levelFinishedFlag) {
-        levelFinishedFlag = true;
-        const lvl = LEVELS[state.levelId] || LEVELS[0];
-        state.money += lvl.reward;
-        if (!state.completedLevels.includes(lvl.id)) state.completedLevels.push(lvl.id);
-        document.getElementById('completeWorldText').textContent = `Crew ${crewCode}: 10.000.000 Gras gemeinsam gemäht!`;
-        document.getElementById('completeRewardText').textContent = `+$${formatNum(lvl.reward)} Belohnung`;
-        openModal('modalLevelComplete');
-        saveLocal();
-        cloudSave(false);
-      }
+      badge.classList.remove('hidden');
+      document.getElementById('crewBadgeCode').textContent = crewCode;
+      document.getElementById('crewBadgeCount').textContent = count;
+      document.getElementById('crewBadgeCut').textContent = formatNum(crewTotalCut);
     }
 
     function startCrewSync() {
-      if (crewSyncTimer) clearInterval(crewSyncTimer);
-      crewTotalCut = crewMyCut;
-      crewPlayerCount = 1;
-      updateCrewBadge(crewPlayerCount);
-      updateHUD();
-      const base = getActiveCloudUrl();
-      if (!base || !crewCode) return;
+      stopCrewSync();
       crewSyncTimer = setInterval(async () => {
         if (!crewCode || !playerGroup) return;
+        const url = getActiveCloudUrl();
+        if (!url) {
+          crewTotalCut = Math.min(TARGET_GRASS, crewMyCut);
+          updateCrewBadge(1);
+          return;
+        }
         try {
-          await fetch(`${base}grass_sim_pro/crews/${crewCode}/players/${state.playerId}.json`, {
+          await fetch(`${url}grass_sim_pro/crews/${crewCode}/players/${state.playerId}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               name: state.playerName,
-              x: Number(playerGroup.position.x.toFixed(2)),
-              z: Number(playerGroup.position.z.toFixed(2)),
-              ry: Number(playerGroup.rotation.y.toFixed(2)),
-              skin: state.skin,
-              crewMyCut: crewMyCut,
-              t: Date.now()
+              x: playerGroup.position.x,
+              y: playerGroup.position.y,
+              z: playerGroup.position.z,
+              rotY: playerGroup.rotation.y,
+              cut: crewMyCut,
+              updatedAt: Date.now()
             })
           });
-          const res = await fetch(`${base}grass_sim_pro/crews/${crewCode}/players.json`);
-          if (res.ok) {
-            const data = await res.json();
-            syncCrewPeers(data || {});
-          }
+          const res = await fetch(`${url}grass_sim_pro/crews/${crewCode}/players.json`);
+          const players = await res.json() || {};
+          const now = Date.now();
+          let sumCut = 0;
+          let activeIds = new Set();
+          Object.entries(players).forEach(([id, p]) => {
+            if (!p || (now - (p.updatedAt || 0) > 20000)) return;
+            activeIds.add(id);
+            sumCut += Number(p.cut || 0);
+            if (id !== state.playerId) {
+              updateCrewAvatar(id, p);
+            }
+          });
+          Object.keys(crewAvatars).forEach(id => {
+            if (!activeIds.has(id)) {
+              scene.remove(crewAvatars[id]);
+              delete crewAvatars[id];
+            }
+          });
+          crewPlayerCount = Math.max(1, activeIds.size);
+          crewTotalCut = Math.min(TARGET_GRASS, sumCut);
+          updateCrewBadge(crewPlayerCount);
+          updateHUD();
         } catch (e) {}
-      }, 600);
+      }, 1000);
     }
 
-    function syncCrewPeers(data) {
-      const now = Date.now();
-      let count = 1;
-      let sumCut = crewMyCut;
-      const aliveIds = new Set();
-      Object.entries(data).forEach(([pid, p]) => {
-        if (pid === state.playerId || !p) return;
-        sumCut += Number(p.crewMyCut || 0);
-        if (now - (p.t || 0) > 15000) return;
-        aliveIds.add(pid);
-        count++;
-        if (!crewPeers[pid]) {
-          const g = new THREE.Group();
-          const body = new THREE.Mesh(
-            new THREE.BoxGeometry(1.5, 2.2, 1.0),
-            new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.45 })
-          );
-          body.position.y = 1.6;
-          g.add(body);
-          const head = new THREE.Mesh(
-            new THREE.BoxGeometry(1.0, 1.0, 1.0),
-            new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 })
-          );
-          head.position.y = 3.2;
-          g.add(head);
-          g.add(createNameSprite(p.name || 'Partner'));
-          scene.add(g);
-          crewPeers[pid] = { group: g, name: p.name || 'Partner' };
-        }
-        crewPeers[pid].group.position.set(p.x || 0, 0, p.z || 0);
-        crewPeers[pid].group.rotation.y = p.ry || 0;
-      });
-      Object.keys(crewPeers).forEach(pid => {
-        if (!aliveIds.has(pid)) {
-          scene.remove(crewPeers[pid].group);
-          delete crewPeers[pid];
-        }
-      });
-      crewPlayerCount = count;
-      crewTotalCut = Math.min(TARGET_GRASS, sumCut);
-      updateCrewBadge(count);
-      updateHUD();
-      checkCrewLevelComplete();
+    function stopCrewSync() {
+      if (crewSyncTimer) { clearInterval(crewSyncTimer); crewSyncTimer = null; }
+      Object.values(crewAvatars).forEach(a => scene.remove(a));
+      crewAvatars = {};
     }
 
-    function leaveCrew() {
-      crewCode = null;
-      crewMyCut = 0;
-      crewTotalCut = 0;
-      crewPlayerCount = 1;
-      if (crewSyncTimer) clearInterval(crewSyncTimer);
-      Object.keys(crewPeers).forEach(pid => {
-        scene.remove(crewPeers[pid].group);
-        delete crewPeers[pid];
-      });
-      document.getElementById('crewBadge').classList.add('hidden');
-      updateHUD();
-      showToast('Crew verlassen');
+    function updateCrewAvatar(id, p) {
+      if (!crewAvatars[id]) {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.65, 0.75, 2.2, 10),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.4 })
+        );
+        body.position.y = 1.4;
+        const head = new THREE.Mesh(
+          new THREE.SphereGeometry(0.62, 12, 10),
+          new THREE.MeshStandardMaterial({ color: 0xfed7aa, roughness: 0.6 })
+        );
+        head.position.y = 3.0;
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 64;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = 'rgba(15,23,42,0.75)';
+        ctx.fillRect(0, 8, 256, 48);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.name || 'Spieler', 128, 42);
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) }));
+        sprite.scale.set(5, 1.25, 1);
+        sprite.position.y = 4.5;
+        g.add(body, head, sprite);
+        scene.add(g);
+        crewAvatars[id] = g;
+      }
+      crewAvatars[id].position.set(p.x || 0, p.y || 0, p.z || 0);
+      crewAvatars[id].rotation.y = p.rotY || 0;
     }
 
     // =========================================================================
-    // 6. THREE.JS SZENE & REALISTISCHE 3D-WELT
+    // 5. THREE.JS TEXTUREN & REALISTIC GRAFIK
     // =========================================================================
     function createMowedGroundTexture(baseHex, stripeHex) {
       const c = document.createElement('canvas');
@@ -1218,89 +1152,139 @@
       ctx.fillStyle = stripeHex;
       for (let y = 0; y < 512; y += 64) ctx.fillRect(0, y, 512, 32);
       for (let i = 0; i < 8000; i++) {
-        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.05)';
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.06)';
         ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
       }
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(36, 36);
+      tex.repeat.set(40, 40);
       return tex;
+    }
+
+    function createGrassBladeTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 128, 128);
+      const blades = [
+        { x: 24, w: 18, h: 108, lean: -14 },
+        { x: 54, w: 20, h: 124, lean: 6 },
+        { x: 80, w: 18, h: 112, lean: 14 },
+        { x: 102, w: 14, h: 92, lean: 18 }
+      ];
+      blades.forEach(b => {
+        const grad = ctx.createLinearGradient(0, 128, 0, 128 - b.h);
+        grad.addColorStop(0, '#14532d');
+        grad.addColorStop(0.45, '#16a34a');
+        grad.addColorStop(1, '#86efac');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(b.x - b.w / 2, 128);
+        ctx.quadraticCurveTo(b.x + b.lean * 0.4, 128 - b.h * 0.55, b.x + b.lean, 128 - b.h);
+        ctx.quadraticCurveTo(b.x + b.w / 2 + b.lean * 0.3, 128 - b.h * 0.45, b.x + b.w / 2, 128);
+        ctx.closePath();
+        ctx.fill();
+      });
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createChainLinkTexture() {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 64, 64);
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(64, 64);
+      ctx.moveTo(64, 0); ctx.lineTo(0, 64);
+      ctx.moveTo(32, 0); ctx.lineTo(64, 32);
+      ctx.moveTo(0, 32); ctx.lineTo(32, 64);
+      ctx.moveTo(32, 0); ctx.lineTo(0, 32);
+      ctx.moveTo(64, 32); ctx.lineTo(32, 64);
+      ctx.stroke();
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(90, 2);
+      return tex;
+    }
+
+    function createSkydome(topColor, horizonColor) {
+      const c = document.createElement('canvas');
+      c.width = 2; c.height = 256;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0, '#' + topColor.toString(16).padStart(6, '0'));
+      grad.addColorStop(0.65, '#' + horizonColor.toString(16).padStart(6, '0'));
+      grad.addColorStop(1, '#ffffff');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 2, 256);
+      const tex = new THREE.CanvasTexture(c);
+      return new THREE.Mesh(
+        new THREE.SphereGeometry(520, 24, 16),
+        new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false })
+      );
     }
 
     function createCompostTruck(x, z) {
       const truck = new THREE.Group();
-      truck.position.set(x, 0, z);
+      const zone = new THREE.Mesh(
+        new THREE.RingGeometry(10, 15.5, 32),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+      );
+      zone.rotation.x = -Math.PI / 2;
+      zone.position.y = 0.08;
+      truck.add(zone);
 
       const bed = new THREE.Mesh(
-        new THREE.BoxGeometry(10, 4.8, 16),
-        new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.55, metalness: 0.25 })
+        new THREE.BoxGeometry(7.2, 3.6, 11.5),
+        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.5, metalness: 0.2 })
       );
-      bed.position.set(0, 4.2, -2);
+      bed.position.set(0, 3.1, 1.5);
       bed.castShadow = true;
+      truck.add(bed);
 
       const cab = new THREE.Mesh(
-        new THREE.BoxGeometry(9.2, 5.2, 6.2),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3, metalness: 0.5 })
+        new THREE.BoxGeometry(6.8, 4.2, 4.8),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.35 })
       );
-      cab.position.set(0, 4.4, 9.1);
+      cab.position.set(0, 3.2, -6.2);
       cab.castShadow = true;
+      truck.add(cab);
 
-      const windshield = new THREE.Mesh(
-        new THREE.BoxGeometry(8.2, 2.4, 0.3),
-        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.1, metalness: 0.8 })
+      const glass = new THREE.Mesh(
+        new THREE.BoxGeometry(5.6, 1.6, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.85 })
       );
-      windshield.position.set(0, 5.4, 12.25);
+      glass.position.set(0, 4.0, -8.55);
+      truck.add(glass);
 
-      const bumper = new THREE.Mesh(
-        new THREE.BoxGeometry(9.8, 1.2, 0.8),
-        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 })
-      );
-      bumper.position.set(0, 1.8, 12.5);
-      truck.add(bed, cab, windshield, bumper);
-
-      const wheelGeo = new THREE.CylinderGeometry(1.7, 1.7, 1.2, 14);
+      const wheelGeo = new THREE.CylinderGeometry(1.4, 1.4, 1.0, 16);
       const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
-      [[-5, 1.7, -6], [5, 1.7, -6], [-5, 1.7, 2], [5, 1.7, 2], [-5, 1.7, 9], [5, 1.7, 9]].forEach(([wx, wy, wz]) => {
+      [[-3.6, -5.8], [3.6, -5.8], [-3.6, 3.8], [3.6, 3.8]].forEach(([wx, wz]) => {
         const w = new THREE.Mesh(wheelGeo, wheelMat);
         w.rotation.z = Math.PI / 2;
-        w.position.set(wx, wy, wz);
+        w.position.set(wx, 1.4, wz);
         truck.add(w);
       });
 
-      [-3.5, 3.5].forEach(lx => {
-        const tail = new THREE.Mesh(
-          new THREE.BoxGeometry(1.4, 0.8, 0.3),
-          new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.5 })
-        );
-        tail.position.set(lx, 2.5, -10.1);
-        truck.add(tail);
-      });
-
       const beacon = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.55, 0.65, 1.1, 10),
-        new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 2.0 })
+        new THREE.CylinderGeometry(0.45, 0.55, 0.9, 12),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 1.8 })
       );
-      beacon.position.set(0, 7.6, 9.0);
+      beacon.position.set(0, 5.75, -6.2);
       truck.add(beacon);
-      truckBeacons.push(beacon);
 
       const beam = new THREE.Mesh(
-        new THREE.CylinderGeometry(5.5, 12, 95, 18, 1, true),
-        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+        new THREE.CylinderGeometry(0.7, 3.8, 52, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.18, side: THREE.DoubleSide })
       );
-      beam.position.set(0, 47.5, 0);
+      beam.position.set(0, 26, 0);
       truck.add(beam);
-      truckLightBeams.push(beam);
 
-      const zoneRing = new THREE.Mesh(
-        new THREE.RingGeometry(10.5, 12.2, 32),
-        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
-      );
-      zoneRing.rotation.x = -Math.PI / 2;
-      zoneRing.position.y = 0.08;
-      truck.add(zoneRing);
-
-      return truck;
+      truck.position.set(x, 0, z);
+      worldGroup.add(truck);
+      truckBeacons.push({ beacon, beam });
     }
 
     function initThree() {
@@ -1309,49 +1293,33 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+      renderer.toneMappingExposure = 1.08;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 900);
+      camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 900);
 
-      ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
-      scene.add(ambientLight);
-      hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3f6212, 0.65);
+      hemiLight = new THREE.HemisphereLight(0xffffff, 0x3b6e38, 0.85);
       scene.add(hemiLight);
 
-      dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
-      dirLight.position.set(110, 140, 80);
-      dirLight.castShadow = true;
-      dirLight.shadow.mapSize.set(1024, 1024);
-      dirLight.shadow.camera.near = 20;
-      dirLight.shadow.camera.far = 420;
-      const d = 180;
-      dirLight.shadow.camera.left = -d;
-      dirLight.shadow.camera.right = d;
-      dirLight.shadow.camera.top = d;
-      dirLight.shadow.camera.bottom = -d;
-      scene.add(dirLight);
+      sunLight = new THREE.DirectionalLight(0xfff5e0, 1.25);
+      sunLight.position.set(120, 160, 80);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.set(1024, 1024);
+      sunLight.shadow.camera.left = -200;
+      sunLight.shadow.camera.right = 200;
+      sunLight.shadow.camera.top = 200;
+      sunLight.shadow.camera.bottom = -200;
+      scene.add(sunLight);
 
-      const skyGeo = new THREE.SphereGeometry(520, 24, 16);
-      skyMat = new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        uniforms: {
-          topColor: { value: new THREE.Color(0x60a5fa) },
-          bottomColor: { value: new THREE.Color(0xe0f2fe) }
-        },
-        vertexShader: 'varying vec3 vWorldPosition; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vWorldPosition = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
-        fragmentShader: 'uniform vec3 topColor; uniform vec3 bottomColor; varying vec3 vWorldPosition; void main(){ float h = normalize(vWorldPosition).y; gl_FragColor = vec4(mix(bottomColor, topColor, max(pow(max(h, 0.0), 0.6), 0.0)), 1.0); }'
-      });
-      scene.add(new THREE.Mesh(skyGeo, skyMat));
+      worldGroup = new THREE.Group();
+      scene.add(worldGroup);
 
       buildPlayer();
       buildWorld(state.levelId);
-      buildRobots();
 
       window.addEventListener('resize', () => {
-        if (!renderer || !camera) return;
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1360,38 +1328,46 @@
 
     function buildPlayer() {
       playerGroup = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.55 });
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.65 });
-      const pantMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+      const legGeo = new THREE.BoxGeometry(0.45, 1.1, 0.45);
+      const legMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
+      const legL = new THREE.Mesh(legGeo, legMat); legL.position.set(-0.32, 0.55, 0);
+      const legR = new THREE.Mesh(legGeo, legMat); legR.position.set(0.32, 0.55, 0);
 
-      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.55), pantMat);
-      legL.position.set(-0.35, 0.55, 0); legL.castShadow = true;
-      const legR = legL.clone(); legR.position.x = 0.35;
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.4, 0.8), bodyMat);
-      torso.position.y = 1.8; torso.castShadow = true;
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), skinMat);
-      head.position.y = 3.05; head.castShadow = true;
+      const torso = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 1.35, 0.75),
+        new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 })
+      );
+      torso.position.y = 1.75;
+      torso.castShadow = true;
+
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.58, 14, 12),
+        new THREE.MeshStandardMaterial({ color: 0xfed7aa, roughness: 0.6 })
+      );
+      head.position.y = 2.95;
+
+      const cap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.62, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
+        new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.45 })
+      );
+      cap.position.y = 3.0;
 
       const tankFrame = new THREE.Mesh(
-        new THREE.BoxGeometry(1.1, 1.3, 0.65),
-        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.35, transparent: true, opacity: 0.65 })
+        new THREE.BoxGeometry(0.95, 1.1, 0.55),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, transparent: true, opacity: 0.45 })
       );
-      tankFrame.position.set(0, 1.85, 0.7);
+      tankFrame.position.set(0, 1.75, 0.65);
+
       playerTankFill = new THREE.Mesh(
-        new THREE.BoxGeometry(0.92, 1.12, 0.52),
-        new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.7 })
+        new THREE.BoxGeometry(0.82, 0.95, 0.42),
+        new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x16a34a, emissiveIntensity: 0.35 })
       );
-      playerTankFill.position.set(0, 1.3, 0.7);
-      playerTankFill.scale.y = 0.01;
+      playerTankFill.position.set(0, 1.32, 0.65);
 
-      mowerHead = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.1, 1.25, 0.45, 16),
-        new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.35, metalness: 0.45 })
-      );
-      mowerHead.position.set(0, 0.3, -1.7);
-      mowerHead.castShadow = true;
+      mowerHead = new THREE.Group();
+      mowerHead.position.set(0, 0.35, -1.9);
 
-      playerGroup.add(legL, legR, torso, head, tankFrame, playerTankFill, mowerHead);
+      playerGroup.add(legL, legR, torso, head, cap, tankFrame, playerTankFill, mowerHead);
       playerGroup.position.set(14, 0, 14);
       scene.add(playerGroup);
       applySkinColor();
@@ -1399,161 +1375,205 @@
 
     function applySkinColor() {
       if (!mowerHead) return;
-      const sk = SKINS.find(s => s.id === state.skin) || SKINS[0];
-      mowerHead.material.color.setHex(sk.color);
+      while (mowerHead.children.length > 0) mowerHead.remove(mowerHead.children[0]);
+      const sk = getSkinData();
+      const baseMat = new THREE.MeshStandardMaterial({
+        color: sk.color,
+        roughness: sk.id === 'gold' ? 0.2 : 0.32,
+        metalness: sk.id === 'gold' ? 0.85 : (sk.id === 'cyber' || sk.id === 'galaxy' ? 0.65 : 0.45),
+        emissive: sk.id === 'cyber' ? 0x0891b2 : (sk.id === 'galaxy' ? 0x6b21a8 : 0x000000),
+        emissiveIntensity: sk.id === 'cyber' || sk.id === 'galaxy' ? 0.5 : 0
+      });
+
+      if (sk.id === 'classic') {
+        const deck = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.3, 0.45, 16), baseMat);
+        deck.castShadow = true;
+        mowerHead.add(deck);
+      } else if (sk.id === 'cobalt') {
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.45, 2.2), baseMat);
+        deck.castShadow = true;
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, 0.35, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.25 }));
+        cap.position.y = 0.35;
+        mowerHead.add(deck, cap);
+      } else if (sk.id === 'gold') {
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.5, 2.5), baseMat);
+        deck.castShadow = true;
+        const bladeL = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.16, 12), new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.9, roughness: 0.15 }));
+        bladeL.position.set(-0.9, -0.22, 0);
+        const bladeR = bladeL.clone();
+        bladeR.position.x = 0.9;
+        mowerHead.add(deck, bladeL, bladeR);
+      } else if (sk.id === 'crimson') {
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.52, 2.7), baseMat);
+        deck.castShadow = true;
+        const spoiler = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.2, 0.65), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }));
+        spoiler.position.set(0, 0.85, 1.1);
+        const strutL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.75, 0.25), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        strutL.position.set(-1.1, 0.5, 1.1);
+        const strutR = strutL.clone(); strutR.position.x = 1.1;
+        mowerHead.add(deck, spoiler, strutL, strutR);
+      } else if (sk.id === 'cyber') {
+        const core = new THREE.Mesh(new THREE.OctahedronGeometry(1.15, 0), baseMat);
+        core.scale.set(1.6, 0.42, 1.3);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.14, 10, 28), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+        ring.rotation.x = Math.PI / 2;
+        mowerHead.add(core, ring);
+      } else if (sk.id === 'galaxy') {
+        const orb = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 0), baseMat);
+        orb.scale.set(1.4, 0.55, 1.4);
+        const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.16, 10, 32), new THREE.MeshBasicMaterial({ color: 0xc084fc }));
+        ring1.rotation.x = Math.PI / 2;
+        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.12, 8, 24), new THREE.MeshBasicMaterial({ color: 0xf472b6 }));
+        ring2.rotation.x = Math.PI / 3;
+        mowerHead.add(orb, ring1, ring2);
+      }
     }
 
     function buildWorld(levelId) {
-      const lvl = LEVELS[levelId] || LEVELS[0];
-      skyMat.uniforms.topColor.value.setHex(isNight ? 0x0f172a : lvl.sky);
-      skyMat.uniforms.bottomColor.value.setHex(isNight ? 0x1e293b : lvl.horizon);
-      scene.fog = new THREE.FogExp2(isNight ? 0x0f172a : lvl.fog, 0.0028);
-
-      const oldWorld = scene.getObjectByName('worldGroup');
-      if (oldWorld) scene.remove(oldWorld);
-      const wg = new THREE.Group();
-      wg.name = 'worldGroup';
-      houseWindows = [];
+      const lv = LEVELS[levelId] || LEVELS[0];
+      while (worldGroup.children.length > 0) worldGroup.remove(worldGroup.children[0]);
       truckBeacons = [];
-      truckLightBeams = [];
+      grassGrid = [];
 
-      const groundGeo = new THREE.PlaneGeometry(WORLD_HALF * 2 + 24, WORLD_HALF * 2 + 24);
+      scene.fog = new THREE.FogExp2(lv.fog, 0.0028);
+      worldGroup.add(createSkydome(lv.sky, lv.horizon));
+
+      // Boden mit Mähstreifen
       const groundMat = new THREE.MeshStandardMaterial({
-        map: createMowedGroundTexture(lvl.ground, lvl.stripe),
+        map: createMowedGroundTexture(lv.ground, lv.stripe),
         roughness: 0.92,
         metalness: 0.02
       });
-      groundMesh = new THREE.Mesh(groundGeo, groundMat);
-      groundMesh.rotation.x = -Math.PI / 2;
-      groundMesh.receiveShadow = true;
-      wg.add(groundMesh);
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_HALF * 2.2, WORLD_HALF * 2.2), groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      worldGroup.add(ground);
 
-      const pathMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.96 });
-      TRUCK_POSITIONS.slice(1).forEach(tp => {
-        const pathLen = Math.hypot(tp.x, tp.z);
-        const pathMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.5, pathLen), pathMat);
-        pathMesh.rotation.x = -Math.PI / 2;
-        pathMesh.position.set(tp.x / 2, 0.04, tp.z / 2);
-        pathMesh.rotation.z = -Math.atan2(tp.x, tp.z);
-        pathMesh.receiveShadow = true;
-        wg.add(pathMesh);
-      });
-
-      const fenceMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
-      const postGeo = new THREE.BoxGeometry(0.8, 4.2, 0.8);
-      for (let i = -WORLD_HALF; i <= WORLD_HALF; i += 22) {
-        [[i, -WORLD_HALF], [i, WORLD_HALF], [-WORLD_HALF, i], [WORLD_HALF, i]].forEach(([fx, fz]) => {
-          const post = new THREE.Mesh(postGeo, fenceMat);
-          post.position.set(fx, 2.1, fz);
-          wg.add(post);
-        });
+      // Schotterwege von der Mitte zu den 4 Ecken
+      const pathMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.95 });
+      for (let i = 1; i < TRUCK_POSITIONS.length; i++) {
+        const tp = TRUCK_POSITIONS[i];
+        const len = Math.hypot(tp.x, tp.z);
+        const path = new THREE.Mesh(new THREE.PlaneGeometry(7.5, len), pathMat);
+        path.rotation.x = -Math.PI / 2;
+        path.rotation.z = Math.atan2(tp.x, tp.z);
+        path.position.set(tp.x / 2, 0.04, tp.z / 2);
+        worldGroup.add(path);
       }
-      [-WORLD_HALF, WORLD_HALF].forEach(z => {
-        const r = new THREE.Mesh(new THREE.BoxGeometry(WORLD_HALF * 2, 0.45, 0.35), fenceMat);
-        r.position.set(0, 2.8, z); wg.add(r);
-      });
-      [-WORLD_HALF, WORLD_HALF].forEach(x => {
-        const r = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.45, WORLD_HALF * 2), fenceMat);
-        r.position.set(x, 2.8, 0); wg.add(r);
-      });
 
-      const house = new THREE.Group();
-      house.position.set(-120, 0, -110);
-      const base = new THREE.Mesh(new THREE.BoxGeometry(36, 1.5, 24), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 }));
-      base.position.y = 0.75;
-      const walls = new THREE.Mesh(new THREE.BoxGeometry(34, 15, 22), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.8 }));
-      walls.position.y = 8.5; walls.castShadow = true;
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(26, 10, 4), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.75 }));
-      roof.position.y = 21; roof.rotation.y = Math.PI / 4; roof.castShadow = true;
-      const terrace = new THREE.Mesh(new THREE.BoxGeometry(20, 0.6, 8), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 }));
-      terrace.position.set(0, 0.3, 14.5);
-      house.add(base, walls, roof, terrace);
-      [-9, 0, 9].forEach(wx => {
-        [5.5, 11.5].forEach(wy => {
-          const wMat = new THREE.MeshStandardMaterial({
-            color: isNight ? 0xfef08a : 0x38bdf8,
-            emissive: isNight ? 0xf59e0b : 0x000000,
-            emissiveIntensity: isNight ? 1.2 : 0,
-            roughness: 0.2
-          });
-          const win = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.2, 0.4), wMat);
-          win.position.set(wx, wy, 11.1);
-          house.add(win);
-          houseWindows.push(wMat);
-        });
-      });
-      wg.add(house);
+      // 5 Kompost-LKWs
+      TRUCK_POSITIONS.forEach(tp => createCompostTruck(tp.x, tp.z));
 
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 });
-      const leafMat = new THREE.MeshStandardMaterial({ color: lvl.snow ? 0xdbeafe : 0x2f6f3e, roughness: 0.82 });
-      [[-145, 40], [-150, 120], [140, 80], [90, 140], [-40, 145], [150, -30], [-70, -140], [30, -145]].forEach(([tx, tz]) => {
-        const tg = new THREE.Group();
-        tg.position.set(tx, 0, tz);
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.5, 9, 8), trunkMat);
-        trunk.position.y = 4.5; trunk.castShadow = true;
-        const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(6.5), leafMat);
-        c1.position.y = 11; c1.castShadow = true;
-        const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(4.8), leafMat);
-        c2.position.set(3.2, 13.5, 1.5);
-        tg.add(trunk, c1, c2);
-        wg.add(tg);
+      // Maschendrahtzaun
+      const fenceTex = createChainLinkTexture();
+      const fenceMat = new THREE.MeshBasicMaterial({ map: fenceTex, transparent: true, side: THREE.DoubleSide });
+      const fenceH = 6.5;
+      const sides = [
+        { x: 0, z: -WORLD_HALF, ry: 0 },
+        { x: 0, z: WORLD_HALF, ry: 0 },
+        { x: -WORLD_HALF, z: 0, ry: Math.PI / 2 },
+        { x: WORLD_HALF, z: 0, ry: Math.PI / 2 }
+      ];
+      sides.forEach(s => {
+        const f = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_HALF * 2, fenceH), fenceMat);
+        f.position.set(s.x, fenceH / 2, s.z);
+        f.rotation.y = s.ry;
+        worldGroup.add(f);
       });
 
-      TRUCK_POSITIONS.forEach(tp => wg.add(createCompostTruck(tp.x, tp.z)));
+      // Hintergrund-Szenerie (Nadelbäume, roter Schuppen, bunte Lichtertürme)
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
+      const pineMat = new THREE.MeshStandardMaterial({ color: 0x1e5631, roughness: 0.85 });
+      for (let i = 0; i < 42; i++) {
+        const ang = (i / 42) * Math.PI * 2;
+        const dist = WORLD_HALF + 18 + (i % 3) * 14;
+        const tree = new THREE.Group();
+        const t = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.5, 9, 7), trunkMat);
+        t.position.y = 4.5;
+        const c1 = new THREE.Mesh(new THREE.ConeGeometry(7.5, 16, 8), pineMat);
+        c1.position.y = 14;
+        const c2 = new THREE.Mesh(new THREE.ConeGeometry(5.5, 12, 8), pineMat);
+        c2.position.y = 22;
+        tree.add(t, c1, c2);
+        tree.position.set(Math.cos(ang) * dist, 0, Math.sin(ang) * dist);
+        worldGroup.add(tree);
+      }
 
-      const bladeGeo = new THREE.PlaneGeometry(1.5, 2.4);
-      bladeGeo.translate(0, 1.2, 0);
-      const bladeMat = new THREE.MeshStandardMaterial({ color: lvl.grass, side: THREE.DoubleSide, roughness: 0.72 });
-      const total = GRASS_COUNT_PER_AXIS * GRASS_COUNT_PER_AXIS;
-      grassInstA = new THREE.InstancedMesh(bladeGeo, bladeMat, total);
-      grassInstB = new THREE.InstancedMesh(bladeGeo, bladeMat, total);
-      grassGrid = [];
-      const dummy = new THREE.Object3D();
-      const span = (WORLD_HALF - 10) * 2;
-      const step = span / GRASS_COUNT_PER_AXIS;
+      // Werkstatt-Schuppen mit rotem Dach
+      const shed = new THREE.Group();
+      const shedWall = new THREE.Mesh(new THREE.BoxGeometry(28, 10, 14), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 }));
+      shedWall.position.y = 5;
+      const shedRoof = new THREE.Mesh(new THREE.BoxGeometry(31, 2.2, 16.5), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.6 }));
+      shedRoof.position.y = 11;
+      shed.add(shedWall, shedRoof);
+      shed.position.set(0, 0, -WORLD_HALF - 22);
+      worldGroup.add(shed);
+
+      // Zwei Lichter-/Jahrmarkt-Türme am Horizont
+      const towerColors = [0xef4444, 0xfacc15, 0x38bdf8, 0x4ade80, 0xc084fc];
+      [-95, 110].forEach(tx => {
+        const tower = new THREE.Group();
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 3.8, 72, 6), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        mast.position.y = 36;
+        tower.add(mast);
+        for (let b = 0; b < 14; b++) {
+          const bulb = new THREE.Mesh(
+            new THREE.SphereGeometry(1.1, 8, 8),
+            new THREE.MeshBasicMaterial({ color: towerColors[b % towerColors.length] })
+          );
+          const a = b * 0.9;
+          bulb.position.set(Math.cos(a) * (3.5 - b * 0.16), 8 + b * 4.5, Math.sin(a) * (3.5 - b * 0.16));
+          tower.add(bulb);
+        }
+        tower.position.set(tx, 0, -WORLD_HALF - 68);
+        worldGroup.add(tower);
+      });
+
+      // Dichtes 3D-Gras (InstancedMesh, gekreuzte Planes)
+      const bladeTex = createGrassBladeTexture();
+      const planeGeo = new THREE.PlaneGeometry(5.8, 5.2);
+      planeGeo.translate(0, 2.4, 0);
+      const grassMat = new THREE.MeshBasicMaterial({
+        map: bladeTex,
+        alphaTest: 0.25,
+        side: THREE.DoubleSide
+      });
+
+      const totalInstances = GRASS_COUNT_PER_AXIS * GRASS_COUNT_PER_AXIS;
+      grassInstA = new THREE.InstancedMesh(planeGeo, grassMat, totalInstances);
+      grassInstB = new THREE.InstancedMesh(planeGeo, grassMat, totalInstances);
+
+      const step = (WORLD_HALF * 2 - 20) / GRASS_COUNT_PER_AXIS;
       let idx = 0;
-
-      for (let ix = 0; ix < GRASS_COUNT_PER_AXIS; ix++) {
-        for (let iz = 0; iz < GRASS_COUNT_PER_AXIS; iz++) {
-          const x = -(WORLD_HALF - 10) + ix * step + (Math.random() - 0.5) * 1.4;
-          const z = -(WORLD_HALF - 10) + iz * step + (Math.random() - 0.5) * 1.4;
-          const hScale = 0.75 + Math.random() * 0.65;
+      for (let gx = 0; gx < GRASS_COUNT_PER_AXIS; gx++) {
+        for (let gz = 0; gz < GRASS_COUNT_PER_AXIS; gz++) {
+          const x = -WORLD_HALF + 10 + gx * step + (Math.random() - 0.5) * step * 0.7;
+          const z = -WORLD_HALF + 10 + gz * step + (Math.random() - 0.5) * step * 0.7;
+          const tooCloseTruck = TRUCK_POSITIONS.some(tp => Math.hypot(x - tp.x, z - tp.z) < 17);
           const rotY = Math.random() * Math.PI;
-          const tilt = (Math.random() - 0.5) * 0.18;
-
-          dummy.position.set(x, 0, z);
-          dummy.rotation.set(tilt, rotY, 0);
-          dummy.scale.set(1, hScale, 1);
-          dummy.updateMatrix();
-          grassInstA.setMatrixAt(idx, dummy.matrix);
-
-          dummy.rotation.set(tilt, rotY + Math.PI / 2, 0);
-          dummy.updateMatrix();
-          grassInstB.setMatrixAt(idx, dummy.matrix);
-
-          grassGrid.push({ x, z, hScale, rotY, tilt, alive: true });
+          const s = 0.82 + Math.random() * 0.45;
+          grassGrid.push({ x, z, rotY, s, alive: !tooCloseTruck });
+          if (tooCloseTruck) {
+            grassInstA.setMatrixAt(idx, zeroMat);
+            grassInstB.setMatrixAt(idx, zeroMat);
+          } else {
+            dummy.position.set(x, 0, z);
+            dummy.rotation.set(0, rotY, 0);
+            dummy.scale.set(s, s, s);
+            dummy.updateMatrix();
+            grassInstA.setMatrixAt(idx, dummy.matrix);
+            dummy.rotation.set(0, rotY + Math.PI / 2, 0);
+            dummy.updateMatrix();
+            grassInstB.setMatrixAt(idx, dummy.matrix);
+          }
           idx++;
         }
       }
       grassInstA.instanceMatrix.needsUpdate = true;
       grassInstB.instanceMatrix.needsUpdate = true;
-      wg.add(grassInstA, grassInstB);
+      worldGroup.add(grassInstA, grassInstB);
 
-      const pCount = 260;
-      const pPos = new Float32Array(pCount * 3);
-      for (let i = 0; i < pCount; i++) {
-        pPos[i * 3] = (Math.random() - 0.5) * 200;
-        pPos[i * 3 + 1] = Math.random() * 60;
-        pPos[i * 3 + 2] = (Math.random() - 0.5) * 200;
-      }
-      const pGeo = new THREE.BufferGeometry();
-      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-      const pMat = new THREE.PointsMaterial({ color: lvl.snow ? 0xffffff : 0xbae6fd, size: lvl.snow ? 1.1 : 0.7, transparent: true, opacity: 0.75 });
-      particleSystem = new THREE.Points(pGeo, pMat);
-      particleSystem.visible = weatherMode === 1 || lvl.snow;
-      wg.add(particleSystem);
-
-      scene.add(wg);
+      buildRobots();
       updateHUD();
     }
 
@@ -1562,103 +1582,117 @@
       robotMeshes = [];
       for (let i = 0; i < state.robotsOwned; i++) {
         const def = ROBOT_DEFS[i] || ROBOT_DEFS[0];
-        const m = new THREE.Mesh(
-          new THREE.BoxGeometry(2.2, 1.0, 2.8),
-          new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.3, metalness: 0.5 })
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(2.4 + i * 0.35, 1.0, 3.0 + i * 0.35),
+          new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.3, metalness: 0.55 })
         );
-        m.position.set(10 + i * 8, 0.5, 10);
-        m.castShadow = true;
-        scene.add(m);
-        robotMeshes.push({ mesh: m, angle: Math.random() * Math.PI * 2, timer: 0 });
+        body.position.y = 0.65;
+        body.castShadow = true;
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(0.65, 12, 10),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2, metalness: 0.4 })
+        );
+        dome.position.y = 1.25;
+        const beacon = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.22, 0.26, 0.45, 8),
+          new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x22c55e, emissiveIntensity: 1.4 })
+        );
+        beacon.position.y = 1.95;
+        g.add(body, dome, beacon);
+        g.position.set(16 + i * 8, 0, -12 + i * 6);
+        scene.add(g);
+        robotMeshes.push({
+          idx: i,
+          mesh: g,
+          beaconMat: beacon.material,
+          targetIdx: -1,
+          state: 'mow',
+          cutCooldown: 0
+        });
       }
     }
 
     // =========================================================================
-    // 7. HUD & MODALS
+    // 6. HUD & MENÜ-RENDERING
     // =========================================================================
     function updateHUD() {
-      const lvl = LEVELS[state.levelId] || LEVELS[0];
-      const cap = getBagCapacity();
-      const activeCut = crewCode ? crewTotalCut : state.cutCount;
-      const left = Math.max(0, TARGET_GRASS - activeCut);
-      const pct = Math.min(100, Math.floor((activeCut / TARGET_GRASS) * 100));
+      const currentCut = crewCode ? crewTotalCut : state.cutCount;
+      const left = Math.max(0, TARGET_GRASS - currentCut);
+      const pct = Math.min(100, Math.floor((currentCut / TARGET_GRASS) * 100));
+      const lv = LEVELS[state.levelId] || LEVELS[0];
 
-      const setText = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-      setText('hudWorldName', crewCode ? `${lvl.name.toUpperCase()} • CREW` : lvl.name.toUpperCase());
-      setText('hudGrassLeft', formatNum(left));
-      setText('hudProgressPct', pct + '%');
-      const pb = document.getElementById('hudProgressBar');
-      if (pb) pb.style.width = pct + '%';
+      document.getElementById('hudWorldName').textContent = `${lv.name} • GRAS ÜBRIG`;
+      document.getElementById('hudGrassLeft').textContent = formatNum(left);
+      document.getElementById('hudProgressBar').style.width = `${pct}%`;
+      document.getElementById('hudProgressPct').textContent = `${pct}%`;
 
-      setText('hudMoney', '$' + state.money.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-      setText('hudBladeValue', `$${getValuePerBlade().toFixed(2)} / Halm`);
-      setText('hudBattery', Math.floor(state.battery) + '%');
-      setText('hudBagText', `${formatNum(state.bag)} / ${formatNum(cap)}`);
-      const bb = document.getElementById('hudBagBar');
-      if (bb) bb.style.width = Math.min(100, (state.bag / cap) * 100) + '%';
+      document.getElementById('hudMoney').textContent = formatMoney(state.money);
+      document.getElementById('hudBatteryText').textContent = `${Math.floor(state.battery)}%`;
 
-      let rIdx = 0;
-      for (let i = 0; i < RANKS.length; i++) if (state.totalCutEver >= RANKS[i].min) rIdx = i;
-      setText('hudRankTitle', `RANG ${rIdx + 1}`);
-      setText('hudRankName', RANKS[rIdx].name);
+      const bagCap = getBagCapacity();
+      const bagPct = Math.min(100, (state.bag / bagCap) * 100);
+      document.getElementById('hudBagBar').style.width = `${bagPct}%`;
+      document.getElementById('hudBagText').textContent = `${formatNum(state.bag)} / ${formatNum(bagCap)}`;
 
       if (playerTankFill) {
-        const ratio = Math.max(0.01, Math.min(1, state.bag / cap));
-        playerTankFill.scale.y = ratio;
-        playerTankFill.position.y = 1.3 + ratio * 0.55;
+        const s = Math.max(0.05, bagPct / 100);
+        playerTankFill.scale.y = s;
+        playerTankFill.position.y = 1.28 + 0.45 * s;
       }
 
+      let rankTitle = RANKS[0].title;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (state.totalCutEver >= RANKS[i].min) rankTitle = RANKS[i].title;
+      }
+      document.getElementById('hudRank').textContent = rankTitle;
+
+      const canSpin = (Date.now() - (state.lastWheelSpin || 0)) >= 120000;
       const wb = document.getElementById('wheelBadge');
-      if (wb) wb.classList.toggle('hidden', Date.now() - state.lastWheelSpin < 60000);
-    }
+      if (wb) wb.classList.toggle('hidden', !canSpin);
 
-    function openModal(id) {
-      const m = document.getElementById(id);
-      if (!m) return;
-      m.classList.remove('hidden');
-      if (id === 'modalUpgrades') renderUpgrades();
-      if (id === 'modalGarage') renderGarage();
-      if (id === 'modalWorlds') renderWorlds();
-      if (id === 'modalMissions') renderMissions();
-      if (id === 'modalTrophies') renderTrophies();
-      if (id === 'modalRebirth') {
-        const r = state.rebirths || 0;
-        document.getElementById('rebirthInfo').textContent = `Aktuell: ${r}× (+${r * 50}% Bonus) • Kosten: $${formatNum(getRebirthCost())}`;
-      }
-      if (id === 'modalCloud') {
-        const u = document.getElementById('inputCloudUrl');
-        if (u) u.value = DEFAULT_CLOUD_URL;
-        updateProfileUI();
-        loadLeaderboard();
+      if (currentCut >= TARGET_GRASS && !levelCompleteShown && isPlaying) {
+        levelCompleteShown = true;
+        if (!state.completedLevels.includes(state.levelId)) {
+          state.completedLevels.push(state.levelId);
+        }
+        state.money += lv.reward;
+        state.totalMoneyEarned += lv.reward;
+        document.getElementById('completeWorldText').textContent = `${lv.name} – 10.000.000 Gras gemäht!`;
+        document.getElementById('completeRewardText').textContent = `+$${formatNum(lv.reward)} Belohnung`;
+        document.getElementById('modalLevelComplete').classList.remove('hidden');
+        saveLocal();
       }
     }
 
     function renderUpgrades() {
       const defs = [
-        { key: 'radius', title: 'Schnittbreite', desc: '+2.2m Mäh-Radius' },
-        { key: 'speed', title: 'Tempo', desc: '+12% Geschwindigkeit' },
-        { key: 'bag', title: 'Grasbeutel', desc: '+1.250 Halme Kapazität' },
-        { key: 'value', title: 'Halm-Wert', desc: '+35% Geld pro Halm' },
-        { key: 'battery', title: 'Akku-Sparen', desc: '-18% Akku-Verbrauch' }
+        { key: 'radius', title: 'Schnittbreite', desc: 'Breiterer Mäh-Radius', base: 120, mult: 1.7 },
+        { key: 'speed', title: 'Fahrtempo', desc: 'Schneller über die Map', base: 100, mult: 1.65 },
+        { key: 'bag', title: 'Grasbeutel', desc: '+1.250 Halme Platz', base: 150, mult: 1.7 },
+        { key: 'value', title: 'Halm-Wert', desc: '+35% Geld pro Halm', base: 200, mult: 1.8 },
+        { key: 'battery', title: 'Akku-Effizienz', desc: 'Weniger Verbrauch', base: 140, mult: 1.6 }
       ];
-      document.getElementById('upgradesList').innerHTML = defs.map(d => `
-        <div class="flex items-center justify-between bg-slate-800/80 border border-slate-600 rounded-xl p-3">
-          <div>
-            <div class="font-black text-sm text-white">${d.title} <span class="text-emerald-400">St. ${state.upgrades[d.key] || 1}</span></div>
-            <div class="text-xs text-slate-300">${d.desc}</div>
+      document.getElementById('upgradesList').innerHTML = defs.map(d => {
+        const lv = state.upgrades[d.key] || 1;
+        const cost = Math.floor(d.base * Math.pow(d.mult, lv - 1));
+        return `
+          <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-black text-white">${d.title} <span class="text-emerald-400">Lv. ${lv}</span></div>
+              <div class="text-[10px] text-slate-300">${d.desc}</div>
+            </div>
+            <button onclick="buyUpgrade('${d.key}', ${cost})" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">$${formatNum(cost)}</button>
           </div>
-          <button onclick="buyUpgrade('${d.key}')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs cursor-pointer">$${formatNum(getUpgradeCost(d.key))}</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    window.buyUpgrade = function (key) {
-      const cost = getUpgradeCost(key);
+    window.buyUpgrade = function (key, cost) {
       if (state.money < cost) { showToast('❌ Nicht genug Geld!'); return; }
       state.money -= cost;
       state.upgrades[key] = (state.upgrades[key] || 1) + 1;
-      playBeep(700, 0.12);
-      showToast('✅ Upgrade gekauft!');
+      playBeep(700, 0.1);
       renderUpgrades();
       updateHUD();
       saveLocal();
@@ -1669,19 +1703,33 @@
         const owned = state.ownedSkins.includes(s.id);
         const active = state.skin === s.id;
         return `
-          <button onclick="selectSkin('${s.id}')" class="p-2.5 rounded-xl border ${active ? 'border-emerald-400 bg-emerald-900/40' : 'border-slate-600 bg-slate-800/80'} text-center cursor-pointer">
-            <div class="w-7 h-7 mx-auto rounded-full mb-1 border border-white/40" style="background:#${s.color.toString(16).padStart(6, '0')}"></div>
-            <div class="text-[11px] font-bold text-white">${s.name}</div>
-            <div class="text-[10px] text-emerald-300 font-bold">${active ? 'Aktiv' : owned ? 'Wählen' : '$' + formatNum(s.cost)}</div>
+          <button onclick="selectSkin('${s.id}')" class="p-2.5 rounded-xl border ${active ? 'border-emerald-400 bg-emerald-900/40' : 'border-slate-600 bg-slate-800/80'} text-center cursor-pointer flex flex-col justify-between">
+            <div class="w-7 h-7 mx-auto rounded-full mb-1 border border-white/40 shadow" style="background:#${s.color.toString(16).padStart(6, '0')}"></div>
+            <div class="text-[11px] font-black text-white">${s.name}</div>
+            <div class="text-[9.5px] text-sky-200 font-semibold leading-tight my-1">${s.valueMult}× Wert • +${s.radiusBonus}m • +${s.speedBonus} Tempo</div>
+            <div class="text-[10px] text-emerald-300 font-black">${active ? 'Aktiv' : owned ? 'Wählen' : '$' + formatNum(s.cost)}</div>
           </button>
         `;
       }).join('');
+
       document.getElementById('robotsList').innerHTML = ROBOT_DEFS.map((r, i) => {
         const owned = state.robotsOwned > i;
+        const st = getRobotStats(i);
+        const bag = Math.floor((state.robotBags && state.robotBags[i]) ? state.robotBags[i] : 0);
+        const rm = robotMeshes.find(x => x.idx === i);
+        const statusText = !owned ? 'Noch nicht gekauft' : (rm && rm.state === 'sell' ? 'Fährt zum LKW' : 'Mäht Gras');
         return `
-          <div class="flex items-center justify-between bg-slate-800/80 border border-slate-600 rounded-xl p-2.5">
-            <div class="text-xs font-bold text-white">🤖 ${r.name}</div>
-            <button onclick="buyRobot(${i})" class="px-3 py-1.5 rounded-lg ${owned ? 'bg-slate-600 text-slate-300' : 'bg-sky-500 text-white'} font-black text-xs cursor-pointer">${owned ? 'Aktiv' : '$' + formatNum(r.cost)}</button>
+          <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-black text-white">🤖 ${r.name} ${owned ? `<span class="text-amber-300">Lv. ${st.lv}</span>` : ''}</div>
+              <div class="text-[10px] text-slate-300">${owned ? `${statusText} • Beutel: <strong class="text-emerald-300">${formatNum(bag)}/${formatNum(st.bagMax)}</strong> • ${st.cutMult} Büschel/Schnitt` : `Preis: $${formatNum(r.cost)} • ${st.cutMult} Büschel/Schnitt`}</div>
+            </div>
+            <div>
+              ${owned
+                ? `<button onclick="upgradeRobot(${i})" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] cursor-pointer">⬆️ $${formatNum(st.upgradeCost)}</button>`
+                : `<button onclick="buyRobot(${i})" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white font-black text-xs cursor-pointer">$${formatNum(r.cost)}</button>`
+              }
+            </div>
           </div>
         `;
       }).join('');
@@ -1697,6 +1745,7 @@
       }
       state.skin = id;
       applySkinColor();
+      updateHUD();
       renderGarage();
       saveLocal();
     };
@@ -1711,65 +1760,92 @@
       renderGarage();
       updateHUD();
       saveLocal();
-      showToast('🤖 Mäh-Roboter gestartet!');
+      showToast(`🤖 ${def.name} gestartet!`);
+    };
+
+    window.upgradeRobot = function (idx) {
+      if (state.robotsOwned <= idx) return;
+      const st = getRobotStats(idx);
+      if (state.money < st.upgradeCost) { showToast('❌ Nicht genug Geld!'); return; }
+      state.money -= st.upgradeCost;
+      state.robotLevels[idx] = (state.robotLevels[idx] || 1) + 1;
+      playBeep(740, 0.12);
+      showToast(`🤖 ${ROBOT_DEFS[idx].name} auf Lv. ${state.robotLevels[idx]}!`);
+      renderGarage();
+      updateHUD();
+      saveLocal();
     };
 
     function renderWorlds() {
-      document.getElementById('worldsList').innerHTML = LEVELS.map(l => {
-        const done = state.completedLevels.includes(l.id);
-        const cur = state.levelId === l.id;
+      document.getElementById('worldsList').innerHTML = LEVELS.map(lv => {
+        const active = state.levelId === lv.id;
+        const done = state.completedLevels.includes(lv.id);
         return `
-          <button onclick="switchWorld(${l.id})" class="p-2.5 rounded-xl border ${cur ? 'border-emerald-400 bg-emerald-900/40' : 'border-slate-600 bg-slate-800/80'} text-left cursor-pointer">
-            <div class="text-xs font-black text-white">${done ? '✅ ' : ''}${l.id + 1}. ${l.name}</div>
-            <div class="text-[10px] text-amber-300 font-bold">Belohnung: $${formatNum(l.reward)}</div>
+          <button onclick="selectWorld(${lv.id})" class="p-2.5 rounded-xl border ${active ? 'border-emerald-400 bg-emerald-900/40' : 'border-slate-600 bg-slate-800/80'} text-left cursor-pointer">
+            <div class="text-xs font-black text-white">${done ? '✅ ' : ''}${lv.name}</div>
+            <div class="text-[10px] text-amber-300 font-bold">Belohnung: $${formatNum(lv.reward)}</div>
           </button>
         `;
       }).join('');
     }
 
-    window.switchWorld = function (id) {
+    window.selectWorld = function (id) {
       state.levelId = id;
       state.cutCount = 0;
-      crewMyCut = 0;
-      crewTotalCut = 0;
-      levelFinishedFlag = false;
+      levelCompleteShown = false;
       buildWorld(id);
-      playerGroup.position.set(14, 0, 14);
+      if (playerGroup) playerGroup.position.set(14, 0, 14);
       document.getElementById('modalWorlds').classList.add('hidden');
-      document.getElementById('mainMenu').classList.add('hidden');
-      document.getElementById('hudLayer').classList.remove('hidden');
-      gameActive = true;
+      showToast(`🗺️ Welt: ${LEVELS[id].name}`);
       saveLocal();
-      showToast(`🌍 ${LEVELS[id].name} geladen!`);
     };
 
     function renderMissions() {
+      const maxRobotLv = Math.max(1, ...(state.robotLevels || [1, 1, 1]));
+      const expensiveSkins = (state.ownedSkins || []).filter(id => id !== 'classic').length;
       const mDefs = [
-        { id: 'm1', text: 'Mähe 5.000 Halme', goal: 5000, reward: 500 },
-        { id: 'm2', text: 'Mähe 50.000 Halme', goal: 50000, reward: 2500 },
-        { id: 'm3', text: 'Mähe 500.000 Halme', goal: 500000, reward: 12000 }
+        { id: 'm1', text: 'Mähe 5.000 Halme', prog: state.totalCutEver, goal: 5000, reward: 500 },
+        { id: 'm2', text: 'Mähe 50.000 Halme', prog: state.totalCutEver, goal: 50000, reward: 2500 },
+        { id: 'm3', text: 'Mähe 500.000 Halme', prog: state.totalCutEver, goal: 500000, reward: 12000 },
+        { id: 'm4', text: 'Mähe 2.000.000 Halme', prog: state.totalCutEver, goal: 2000000, reward: 35000 },
+        { id: 'm5', text: 'Mähe 10.000.000 Halme', prog: state.totalCutEver, goal: 10000000, reward: 150000 },
+        { id: 'm6', text: 'Verdiene $2.500 gesamt', prog: state.totalMoneyEarned, goal: 2500, reward: 800 },
+        { id: 'm7', text: 'Verdiene $25.000 gesamt', prog: state.totalMoneyEarned, goal: 25000, reward: 4000 },
+        { id: 'm8', text: 'Verdiene $100.000 gesamt', prog: state.totalMoneyEarned, goal: 100000, reward: 18000 },
+        { id: 'm9', text: '1× am Kompost-LKW abladen', prog: state.truckDeliveries, goal: 1, reward: 400 },
+        { id: 'm10', text: '10× am Kompost-LKW abladen', prog: state.truckDeliveries, goal: 10, reward: 2500 },
+        { id: 'm11', text: 'Roboter kaufen oder upgraden', prog: state.robotsOwned + (maxRobotLv - 1), goal: 1, reward: 2000 },
+        { id: 'm12', text: 'Besseren Rasenmäher kaufen', prog: expensiveSkins, goal: 1, reward: 3500 }
       ];
       document.getElementById('missionsList').innerHTML = mDefs.map(m => {
         const claimed = state.claimedMissions.includes(m.id);
-        const ready = state.totalCutEver >= m.goal && !claimed;
+        const cur = Math.min(m.goal, Math.floor(m.prog || 0));
+        const pct = Math.min(100, Math.floor((cur / m.goal) * 100));
+        const ready = cur >= m.goal && !claimed;
         return `
-          <div class="flex items-center justify-between bg-slate-800/80 border border-slate-600 rounded-xl p-3">
-            <div>
-              <div class="text-xs font-black text-white">${m.text}</div>
-              <div class="text-[10px] text-emerald-300">Belohnung: $${formatNum(m.reward)}</div>
+          <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-black text-white">${m.text}</div>
+                <div class="text-[10px] text-emerald-300">Belohnung: $${formatNum(m.reward)} • ${formatNum(cur)} / ${formatNum(m.goal)} (${pct}%)</div>
+              </div>
+              <button onclick="claimMission('${m.id}', ${cur}, ${m.goal}, ${m.reward})" class="px-3 py-1.5 rounded-lg ${claimed ? 'bg-slate-600 text-slate-300' : ready ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-400'} text-xs font-black cursor-pointer">
+                ${claimed ? 'Erhalten' : ready ? 'Abholen' : 'Offen'}
+              </button>
             </div>
-            <button onclick="claimMission('${m.id}', ${m.goal}, ${m.reward})" class="px-3 py-1.5 rounded-lg ${claimed ? 'bg-slate-600 text-slate-300' : ready ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-400'} text-xs font-black cursor-pointer">
-              ${claimed ? 'Erhalten' : ready ? 'Abholen' : 'Offen'}
-            </button>
+            <div class="h-1.5 bg-slate-950/90 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-500 to-lime-400" style="width:${pct}%"></div>
+            </div>
           </div>
         `;
       }).join('');
     }
 
-    window.claimMission = function (id, goal, reward) {
-      if (state.claimedMissions.includes(id) || state.totalCutEver < goal) return;
+    window.claimMission = function (id, cur, goal, reward) {
+      if (state.claimedMissions.includes(id) || cur < goal) return;
       state.claimedMissions.push(id);
       state.money += reward;
+      state.totalMoneyEarned += reward;
       playBeep(820, 0.14);
       showToast(`🏆 +$${formatNum(reward)} abgeholt!`);
       renderMissions();
@@ -1778,264 +1854,33 @@
     };
 
     function renderTrophies() {
-      document.getElementById('trophiesContent').innerHTML = [
-        { icon: '🥉', label: 'Welten', val: `${state.completedLevels.length}/16` },
-        { icon: '🥈', label: 'Halme gesamt', val: formatNum(state.totalCutEver) },
-        { icon: '🥇', label: 'Wiedergeburt', val: `${state.rebirths || 0}×` }
-      ].map(t => `
-        <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-3">
-          <div class="text-3xl mb-1">${t.icon}</div>
-          <div class="text-[10px] text-slate-300">${t.label}</div>
-          <div class="text-xs font-black text-emerald-300">${t.val}</div>
-        </div>
-      `).join('');
+      document.getElementById('trophiesContent').innerHTML = LEVELS.map(lv => {
+        const done = state.completedLevels.includes(lv.id);
+        return `
+          <div class="p-2.5 rounded-xl border ${done ? 'border-amber-400 bg-amber-900/30' : 'border-slate-700 bg-slate-800/60'}">
+            <div class="text-2xl mb-1">${done ? '🏆' : '🔒'}</div>
+            <div class="text-[10px] font-bold text-white">${lv.name}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     // =========================================================================
-    // 8. EVENT-LISTENER
+    // 7. HAUPT-GAME-LOOP (SPIELER, MÄHEN, 5 LKWs, ROBOTER)
     // =========================================================================
-    function bindEvents() {
-      const bindClick = (id, fn) => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('click', fn);
-      };
-
-      // Auth
-      bindClick('authTabRegister', () => {
-        document.getElementById('authRegisterForm').classList.remove('hidden');
-        document.getElementById('authLoginForm').classList.add('hidden');
-        document.getElementById('authTabRegister').className = 'flex-1 py-2 rounded-lg text-xs font-black bg-emerald-500 text-slate-950 transition cursor-pointer';
-        document.getElementById('authTabLogin').className = 'flex-1 py-2 rounded-lg text-xs font-black text-slate-300 hover:text-white transition cursor-pointer';
-        showAuthError('');
-      });
-      bindClick('authTabLogin', () => {
-        document.getElementById('authRegisterForm').classList.add('hidden');
-        document.getElementById('authLoginForm').classList.remove('hidden');
-        document.getElementById('authTabLogin').className = 'flex-1 py-2 rounded-lg text-xs font-black bg-sky-500 text-white transition cursor-pointer';
-        document.getElementById('authTabRegister').className = 'flex-1 py-2 rounded-lg text-xs font-black text-slate-300 hover:text-white transition cursor-pointer';
-        showAuthError('');
-      });
-      bindClick('btnAuthRegister', () => handleRegister());
-      bindClick('btnAuthLogin', () => handleLogin());
-      bindClick('btnAuthLogout', () => handleLogout());
-
-      // Menü & HUD
-      bindClick('btnStartSolo', () => {
-        document.getElementById('mainMenu').classList.add('hidden');
-        document.getElementById('hudLayer').classList.remove('hidden');
-        gameActive = true;
-        playBeep(600, 0.1);
-      });
-      bindClick('btnOpenCrew', () => openModal('modalCrew'));
-      bindClick('btnMenuWorlds', () => openModal('modalWorlds'));
-      bindClick('btnMenuCloud', () => openModal('modalCloud'));
-      bindClick('btnMenuTrophies', () => openModal('modalTrophies'));
-      bindClick('btnOpenGarage', () => openModal('modalGarage'));
-      bindClick('btnOpenUpgrades', () => openModal('modalUpgrades'));
-      bindClick('btnOpenWorlds', () => openModal('modalWorlds'));
-      bindClick('btnOpenMissions', () => openModal('modalMissions'));
-      bindClick('btnOpenWheel', () => openModal('modalWheel'));
-      bindClick('btnOpenRebirth', () => openModal('modalRebirth'));
-      bindClick('btnOpenCloud', () => openModal('modalCloud'));
-      bindClick('btnCloudDot', () => openModal('modalCloud'));
-      bindClick('btnBackMenu', () => {
-        gameActive = false;
-        document.getElementById('hudLayer').classList.add('hidden');
-        document.getElementById('mainMenu').classList.remove('hidden');
-      });
-      bindClick('btnCompleteToMenu', () => {
-        document.getElementById('modalLevelComplete').classList.add('hidden');
-        document.getElementById('hudLayer').classList.add('hidden');
-        document.getElementById('mainMenu').classList.remove('hidden');
-        gameActive = false;
-      });
-      bindClick('btnCamToggle', () => { firstPerson = !firstPerson; showToast(firstPerson ? '🎥 Egoperspektive' : '🎥 Third-Person'); });
-      bindClick('btnDayNight', () => {
-        isNight = !isNight;
-        const lvl = LEVELS[state.levelId] || LEVELS[0];
-        skyMat.uniforms.topColor.value.setHex(isNight ? 0x0f172a : lvl.sky);
-        skyMat.uniforms.bottomColor.value.setHex(isNight ? 0x1e293b : lvl.horizon);
-        scene.fog.color.setHex(isNight ? 0x0f172a : lvl.fog);
-        dirLight.intensity = isNight ? 0.32 : 1.15;
-        ambientLight.intensity = isNight ? 0.25 : 0.45;
-        houseWindows.forEach(w => {
-          w.color.setHex(isNight ? 0xfef08a : 0x38bdf8);
-          w.emissive.setHex(isNight ? 0xf59e0b : 0x000000);
-          w.emissiveIntensity = isNight ? 1.2 : 0;
-        });
-      });
-      bindClick('btnWeather', () => {
-        weatherMode = weatherMode === 0 ? 1 : 0;
-        if (particleSystem) particleSystem.visible = weatherMode === 1;
-        showToast(weatherMode === 1 ? '❄️ Wetter aktiv' : '☀️ Klarer Himmel');
-      });
-      bindClick('btnSound', () => {
-        soundOn = !soundOn;
-        document.getElementById('btnSound').textContent = soundOn ? '🔊' : '🔇';
-      });
-
-      // Glücksrad
-      bindClick('btnSpinWheel', () => {
-        if (isSpinningWheel) return;
-        if (Date.now() - state.lastWheelSpin < 60000) { showToast('⏳ Bitte kurz warten!'); return; }
-        isSpinningWheel = true;
-        state.lastWheelSpin = Date.now();
-        const wheel = document.getElementById('wheelDisplay');
-        wheel.style.transform = `rotate(${1080 + Math.floor(Math.random() * 360)}deg)`;
-        setTimeout(() => {
-          const prize = [250, 500, 1000, 2500][Math.floor(Math.random() * 4)];
-          state.money += prize;
-          document.getElementById('wheelStatus').textContent = `Gewonnen: $${formatNum(prize)}!`;
-          showToast(`🎡 Glücksrad: +$${formatNum(prize)}!`);
-          isSpinningWheel = false;
-          updateHUD();
-          saveLocal();
-        }, 2250);
-      });
-
-      // Wiedergeburt
-      bindClick('btnDoRebirth', () => {
-        const cost = getRebirthCost();
-        if (state.money < cost) { showToast(`❌ Du brauchst $${formatNum(cost)}`); return; }
-        state.money = 0;
-        state.bag = 0;
-        state.upgrades = { radius: 1, speed: 1, bag: 1, value: 1, battery: 1 };
-        state.rebirths = (state.rebirths || 0) + 1;
-        document.getElementById('modalRebirth').classList.add('hidden');
-        updateHUD();
-        saveLocal();
-        showToast(`♻️ Wiedergeburt #${state.rebirths}! +${state.rebirths * 50}% Halm-Wert`);
-      });
-
-      // Crew
-      bindClick('btnCreateCrew', () => {
-        crewCode = generateCrewCode();
-        crewMyCut = 0;
-        crewTotalCut = 0;
-        levelFinishedFlag = false;
-        document.getElementById('createdCrewCode').textContent = crewCode;
-        document.getElementById('createdCrewBox').classList.remove('hidden');
-        startCrewSync();
-        showToast(`Crew ${crewCode} erstellt!`);
-      });
-      bindClick('btnCopyCrewCode', () => {
-        try {
-          const inp = document.createElement('input');
-          inp.value = crewCode || '';
-          document.body.appendChild(inp);
-          inp.select();
-          document.execCommand('copy');
-          document.body.removeChild(inp);
-          showToast('📋 Code kopiert!');
-        } catch (e) {}
-      });
-      bindClick('btnCopyCrewHud', () => document.getElementById('btnCopyCrewCode').click());
-      bindClick('btnLeaveCrewHud', () => leaveCrew());
-      bindClick('btnJoinCrew', () => {
-        const val = (document.getElementById('inputJoinCrewCode').value || '').trim().toUpperCase();
-        if (val.length !== 5) { showToast('❌ Bitte 5-stelligen Code eingeben'); return; }
-        crewCode = val;
-        crewMyCut = 0;
-        crewTotalCut = 0;
-        levelFinishedFlag = false;
-        document.getElementById('modalCrew').classList.add('hidden');
-        document.getElementById('mainMenu').classList.add('hidden');
-        document.getElementById('hudLayer').classList.remove('hidden');
-        gameActive = true;
-        startCrewSync();
-        showToast(`👥 Crew ${crewCode} beigetreten!`);
-      });
-
-      // Cloud
-      bindClick('btnCloudSaveNow', () => cloudSave(true));
-      bindClick('btnCloudLoadNow', () => loadLeaderboard());
-
-      // Modals schließen
-      document.querySelectorAll('[data-close]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const target = document.getElementById(btn.getAttribute('data-close'));
-          if (target) target.classList.add('hidden');
-        });
-      });
-
-      // Tastatur
-      window.addEventListener('keydown', e => {
-        keys[e.code] = true;
-        if (e.code === 'Space' && isGrounded && gameActive) { playerVelY = 14; isGrounded = false; }
-      });
-      window.addEventListener('keyup', e => { keys[e.code] = false; });
-
-      // Sprung-Button
-      const jb = document.getElementById('jumpBtn');
-      const doJump = e => {
-        if (e) e.preventDefault();
-        if (isGrounded && gameActive) { playerVelY = 14; isGrounded = false; }
-      };
-      jb.addEventListener('touchstart', doJump, { passive: false });
-      jb.addEventListener('pointerdown', doJump);
-
-      // Touch-Joystick
-      const joy = document.getElementById('touchJoystick');
-      const knob = document.getElementById('joystickKnob');
-      const maxR = 36;
-      const updateJoy = (cx, cy) => {
-        const rect = joy.getBoundingClientRect();
-        let dx = cx - (rect.left + rect.width / 2);
-        let dy = cy - (rect.top + rect.height / 2);
-        const dist = Math.hypot(dx, dy);
-        if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-        knob.style.transform = `translate(${dx}px, ${dy}px)`;
-        joyVec.x = dx / maxR;
-        joyVec.y = dy / maxR;
-      };
-      const resetJoy = () => {
-        joyPointerId = null;
-        joyVec.x = 0; joyVec.y = 0;
-        knob.style.transform = 'translate(0px, 0px)';
-      };
-      joy.addEventListener('pointerdown', e => { joyPointerId = e.pointerId; updateJoy(e.clientX, e.clientY); });
-      window.addEventListener('pointermove', e => { if (joyPointerId === e.pointerId) updateJoy(e.clientX, e.clientY); });
-      window.addEventListener('pointerup', e => { if (joyPointerId === e.pointerId) resetJoy(); });
-      joy.addEventListener('touchstart', e => { e.preventDefault(); if (e.touches[0]) updateJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-      joy.addEventListener('touchmove', e => { e.preventDefault(); if (e.touches[0]) updateJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-      joy.addEventListener('touchend', resetJoy);
-
-      // Kamera drehen
-      const cvs = document.getElementById('gameCanvas');
-      cvs.addEventListener('pointerdown', e => { dragCamId = e.pointerId; lastDragX = e.clientX; lastDragY = e.clientY; });
-      window.addEventListener('pointermove', e => {
-        if (dragCamId === e.pointerId && gameActive) {
-          camYaw -= (e.clientX - lastDragX) * 0.0055;
-          camPitch = Math.max(0.18, Math.min(1.05, camPitch + (e.clientY - lastDragY) * 0.004));
-          lastDragX = e.clientX; lastDragY = e.clientY;
-        }
-      });
-      window.addEventListener('pointerup', e => { if (dragCamId === e.pointerId) dragCamId = null; });
-    }
-
-    // =========================================================================
-    // 9. HAUPTSCHLEIFE (60 FPS)
-    // =========================================================================
-    let lastTime = performance.now();
-    const zeroMat = new THREE.Matrix4().makeScale(0, 0, 0);
-    const dummyRegrow = new THREE.Object3D();
-
-    function animate() {
+    function animate(now) {
       requestAnimationFrame(animate);
-      const now = performance.now();
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
       lastTime = now;
 
-      truckBeacons.forEach(b => { b.rotation.y += dt * 4; });
-      const beamOpacity = 0.13 + Math.sin(now * 0.004) * 0.05;
-      truckLightBeams.forEach(bm => { bm.material.opacity = beamOpacity; });
+      // Warnlichter aller 5 LKWs animieren
+      const pulse = 0.5 + 0.5 * Math.sin(now * 0.008);
+      truckBeacons.forEach(tb => {
+        tb.beacon.material.emissiveIntensity = 0.8 + pulse * 2.0;
+        tb.beam.material.opacity = 0.1 + pulse * 0.12;
+      });
 
-      if (particleSystem && particleSystem.visible) {
-        particleSystem.position.y -= dt * 10;
-        if (particleSystem.position.y < -30) particleSystem.position.y = 30;
-      }
-
-      if (gameActive && playerGroup) {
+      if (isPlaying && playerGroup) {
         let mx = joyVec.x;
         let mz = joyVec.y;
         if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
@@ -2044,30 +1889,87 @@
         if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
 
         const len = Math.hypot(mx, mz);
-        if (len > 0.05 && state.battery > 0.1) {
+        if (len > 0.01) {
           mx /= Math.max(1, len);
           mz /= Math.max(1, len);
-          const sinY = Math.sin(camYaw);
-          const cosY = Math.cos(camYaw);
-          const worldX = mx * cosY + mz * sinY;
-          const worldZ = -mx * sinY + mz * cosY;
-          const speed = getMoveSpeed();
-
-          playerGroup.position.x = Math.max(-WORLD_HALF + 4, Math.min(WORLD_HALF - 4, playerGroup.position.x + worldX * speed * dt));
-          playerGroup.position.z = Math.max(-WORLD_HALF + 4, Math.min(WORLD_HALF - 4, playerGroup.position.z + worldZ * speed * dt));
-          playerGroup.rotation.y = Math.atan2(-worldX, -worldZ);
-          state.battery = Math.max(0, state.battery - dt * 0.35 * getBatteryDrainFactor());
-          if (mowerHead) mowerHead.rotation.y += dt * 12;
+          const speed = getMoveSpeed() * (state.battery > 0 ? 1 : 0.45);
+          const cos = Math.cos(camYaw), sin = Math.sin(camYaw);
+          const wx = mx * cos + mz * sin;
+          const wz = -mx * sin + mz * cos;
+          playerGroup.position.x = Math.max(-WORLD_HALF + 4, Math.min(WORLD_HALF - 4, playerGroup.position.x + wx * speed * dt));
+          playerGroup.position.z = Math.max(-WORLD_HALF + 4, Math.min(WORLD_HALF - 4, playerGroup.position.z + wz * speed * dt));
+          playerGroup.rotation.y = Math.atan2(-wx, -wz);
+          state.battery = Math.max(0, state.battery - dt * (1.2 / (1 + (state.upgrades.battery - 1) * 0.25)));
         }
 
-        playerVelY -= 32 * dt;
+        // Sprung-Physik
+        playerVelY -= 42 * dt;
         playerGroup.position.y += playerVelY * dt;
         if (playerGroup.position.y <= 0) {
-          playerGroup.position.y = 0; playerVelY = 0; isGrounded = true;
+          playerGroup.position.y = 0;
+          playerVelY = 0;
+          isGrounded = true;
         }
 
         const px = playerGroup.position.x;
         const pz = playerGroup.position.z;
+
+        // Gras mähen (Spieler)
+        const bagCap = getBagCapacity();
+        if (state.bag < bagCap && state.battery > 0) {
+          const cutR = getCutRadius();
+          let mowed = 0;
+          let dirty = false;
+          for (let i = 0; i < grassGrid.length; i++) {
+            const g = grassGrid[i];
+            if (!g.alive) continue;
+            if (Math.hypot(g.x - px, g.z - pz) <= cutR) {
+              if (state.bag + mowed * GRASS_PER_BLADE >= bagCap) break;
+              g.alive = false;
+              grassInstA.setMatrixAt(i, zeroMat);
+              grassInstB.setMatrixAt(i, zeroMat);
+              mowed++;
+              dirty = true;
+            }
+          }
+          if (dirty) {
+            grassInstA.instanceMatrix.needsUpdate = true;
+            grassInstB.instanceMatrix.needsUpdate = true;
+            const gain = mowed * GRASS_PER_BLADE;
+            state.bag = Math.min(bagCap, state.bag + gain);
+            state.totalCutEver += gain;
+            if (crewCode) {
+              crewMyCut += gain;
+              crewTotalCut = Math.min(TARGET_GRASS, crewTotalCut + gain);
+              updateCrewBadge(crewPlayerCount);
+            } else {
+              state.cutCount = Math.min(TARGET_GRASS, state.cutCount + gain);
+            }
+            updateHUD();
+          }
+        }
+
+        // Nachwachs-System (< 20 % lebendige Büschel)
+        let aliveCount = 0;
+        for (let i = 0; i < grassGrid.length; i++) if (grassGrid[i].alive) aliveCount++;
+        if (aliveCount < grassGrid.length * 0.2) {
+          for (let i = 0; i < grassGrid.length; i++) {
+            const g = grassGrid[i];
+            if (!g.alive && Math.hypot(g.x - px, g.z - pz) > 22) {
+              g.alive = true;
+              dummy.position.set(g.x, 0, g.z);
+              dummy.rotation.set(0, g.rotY, 0);
+              dummy.scale.set(g.s, g.s, g.s);
+              dummy.updateMatrix();
+              grassInstA.setMatrixAt(i, dummy.matrix);
+              dummy.rotation.set(0, g.rotY + Math.PI / 2, 0);
+              dummy.updateMatrix();
+              grassInstB.setMatrixAt(i, dummy.matrix);
+            }
+          }
+          grassInstA.instanceMatrix.needsUpdate = true;
+          grassInstB.instanceMatrix.needsUpdate = true;
+        }
 
         // Verkauf & Akku laden an allen 5 Kompost-LKWs
         const nearTruck = TRUCK_POSITIONS.some(tp => Math.hypot(px - tp.x, pz - tp.z) < 16);
@@ -2075,168 +1977,401 @@
           if (state.bag > 0) {
             const earn = state.bag * getValuePerBlade();
             state.money += earn;
+            state.totalMoneyEarned += earn;
+            state.truckDeliveries++;
             state.bag = 0;
-            playBeep(880, 0.18, 0.06);
-            showToast(`🚚 Verkauft! +$${earn.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+            playBeep(880, 0.16, 0.06);
+            showToast(`🚚 Verkauft! +${formatMoney(earn)}`);
             saveLocal();
             cloudSave(false);
           }
-          if (state.battery < 100) state.battery = Math.min(100, state.battery + dt * 45);
+          if (state.battery < 100) state.battery = Math.min(100, state.battery + dt * 50);
           updateHUD();
         }
 
-        // Gras mähen (1 Büschel = GRASS_PER_BLADE = 10 Halme)
-        const cap = getBagCapacity();
-        const cutR = getCutRadius();
-        if (state.bag < cap && state.battery > 0.2) {
-          let mowedNow = 0;
-          for (let i = 0; i < grassGrid.length; i++) {
-            const g = grassGrid[i];
-            if (!g.alive) continue;
-            if (Math.hypot(g.x - px, g.z - pz) <= cutR) {
-              g.alive = false;
-              grassInstA.setMatrixAt(i, zeroMat);
-              grassInstB.setMatrixAt(i, zeroMat);
-              mowedNow++;
-              if (state.bag + mowedNow * GRASS_PER_BLADE >= cap) break;
-            }
-          }
-          if (mowedNow > 0) {
-            grassInstA.instanceMatrix.needsUpdate = true;
-            grassInstB.instanceMatrix.needsUpdate = true;
-            const spaceLeft = cap - state.bag;
-            const gainGrass = Math.min(mowedNow * GRASS_PER_BLADE, spaceLeft);
-            state.bag += gainGrass;
-            if (crewCode) {
-              crewMyCut += gainGrass;
-              crewTotalCut = Math.min(TARGET_GRASS, crewTotalCut + gainGrass);
-              updateCrewBadge(crewPlayerCount);
-            } else {
-              state.cutCount = Math.min(TARGET_GRASS, state.cutCount + gainGrass);
-            }
-            state.totalCutEver += gainGrass;
-            playBeep(240 + Math.random() * 80, 0.04, 0.015);
+        // Autonome arbeitende Mäh-Roboter
+        let robotDirty = false;
+        robotMeshes.forEach(r => {
+          const st = getRobotStats(r.idx);
+          const bag = state.robotBags[r.idx] || 0;
+          r.state = bag >= st.bagMax ? 'sell' : 'mow';
+          r.beaconMat.color.setHex(r.state === 'sell' ? 0xfacc15 : 0x4ade80);
+          r.beaconMat.emissive.setHex(r.state === 'sell' ? 0xf59e0b : 0x22c55e);
 
-            // Automatisches Nachwachsen (< 20% lebendig)
-            const currentProgress = crewCode ? crewTotalCut : state.cutCount;
-            let aliveCount = 0;
-            for (let j = 0; j < grassGrid.length; j++) if (grassGrid[j].alive) aliveCount++;
-            if (aliveCount < Math.floor(grassGrid.length * 0.2) && currentProgress < TARGET_GRASS) {
-              for (let j = 0; j < grassGrid.length; j++) {
-                const g = grassGrid[j];
-                if (!g.alive && Math.hypot(g.x - px, g.z - pz) > cutR + 12) {
-                  g.alive = true;
-                  dummyRegrow.position.set(g.x, 0, g.z);
-                  dummyRegrow.rotation.set(g.tilt, g.rotY, 0);
-                  dummyRegrow.scale.set(1, g.hScale, 1);
-                  dummyRegrow.updateMatrix();
-                  grassInstA.setMatrixAt(j, dummyRegrow.matrix);
-                  dummyRegrow.rotation.set(g.tilt, g.rotY + Math.PI / 2, 0);
-                  dummyRegrow.updateMatrix();
-                  grassInstB.setMatrixAt(j, dummyRegrow.matrix);
+          let tx = r.mesh.position.x;
+          let tz = r.mesh.position.z;
+
+          if (r.state === 'sell') {
+            let bestTp = TRUCK_POSITIONS[0], bestDist = Infinity;
+            for (let t = 0; t < TRUCK_POSITIONS.length; t++) {
+              const tp = TRUCK_POSITIONS[t];
+              const d = Math.hypot(r.mesh.position.x - tp.x, r.mesh.position.z - tp.z);
+              if (d < bestDist) { bestDist = d; bestTp = tp; }
+            }
+            tx = bestTp.x; tz = bestTp.z;
+            if (bestDist < 14) {
+              const earn = bag * getValuePerBlade();
+              state.money += earn;
+              state.totalMoneyEarned += earn;
+              state.truckDeliveries++;
+              state.robotBags[r.idx] = 0;
+              r.state = 'mow';
+              showToast(`🤖 ${ROBOT_DEFS[r.idx].name} lud ab! +${formatMoney(earn)}`);
+              updateHUD();
+              saveLocal();
+            }
+          } else {
+            if (r.targetIdx < 0 || !grassGrid[r.targetIdx] || !grassGrid[r.targetIdx].alive) {
+              let bestIdx = -1, bestD = Infinity;
+              for (let s = 0; s < 48; s++) {
+                const ri = Math.floor(Math.random() * grassGrid.length);
+                const g = grassGrid[ri];
+                if (g && g.alive) {
+                  const d = Math.hypot(g.x - r.mesh.position.x, g.z - r.mesh.position.z);
+                  if (d < bestD) { bestD = d; bestIdx = ri; }
                 }
               }
-              grassInstA.instanceMatrix.needsUpdate = true;
-              grassInstB.instanceMatrix.needsUpdate = true;
-              showToast('🌱 Frischer Rasen ist nachgewachsen!');
+              r.targetIdx = bestIdx;
             }
-
-            updateHUD();
-            if (crewCode) {
-              checkCrewLevelComplete();
-            } else if (state.cutCount >= TARGET_GRASS && !levelFinishedFlag) {
-              levelFinishedFlag = true;
-              const lvl = LEVELS[state.levelId] || LEVELS[0];
-              state.money += lvl.reward;
-              if (!state.completedLevels.includes(lvl.id)) state.completedLevels.push(lvl.id);
-              document.getElementById('completeWorldText').textContent = `${lvl.name}: 10.000.000 Gras gemäht!`;
-              document.getElementById('completeRewardText').textContent = `+$${formatNum(lvl.reward)} Belohnung`;
-              openModal('modalLevelComplete');
-              saveLocal();
-              cloudSave(false);
+            if (r.targetIdx >= 0 && grassGrid[r.targetIdx]) {
+              tx = grassGrid[r.targetIdx].x;
+              tz = grassGrid[r.targetIdx].z;
             }
           }
-        }
 
-        // Autonome Mäh-Roboter
-        robotMeshes.forEach(r => {
-          r.timer -= dt;
-          if (r.timer <= 0) { r.angle += (Math.random() - 0.5) * 2.2; r.timer = 2.5; }
-          r.mesh.position.x = Math.max(-WORLD_HALF + 8, Math.min(WORLD_HALF - 8, r.mesh.position.x + Math.cos(r.angle) * 9 * dt));
-          r.mesh.position.z = Math.max(-WORLD_HALF + 8, Math.min(WORLD_HALF - 8, r.mesh.position.z + Math.sin(r.angle) * 9 * dt));
-          r.mesh.rotation.y = -r.angle;
+          const dx = tx - r.mesh.position.x;
+          const dz = tz - r.mesh.position.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist > 0.6) {
+            const step = Math.min(dist, st.speed * dt);
+            r.mesh.position.x = Math.max(-WORLD_HALF + 8, Math.min(WORLD_HALF - 8, r.mesh.position.x + (dx / dist) * step));
+            r.mesh.position.z = Math.max(-WORLD_HALF + 8, Math.min(WORLD_HALF - 8, r.mesh.position.z + (dz / dist) * step));
+            r.mesh.rotation.y = Math.atan2(-dx, -dz);
+          }
+
+          if (r.state === 'mow') {
+            r.cutCooldown -= dt;
+            if (r.cutCooldown <= 0) {
+              r.cutCooldown = 0.22;
+              let cutByBot = 0;
+              for (let i = 0; i < grassGrid.length && cutByBot < st.cutMult; i++) {
+                const g = grassGrid[i];
+                if (!g.alive) continue;
+                if (Math.hypot(g.x - r.mesh.position.x, g.z - r.mesh.position.z) <= st.radius) {
+                  g.alive = false;
+                  grassInstA.setMatrixAt(i, zeroMat);
+                  grassInstB.setMatrixAt(i, zeroMat);
+                  cutByBot++;
+                  robotDirty = true;
+                }
+              }
+              if (cutByBot > 0) {
+                const gain = cutByBot * GRASS_PER_BLADE;
+                state.robotBags[r.idx] = Math.min(st.bagMax, (state.robotBags[r.idx] || 0) + gain);
+                state.totalCutEver += gain;
+                if (crewCode) {
+                  crewMyCut += gain;
+                  crewTotalCut = Math.min(TARGET_GRASS, crewTotalCut + gain);
+                  updateCrewBadge(crewPlayerCount);
+                } else {
+                  state.cutCount = Math.min(TARGET_GRASS, state.cutCount + gain);
+                }
+                updateHUD();
+              }
+            }
+          }
         });
-
-        // Boss-Event
-        const banner = document.getElementById('bossBanner');
-        if (!bossActive) {
-          bossCooldown -= dt;
-          if (bossCooldown <= 0) {
-            bossActive = true; bossTimer = 30;
-            bossMesh = new THREE.Mesh(
-              new THREE.DodecahedronGeometry(4.5),
-              new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, emissiveIntensity: 0.6 })
-            );
-            bossMesh.position.set((Math.random() - 0.5) * 160, 4.5, (Math.random() - 0.5) * 160);
-            scene.add(bossMesh);
-            banner.classList.remove('hidden');
-            showToast('👹 Riesen-Unkraut erschienen!');
-          }
-        } else {
-          bossTimer -= dt;
-          if (bossMesh) bossMesh.rotation.y += dt * 2;
-          document.getElementById('bossBannerText').textContent = `👹 RIESEN-UNKRAUT! ${Math.ceil(bossTimer)}s`;
-          if (bossMesh && Math.hypot(px - bossMesh.position.x, pz - bossMesh.position.z) < cutR + 4.5) {
-            scene.remove(bossMesh); bossMesh = null; bossActive = false; bossCooldown = 55;
-            banner.classList.add('hidden');
-            state.money += 1000;
-            showToast('🔥 Boss besiegt! +$1.000 Bonus');
-            updateHUD();
-          } else if (bossTimer <= 0) {
-            if (bossMesh) scene.remove(bossMesh);
-            bossMesh = null; bossActive = false; bossCooldown = 50;
-            banner.classList.add('hidden');
-          }
+        if (robotDirty) {
+          grassInstA.instanceMatrix.needsUpdate = true;
+          grassInstB.instanceMatrix.needsUpdate = true;
         }
 
-        // Kamera
+        // Kamera-Position
         if (firstPerson) {
           camera.position.set(px, playerGroup.position.y + 3.2, pz);
           camera.rotation.order = 'YXZ';
           camera.rotation.y = camYaw;
-          camera.rotation.x = -camPitch + 0.35;
+          camera.rotation.x = -camPitch * 0.6;
         } else {
-          const dist = 20;
-          const cx = px + Math.sin(camYaw) * dist * Math.cos(camPitch);
-          const cy = playerGroup.position.y + 4 + Math.sin(camPitch) * dist;
-          const cz = pz + Math.cos(camYaw) * dist * Math.cos(camPitch);
-          camera.position.set(cx, cy, cz);
-          camera.lookAt(px, playerGroup.position.y + 2, pz);
+          const dist = 16;
+          camera.position.set(
+            px + Math.sin(camYaw) * Math.cos(camPitch) * dist,
+            playerGroup.position.y + 4.5 + Math.sin(camPitch) * dist,
+            pz + Math.cos(camYaw) * Math.cos(camPitch) * dist
+          );
+          camera.lookAt(px, playerGroup.position.y + 2.2, pz);
         }
-      } else {
-        const a = now * 0.00018;
-        camera.position.set(Math.sin(a) * 140, 58, Math.cos(a) * 140);
-        camera.lookAt(0, 0, 0);
       }
 
       renderer.render(scene, camera);
     }
 
-    // Start
-    window.addEventListener('load', () => {
-      try {
-        loadLocal();
-        loadAuthSession();
-        initThree();
-        bindEvents();
+    // =========================================================================
+    // 8. EVENTS & INITIALISIERUNG
+    // =========================================================================
+    function bindEvents() {
+      // Auth Tabs & Buttons
+      document.getElementById('authTabRegister').addEventListener('click', () => {
+        document.getElementById('authRegisterForm').classList.remove('hidden');
+        document.getElementById('authLoginForm').classList.add('hidden');
+        document.getElementById('authTabRegister').className = 'flex-1 py-2 rounded-lg text-xs font-black bg-emerald-500 text-slate-950 transition cursor-pointer';
+        document.getElementById('authTabLogin').className = 'flex-1 py-2 rounded-lg text-xs font-black text-slate-300 hover:text-white transition cursor-pointer';
+        document.getElementById('authError').classList.add('hidden');
+      });
+      document.getElementById('authTabLogin').addEventListener('click', () => {
+        document.getElementById('authRegisterForm').classList.add('hidden');
+        document.getElementById('authLoginForm').classList.remove('hidden');
+        document.getElementById('authTabLogin').className = 'flex-1 py-2 rounded-lg text-xs font-black bg-sky-500 text-white transition cursor-pointer';
+        document.getElementById('authTabRegister').className = 'flex-1 py-2 rounded-lg text-xs font-black text-slate-300 hover:text-white transition cursor-pointer';
+        document.getElementById('authError').classList.add('hidden');
+      });
+      document.getElementById('btnAuthRegister').addEventListener('click', handleRegister);
+      document.getElementById('btnAuthLogin').addEventListener('click', handleLogin);
+      document.getElementById('btnAuthLogout').addEventListener('click', handleLogout);
+
+      // Hauptmenü
+      document.getElementById('btnStartSolo').addEventListener('click', () => {
+        crewCode = null;
+        stopCrewSync();
+        updateCrewBadge(1);
+        document.getElementById('mainMenu').classList.add('hidden');
+        document.getElementById('hudLayer').classList.remove('hidden');
+        isPlaying = true;
         updateHUD();
-        if (!authSession) document.getElementById('authOverlay').classList.remove('hidden');
-        setInterval(() => cloudSave(false), 20000);
-        animate();
-      } catch (e) {
-        console.error('Init-Fehler:', e);
-      }
-    });
+      });
+
+      document.getElementById('btnOpenCrew').addEventListener('click', () => document.getElementById('modalCrew').classList.remove('hidden'));
+      document.getElementById('btnMenuWorlds').addEventListener('click', () => { renderWorlds(); document.getElementById('modalWorlds').classList.remove('hidden'); });
+      document.getElementById('btnMenuCloud').addEventListener('click', () => { updateProfileUI(); cloudLoadLeaderboard(); document.getElementById('modalCloud').classList.remove('hidden'); });
+      document.getElementById('btnMenuTrophies').addEventListener('click', () => { renderTrophies(); document.getElementById('modalTrophies').classList.remove('hidden'); });
+
+      // HUD-Buttons
+      document.getElementById('btnCamToggle').addEventListener('click', () => { firstPerson = !firstPerson; showToast(firstPerson ? '🎥 Egoperspektive' : '🎥 3rd-Person'); });
+      document.getElementById('btnDayNight').addEventListener('click', () => {
+        isNight = !isNight;
+        sunLight.intensity = isNight ? 0.3 : 1.25;
+        hemiLight.intensity = isNight ? 0.25 : 0.85;
+        document.getElementById('btnDayNight').textContent = isNight ? '🌙' : '☀️';
+      });
+      document.getElementById('btnWeather').addEventListener('click', () => {
+        weatherMode = (weatherMode + 1) % 2;
+        scene.fog.density = weatherMode === 1 ? 0.006 : 0.0028;
+        showToast(weatherMode === 1 ? '🌧️ Nebel/Regen' : '🌤️ Klar');
+      });
+      document.getElementById('btnSound').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('btnSound').textContent = soundEnabled ? '🔊' : '🔇';
+      });
+      document.getElementById('btnCloudDot').addEventListener('click', () => { updateProfileUI(); cloudLoadLeaderboard(); document.getElementById('modalCloud').classList.remove('hidden'); });
+
+      document.getElementById('btnOpenGarage').addEventListener('click', () => { renderGarage(); document.getElementById('modalGarage').classList.remove('hidden'); });
+      document.getElementById('btnOpenUpgrades').addEventListener('click', () => { renderUpgrades(); document.getElementById('modalUpgrades').classList.remove('hidden'); });
+      document.getElementById('btnOpenWorlds').addEventListener('click', () => { renderWorlds(); document.getElementById('modalWorlds').classList.remove('hidden'); });
+      document.getElementById('btnBackMenu').addEventListener('click', () => {
+        isPlaying = false;
+        document.getElementById('hudLayer').classList.add('hidden');
+        document.getElementById('mainMenu').classList.remove('hidden');
+      });
+
+      document.getElementById('btnOpenMissions').addEventListener('click', () => { renderMissions(); document.getElementById('modalMissions').classList.remove('hidden'); });
+      document.getElementById('btnOpenWheel').addEventListener('click', () => document.getElementById('modalWheel').classList.remove('hidden'));
+      document.getElementById('btnOpenRebirth').addEventListener('click', () => {
+        const cost = 25000 * Math.pow(2, state.rebirths || 0);
+        document.getElementById('rebirthInfo').textContent = `Aktuell: ${state.rebirths || 0}× (+${(state.rebirths || 0) * 50}% Bonus) • Kosten: $${formatNum(cost)}`;
+        document.getElementById('modalRebirth').classList.remove('hidden');
+      });
+      document.getElementById('btnOpenCloud').addEventListener('click', () => { updateProfileUI(); cloudLoadLeaderboard(); document.getElementById('modalCloud').classList.remove('hidden'); });
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => document.getElementById(btn.getAttribute('data-close')).classList.add('hidden'));
+      });
+
+      // Glücksrad & Wiedergeburt
+      document.getElementById('btnSpinWheel').addEventListener('click', () => {
+        const canSpin = (Date.now() - (state.lastWheelSpin || 0)) >= 120000;
+        if (!canSpin) { showToast('⏳ Bitte kurz warten.'); return; }
+        state.lastWheelSpin = Date.now();
+        const wheel = document.getElementById('wheelDisplay');
+        wheel.style.transform = `rotate(${720 + Math.floor(Math.random() * 720)}deg)`;
+        const prizes = [500, 1200, 2500, 5000];
+        const win = prizes[Math.floor(Math.random() * prizes.length)];
+        setTimeout(() => {
+          state.money += win;
+          state.totalMoneyEarned += win;
+          document.getElementById('wheelStatus').textContent = `🎉 Gewonnen: +$${formatNum(win)}!`;
+          updateHUD();
+          saveLocal();
+        }, 2200);
+      });
+
+      document.getElementById('btnDoRebirth').addEventListener('click', () => {
+        const cost = 25000 * Math.pow(2, state.rebirths || 0);
+        if (state.money < cost) { showToast('❌ Nicht genug Geld!'); return; }
+        state.money = 0;
+        state.bag = 0;
+        state.upgrades = { radius: 1, speed: 1, bag: 1, value: 1, battery: 1 };
+        state.rebirths = (state.rebirths || 0) + 1;
+        document.getElementById('modalRebirth').classList.add('hidden');
+        showToast(`♻️ Wiedergeburt ${state.rebirths}×! +50% Wert!`);
+        updateHUD();
+        saveLocal();
+      });
+
+      // Crew Buttons
+      document.getElementById('btnCreateCrew').addEventListener('click', () => {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        crewCode = Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        document.getElementById('createdCrewCode').textContent = crewCode;
+        document.getElementById('createdCrewBox').classList.remove('hidden');
+        crewMyCut = 0;
+        crewTotalCut = 0;
+        startCrewSync();
+        updateCrewBadge(1);
+        document.getElementById('modalCrew').classList.add('hidden');
+        document.getElementById('mainMenu').classList.add('hidden');
+        document.getElementById('hudLayer').classList.remove('hidden');
+        isPlaying = true;
+        showToast(`👥 Crew ${crewCode} gestartet!`);
+      });
+
+      document.getElementById('btnCopyCrewCode').addEventListener('click', () => {
+        const code = document.getElementById('createdCrewCode').textContent;
+        const inp = document.createElement('input');
+        inp.value = code;
+        document.body.appendChild(inp);
+        inp.select();
+        document.execCommand('copy');
+        document.body.removeChild(inp);
+        showToast('📋 Code kopiert!');
+      });
+
+      document.getElementById('btnJoinCrew').addEventListener('click', () => {
+        const code = (document.getElementById('inputJoinCrewCode').value || '').trim().toUpperCase();
+        if (code.length !== 5) { showToast('❌ Bitte 5-stelligen Code eingeben.'); return; }
+        crewCode = code;
+        crewMyCut = 0;
+        crewTotalCut = 0;
+        startCrewSync();
+        updateCrewBadge(1);
+        document.getElementById('modalCrew').classList.add('hidden');
+        document.getElementById('mainMenu').classList.add('hidden');
+        document.getElementById('hudLayer').classList.remove('hidden');
+        isPlaying = true;
+        showToast(`👥 Crew ${crewCode} beigetreten!`);
+      });
+
+      document.getElementById('btnLeaveCrew').addEventListener('click', () => {
+        crewCode = null;
+        stopCrewSync();
+        updateCrewBadge(1);
+        showToast('👋 Crew verlassen.');
+      });
+
+      // Cloud Buttons
+      document.getElementById('btnCloudSaveNow').addEventListener('click', () => {
+        state.cloudUrl = (document.getElementById('inputCloudUrl').value || '').trim();
+        saveLocal();
+        cloudSave(true);
+      });
+      document.getElementById('btnCloudLoadNow').addEventListener('click', () => {
+        state.cloudUrl = (document.getElementById('inputCloudUrl').value || '').trim();
+        saveLocal();
+        cloudLoadLeaderboard();
+      });
+
+      document.getElementById('btnCompleteToMenu').addEventListener('click', () => {
+        document.getElementById('modalLevelComplete').classList.add('hidden');
+        isPlaying = false;
+        document.getElementById('hudLayer').classList.add('hidden');
+        document.getElementById('mainMenu').classList.remove('hidden');
+      });
+
+      // Tastatur
+      window.addEventListener('keydown', e => {
+        keys[e.code] = true;
+        if (e.code === 'Space' && isGrounded && isPlaying) { playerVelY = 18; isGrounded = false; }
+      });
+      window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+      // Touch-Joystick
+      const joyEl = document.getElementById('touchJoystick');
+      const knobEl = document.getElementById('joystickKnob');
+      joyEl.addEventListener('touchstart', e => {
+        e.preventDefault();
+        if (joyTouchId === null) joyTouchId = e.changedTouches[0].identifier;
+      }, { passive: false });
+      joyEl.addEventListener('touchmove', e => {
+        e.preventDefault();
+        for (const t of e.changedTouches) {
+          if (t.identifier === joyTouchId) {
+            const rect = joyEl.getBoundingClientRect();
+            const dx = t.clientX - (rect.left + rect.width / 2);
+            const dy = t.clientY - (rect.top + rect.height / 2);
+            const maxR = 38;
+            const d = Math.hypot(dx, dy);
+            const cx = d > maxR ? (dx / d) * maxR : dx;
+            const cy = d > maxR ? (dy / d) * maxR : dy;
+            knobEl.style.transform = `translate(${cx}px, ${cy}px)`;
+            joyVec.x = cx / maxR;
+            joyVec.y = cy / maxR;
+          }
+        }
+      }, { passive: false });
+      const resetJoy = e => {
+        for (const t of e.changedTouches) {
+          if (t.identifier === joyTouchId) {
+            joyTouchId = null;
+            joyVec.x = 0; joyVec.y = 0;
+            knobEl.style.transform = 'translate(0px, 0px)';
+          }
+        }
+      };
+      joyEl.addEventListener('touchend', resetJoy);
+      joyEl.addEventListener('touchcancel', resetJoy);
+
+      // Sprung-Button
+      document.getElementById('jumpBtn').addEventListener('touchstart', e => {
+        e.preventDefault();
+        if (isGrounded && isPlaying) { playerVelY = 18; isGrounded = false; }
+      }, { passive: false });
+      document.getElementById('jumpBtn').addEventListener('click', () => {
+        if (isGrounded && isPlaying) { playerVelY = 18; isGrounded = false; }
+      });
+
+      // Kamera-Drehung auf Canvas
+      const canvas = document.getElementById('gameCanvas');
+      canvas.addEventListener('touchstart', e => {
+        if (camTouchId === null) {
+          const t = e.changedTouches[0];
+          camTouchId = t.identifier;
+          lastCamTouch = { x: t.clientX, y: t.clientY };
+        }
+      });
+      canvas.addEventListener('touchmove', e => {
+        for (const t of e.changedTouches) {
+          if (t.identifier === camTouchId) {
+            camYaw -= (t.clientX - lastCamTouch.x) * 0.006;
+            camPitch = Math.max(0.08, Math.min(0.85, camPitch + (t.clientY - lastCamTouch.y) * 0.004));
+            lastCamTouch = { x: t.clientX, y: t.clientY };
+          }
+        }
+      });
+      canvas.addEventListener('touchend', e => {
+        for (const t of e.changedTouches) if (t.identifier === camTouchId) camTouchId = null;
+      });
+    }
+
+    window.onload = function () {
+      loadLocal();
+      const inputUrl = document.getElementById('inputCloudUrl');
+      if (inputUrl) inputUrl.value = state.cloudUrl || DEFAULT_CLOUD_URL || '';
+      updateCloudStatus(getActiveCloudUrl() ? 'Cloud bereit' : 'Lokal bereit', true);
+      initThree();
+      bindEvents();
+      initAuth();
+      lastTime = performance.now();
+      requestAnimationFrame(animate);
+    };
   </script>
 </body>
 </html>
