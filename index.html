@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>GRAS-SCHNITT SIMULATOR PRO 3D (Realistic Edition)</title>
-  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Three.js r128 via CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     * {
@@ -118,7 +116,7 @@
 
     #hudRightMenu {
       position: fixed;
-      top: max(136px, calc(env(safe-area-inset-top) + 128px));
+      top: max(168px, calc(env(safe-area-inset-top) + 160px));
       right: max(10px, env(safe-area-inset-right));
       display: flex;
       flex-direction: column;
@@ -140,11 +138,20 @@
 
     #crewBadge {
       position: fixed;
-      top: max(88px, calc(env(safe-area-inset-top) + 80px));
+      top: max(92px, calc(env(safe-area-inset-top) + 84px));
       left: 50%;
       transform: translateX(-50%);
       pointer-events: auto;
       z-index: 35;
+    }
+
+    #diamondBanner {
+      position: fixed;
+      top: max(124px, calc(env(safe-area-inset-top) + 116px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 36;
+      pointer-events: none;
     }
 
     #touchJoystick {
@@ -284,15 +291,13 @@
   </style>
 </head>
 <body>
-  <!-- 3D WebGL Canvas -->
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Toast Benachrichtigung -->
   <div id="toastBox" class="opacity-0">
     <div id="toastText" class="glass-panel px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-white whitespace-nowrap"></div>
   </div>
 
-  <!-- 1. EINMALIGE ANMELDUNG & REGISTRIERUNG (#authOverlay) -->
+  <!-- 1. AUTH -->
   <div id="authOverlay" class="modal-overlay hidden" style="z-index: 800;">
     <div class="modal-card max-w-md w-full">
       <div class="text-center mb-4">
@@ -353,7 +358,7 @@
         🌿 GRAS-SCHNITT SIMULATOR <span class="text-emerald-400">PRO 3D</span>
       </h1>
       <p class="text-slate-200/90 font-medium text-xs sm:text-sm mt-2 mb-5">
-        Realistic Edition • 16 Welten (360×360) • 5.000.000 Gras-Ziel • $0,01 / Halm
+        Realistic Edition • 16 Welten (Diamanten-Shop) • Alle 5 Min. 15s Diamant-Spawn
       </p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
@@ -373,7 +378,7 @@
     </div>
   </div>
 
-  <!-- 3. AKTIVES SPIEL-HUD -->
+  <!-- 3. HUD -->
   <div id="hudLayer" class="hidden">
     <div id="hudTopLeft">
       <button id="btnCamToggle" class="glass-btn top-icon-btn" title="Kamera Ego/3rd-Person">🎥</button>
@@ -397,29 +402,45 @@
     </div>
 
     <div id="hudTopRight">
-      <div class="glass-panel rounded-2xl px-3 py-1.5 flex items-center gap-2.5">
+      <div class="glass-panel rounded-2xl px-3 py-1.5 flex items-center gap-3">
         <div class="text-right">
           <div id="hudRank" class="text-[10px] font-black text-amber-300 uppercase leading-none hud-outline-dark">RANG 1 • ANFÄNGER</div>
           <div id="hudMoney" class="text-base sm:text-lg font-black text-[#fde047] leading-tight hud-outline-dark">$0,00</div>
         </div>
+        <div class="border-l border-white/20 pl-2.5 text-right">
+          <div class="text-[9px] font-black text-cyan-300 uppercase leading-none hud-outline-dark">DIAMANTEN</div>
+          <div id="hudDiamonds" class="text-sm sm:text-base font-black text-cyan-200 leading-tight hud-outline-dark">💎 0</div>
+        </div>
       </div>
-      <!-- LIVE-GRASWERT-ANZEIGE (pro Halm & pro 10er-Büschel) -->
       <div class="glass-panel rounded-xl px-2.5 py-1 text-right border border-emerald-400/40">
         <div id="hudBladeVal" class="text-[10px] font-black text-emerald-300 leading-tight hud-outline-dark">$0,01 / Halm</div>
         <div id="hudTuftVal" class="text-[9.5px] font-bold text-lime-200 leading-tight hud-outline-dark">$0,10 / Büschel</div>
       </div>
-      <div class="glass-panel rounded-full px-2.5 py-0.5 text-[10px] font-black text-emerald-300 hud-outline-dark flex items-center gap-1.5">
-        <span>🔋</span>
-        <span id="hudBatteryText">100%</span>
+      <div class="flex items-center gap-1.5">
+        <div id="hudComboPill" class="hidden glass-panel rounded-full px-2.5 py-0.5 text-[10px] font-black text-amber-300 hud-outline-dark border border-amber-400/60">
+          🔥 <span id="hudComboText">×1.0</span>
+        </div>
+        <div class="glass-panel rounded-full px-2.5 py-0.5 text-[10px] font-black text-emerald-300 hud-outline-dark flex items-center gap-1">
+          <span>🔋</span>
+          <span id="hudBatteryText">100%</span>
+        </div>
       </div>
     </div>
 
     <div id="crewBadge" class="hidden">
-      <div class="glass-panel rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-black text-sky-200 flex items-center gap-2 border-sky-400/50">
-        <span>👥 CREW <strong id="crewBadgeCode" class="text-white tracking-widest">-----</strong></span>
-        <span>• <span id="crewBadgeCount">1</span> Spieler</span>
+      <div class="glass-panel rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-black text-sky-200 flex flex-wrap items-center justify-center gap-2 border-sky-400/50">
+        <span>👥 <strong id="crewBadgeCode" class="text-white tracking-widest">-----</strong></span>
+        <span>• <span id="crewBadgeCount">1</span> Sp.</span>
         <span>• <span id="crewBadgeCut" class="text-emerald-300">0</span>/5M</span>
+        <span id="crewTopPlayer" class="text-amber-300 hidden">• 🥇 -</span>
         <button id="btnLeaveCrew" class="ml-1 px-1.5 py-0.5 rounded bg-red-500/80 text-white text-[9px] cursor-pointer">✕</button>
+      </div>
+    </div>
+
+    <!-- Diamant-Spawn-Banner / Timer -->
+    <div id="diamondBanner">
+      <div id="diamondBannerInner" class="glass-panel rounded-full px-3.5 py-1 text-[11px] font-black text-cyan-200 border border-cyan-400/60 whitespace-nowrap">
+        💎 Nächster Diamant in <span id="diamondTimerText">05:00</span>
       </div>
     </div>
 
@@ -444,6 +465,7 @@
       <div class="flex items-center justify-center gap-2 text-[11px] font-black tracking-wider uppercase hud-outline-dark mb-0.5">
         <span class="text-[#fef08a]">GRASBEUTEL</span>
         <span id="hudBagValue" class="text-[#86efac]">($0,00)</span>
+        <span id="hudRainBonus" class="hidden text-sky-300 text-[10px]">💧+15%</span>
       </div>
       <div class="glass-panel rounded-full p-1 relative overflow-hidden h-8 border-2 border-[#4ade80]/70 bg-slate-950/85">
         <div id="hudBagBar" class="h-full rounded-full bg-gradient-to-r from-[#16a34a] via-[#4ade80] to-[#a3e635] transition-all duration-150" style="width: 0%;"></div>
@@ -464,7 +486,7 @@
   <div id="modalUpgrades" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-lg font-black text-white">⬆️ Verbesserungen</h2>
+        <h2 class="text-lg font-black text-white">⬆️ Verbesserungen (Max. Lv. 25)</h2>
         <button data-close="modalUpgrades" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
       </div>
       <div id="upgradesList" class="space-y-2"></div>
@@ -479,16 +501,20 @@
       </div>
       <h3 class="text-xs font-bold text-slate-300 uppercase mb-2">Werkzeug-Skins (6)</h3>
       <div id="skinsList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4"></div>
-      <h3 class="text-xs font-bold text-slate-300 uppercase mb-2">Autonome Mäh-Roboter (3)</h3>
+      <h3 class="text-xs font-bold text-slate-300 uppercase mb-2">Autonome Mäh-Roboter (3 • Max. Lv. 20)</h3>
       <div id="robotsList" class="space-y-2"></div>
     </div>
   </div>
 
   <div id="modalWorlds" class="modal-overlay hidden">
     <div class="modal-card">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-lg font-black text-white">🗺️ 16 Welten (360×360)</h2>
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-lg font-black text-white">🗺️ 16 Welten (Diamanten-Shop)</h2>
         <button data-close="modalWorlds" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
+      </div>
+      <div class="mb-3 px-3 py-2 rounded-xl bg-cyan-950/60 border border-cyan-400/40 flex items-center justify-between text-xs font-black text-cyan-200">
+        <span>Dein Guthaben:</span>
+        <span id="worldsDiamondBalance">💎 0</span>
       </div>
       <div id="worldsList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
     </div>
@@ -522,7 +548,12 @@
         <h2 class="text-lg font-black text-white">♻️ Wiedergeburt</h2>
         <button data-close="modalRebirth" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-300 mb-3">Setzt Geld, Beutel &amp; Upgrades zurück, gibt dir aber dauerhaft <strong>+50% Halm-Wert</strong> pro Wiedergeburt!</p>
+      <p class="text-xs text-slate-300 mb-2">
+        Setzt Geld, Beutel &amp; Upgrades zurück, gibt dir aber dauerhaft <strong>+50% Halm-Wert</strong> pro Wiedergeburt!
+      </p>
+      <p class="text-[11px] text-cyan-300 font-bold mb-3">
+        💎 Bleibt erhalten: Diamanten, freigeschaltete Welten, Skins, Roboter &amp; Missionen.
+      </p>
       <div class="text-sm font-black text-amber-300 mb-4" id="rebirthInfo">Aktuell: 0× (+0% Bonus) • Kosten: $25.000</div>
       <button id="btnDoRebirth" class="px-6 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-black text-sm shadow-lg cursor-pointer">♻️ WIEDERGEBURT AUSFÜHREN</button>
     </div>
@@ -545,7 +576,7 @@
         <button data-close="modalCrew" class="glass-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
       </div>
       <p class="text-xs text-slate-300 mb-3">
-        Spiele mit echten Freunden über einen 5-stelligen Code (keine KI-Bots). <strong>Alle im Raum bauen gemeinsam die 5.000.000 Halme ab!</strong>
+        Spiele mit echten Freunden über einen 5-stelligen Code. <strong>Alle im Raum bauen gemeinsam die 5.000.000 Halme ab!</strong>
       </p>
       <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-3 mb-3 space-y-2">
         <button id="btnCreateCrew" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">➕ NEUE CREW ERSTELLEN</button>
@@ -611,14 +642,21 @@
     // 1. GLOBALE KONSTANTEN
     // =========================================================================
     let DEFAULT_CLOUD_URL = 'https://rasenmeaher-default-rtdb.europe-west1.firebasedatabase.app/';
-    const STORAGE_KEY = 'grass_sim_pro_3d_save_v10';
+    const STORAGE_KEY = 'grass_sim_pro_3d_save_v11';
     const AUTH_USERS_KEY = 'gs_auth_users_v1';
     const AUTH_SESSION_KEY = 'gs_auth_session_v1';
     const TARGET_GRASS = 5000000;
     const GRASS_PER_BLADE = 10;
     const BASE_BLADE_VALUE = 0.01;
-    const WORLD_HALF = 176; // 360x360 Weltgröße
-    const GRASS_COUNT_PER_AXIS = 64; // 64x64 = 4096 performante Büschel
+    const WORLD_HALF = 176;
+    const GRASS_COUNT_PER_AXIS = 64;
+    const WHEEL_COOLDOWN_MS = 120000;
+    const MAX_UPGRADE_LEVEL = 25;
+    const MAX_ROBOT_STAT_LEVEL = 20;
+
+    // Diamanten-Spawn: alle 5 Minuten (300s), 15 Sekunden zum Einsammeln
+    const DIAMOND_SPAWN_INTERVAL_SEC = 300;
+    const DIAMOND_COLLECT_WINDOW_SEC = 15;
 
     const TRUCK_POSITIONS = [
       { x: 0, z: 0 },
@@ -629,37 +667,37 @@
     ];
 
     const LEVELS = [
-      { id: 0, name: 'Hinterhof-Winter', sky: 0x8ec5e8, horizon: 0xe6f4fb, fog: 0xc2deed, ground: '#3e6e3a', stripe: '#345e31', grass: 0x39a94b, reward: 2500 },
-      { id: 1, name: 'Sommer-Park', sky: 0x4cc9f0, horizon: 0xdff8ff, fog: 0xaee6f7, ground: '#4a8f4d', stripe: '#3e7b41', grass: 0x38c172, reward: 3500 },
-      { id: 2, name: 'Herbst-Garten', sky: 0xe2b887, horizon: 0xf9e5cb, fog: 0xe7cfa8, ground: '#78863b', stripe: '#687532', grass: 0x9aa842, reward: 4500 },
-      { id: 3, name: 'Neon-Nacht', sky: 0x1e1b4b, horizon: 0x4c1d95, fog: 0x312e81, ground: '#2e3c5c', stripe: '#25314d', grass: 0x22d3ee, reward: 5500 },
-      { id: 4, name: 'Goldenes Feld', sky: 0x60a5fa, horizon: 0xfef3c7, fog: 0xfde68a, ground: '#856d2a', stripe: '#705b22', grass: 0xeab308, reward: 6500 },
-      { id: 5, name: 'Vulkan-Oase', sky: 0x991b1b, horizon: 0xfca5a5, fog: 0x7f1d1d, ground: '#4a3f3a', stripe: '#3b322e', grass: 0x84cc16, reward: 7500 },
-      { id: 6, name: 'Alpen-Tal', sky: 0x60a5fa, horizon: 0xe0f2fe, fog: 0xbae6fd, ground: '#3b7a3e', stripe: '#306633', grass: 0x4ade80, reward: 9000 },
-      { id: 7, name: 'Kirschblüten-Park', sky: 0xf9a8d4, horizon: 0xfdf2f8, fog: 0xfbcfe8, ground: '#4e8a4c', stripe: '#40743f', grass: 0x68c46a, reward: 10500 },
-      { id: 8, name: 'Wüsten-Oase', sky: 0xfbbf24, horizon: 0xfef3c7, fog: 0xfde68a, ground: '#9c8b46', stripe: '#87783b', grass: 0xb5a642, reward: 12000 },
-      { id: 9, name: 'Nebel-Moor', sky: 0x64748b, horizon: 0xcbd5e1, fog: 0x94a3b8, ground: '#375a45', stripe: '#2d4a39', grass: 0x477a58, reward: 14000 },
-      { id: 10, name: 'Lavendel-Felder', sky: 0xa78bfa, horizon: 0xede9fe, fog: 0xddd6fe, ground: '#4e6e48', stripe: '#405c3b', grass: 0x8b5cf6, reward: 16000 },
-      { id: 11, name: 'Nordlicht-Tundra', sky: 0x0f766e, horizon: 0x99f6e4, fog: 0x5eead4, ground: '#467068', stripe: '#395c55', grass: 0x2dd4bf, reward: 18000 },
-      { id: 12, name: 'Vulkan-Gärten', sky: 0x7f1d1d, horizon: 0xfca5a5, fog: 0x991b1b, ground: '#4a3f3a', stripe: '#3d342f', grass: 0x65a30d, reward: 21000 },
-      { id: 13, name: 'Bambus-Hain', sky: 0x34d399, horizon: 0xd1fae5, fog: 0xa7f3d0, ground: '#2d6a4f', stripe: '#245740', grass: 0x52b788, reward: 24000 },
-      { id: 14, name: 'Herbst-Wald', sky: 0xf97316, horizon: 0xffedd5, fog: 0xfed7aa, ground: '#785a32', stripe: '#634a28', grass: 0xd97706, reward: 28000 },
-      { id: 15, name: 'Himmels-Plateau', sky: 0x38bdf8, horizon: 0xf0f9ff, fog: 0xbae6fd, ground: '#469d72', stripe: '#38855f', grass: 0x6ee7b7, reward: 35000 }
+      { id: 0, name: 'Hinterhof-Winter', sky: 0x8ec5e8, horizon: 0xe6f4fb, fog: 0xc2deed, ground: '#3e6e3a', stripe: '#345e31', grass: 0x39a94b, reward: 2500, prop: 'pine', diamondCost: 0 },
+      { id: 1, name: 'Sommer-Park', sky: 0x4cc9f0, horizon: 0xdff8ff, fog: 0xaee6f7, ground: '#4a8f4d', stripe: '#3e7b41', grass: 0x38c172, reward: 3500, prop: 'pine', diamondCost: 20 },
+      { id: 2, name: 'Herbst-Garten', sky: 0xe2b887, horizon: 0xf9e5cb, fog: 0xe7cfa8, ground: '#78863b', stripe: '#687532', grass: 0x9aa842, reward: 4500, prop: 'autumn', diamondCost: 35 },
+      { id: 3, name: 'Neon-Nacht', sky: 0x1e1b4b, horizon: 0x4c1d95, fog: 0x312e81, ground: '#2e3c5c', stripe: '#25314d', grass: 0x22d3ee, reward: 5500, prop: 'neon', diamondCost: 50 },
+      { id: 4, name: 'Goldenes Feld', sky: 0x60a5fa, horizon: 0xfef3c7, fog: 0xfde68a, ground: '#856d2a', stripe: '#705b22', grass: 0xeab308, reward: 6500, prop: 'autumn', diamondCost: 65 },
+      { id: 5, name: 'Vulkan-Oase', sky: 0x991b1b, horizon: 0xfca5a5, fog: 0x7f1d1d, ground: '#4a3f3a', stripe: '#3b322e', grass: 0x84cc16, reward: 7500, prop: 'rock', diamondCost: 80 },
+      { id: 6, name: 'Alpen-Tal', sky: 0x60a5fa, horizon: 0xe0f2fe, fog: 0xbae6fd, ground: '#3b7a3e', stripe: '#306633', grass: 0x4ade80, reward: 9000, prop: 'pine', diamondCost: 95 },
+      { id: 7, name: 'Kirschblüten-Park', sky: 0xf9a8d4, horizon: 0xfdf2f8, fog: 0xfbcfe8, ground: '#4e8a4c', stripe: '#40743f', grass: 0x68c46a, reward: 10500, prop: 'cherry', diamondCost: 110 },
+      { id: 8, name: 'Wüsten-Oase', sky: 0xfbbf24, horizon: 0xfef3c7, fog: 0xfde68a, ground: '#9c8b46', stripe: '#87783b', grass: 0xb5a642, reward: 12000, prop: 'cactus', diamondCost: 125 },
+      { id: 9, name: 'Nebel-Moor', sky: 0x64748b, horizon: 0xcbd5e1, fog: 0x94a3b8, ground: '#375a45', stripe: '#2d4a39', grass: 0x477a58, reward: 14000, prop: 'pine', diamondCost: 140 },
+      { id: 10, name: 'Lavendel-Felder', sky: 0xa78bfa, horizon: 0xede9fe, fog: 0xddd6fe, ground: '#4e6e48', stripe: '#405c3b', grass: 0x8b5cf6, reward: 16000, prop: 'cherry', diamondCost: 155 },
+      { id: 11, name: 'Nordlicht-Tundra', sky: 0x0f766e, horizon: 0x99f6e4, fog: 0x5eead4, ground: '#467068', stripe: '#395c55', grass: 0x2dd4bf, reward: 18000, prop: 'neon', diamondCost: 170 },
+      { id: 12, name: 'Vulkan-Gärten', sky: 0x7f1d1d, horizon: 0xfca5a5, fog: 0x991b1b, ground: '#4a3f3a', stripe: '#3d342f', grass: 0x65a30d, reward: 21000, prop: 'rock', diamondCost: 185 },
+      { id: 13, name: 'Bambus-Hain', sky: 0x34d399, horizon: 0xd1fae5, fog: 0xa7f3d0, ground: '#2d6a4f', stripe: '#245740', grass: 0x52b788, reward: 24000, prop: 'bamboo', diamondCost: 200 },
+      { id: 14, name: 'Herbst-Wald', sky: 0xf97316, horizon: 0xffedd5, fog: 0xfed7aa, ground: '#785a32', stripe: '#634a28', grass: 0xd97706, reward: 28000, prop: 'autumn', diamondCost: 215 },
+      { id: 15, name: 'Himmels-Plateau', sky: 0x38bdf8, horizon: 0xf0f9ff, fog: 0xbae6fd, ground: '#469d72', stripe: '#38855f', grass: 0x6ee7b7, reward: 35000, prop: 'cherry', diamondCost: 230 }
     ];
 
     const SKINS = [
       { id: 'classic', name: 'Standard', color: 0x22c55e, cost: 0, valueMult: 1.0, radiusMult: 1.0, speedMult: 1.0 },
-      { id: 'cobalt', name: 'Kobalt-Pro', color: 0x3b82f6, cost: 1500, valueMult: 1.25, radiusMult: 1.15, speedMult: 1.1 },
-      { id: 'gold', name: 'Gold-Edition', color: 0xfacc15, cost: 5000, valueMult: 1.6, radiusMult: 1.3, speedMult: 1.2 },
-      { id: 'crimson', name: 'Turbo-Rot', color: 0xef4444, cost: 12000, valueMult: 2.1, radiusMult: 1.45, speedMult: 1.35 },
-      { id: 'cyber', name: 'Neon-Cyber', color: 0x06b6d4, cost: 28000, valueMult: 3.0, radiusMult: 1.6, speedMult: 1.45 },
-      { id: 'galaxy', name: 'Galaxie', color: 0xa855f7, cost: 50000, valueMult: 4.5, radiusMult: 1.85, speedMult: 1.6 }
+      { id: 'cobalt', name: 'Kobalt-Pro', color: 0x3b82f6, cost: 2500, valueMult: 1.15, radiusMult: 1.12, speedMult: 1.08 },
+      { id: 'gold', name: 'Gold-Edition', color: 0xfacc15, cost: 6500, valueMult: 1.3, radiusMult: 1.24, speedMult: 1.15 },
+      { id: 'crimson', name: 'Turbo-Rot', color: 0xef4444, cost: 14000, valueMult: 1.5, radiusMult: 1.36, speedMult: 1.25 },
+      { id: 'cyber', name: 'Neon-Cyber', color: 0x06b6d4, cost: 26000, valueMult: 1.75, radiusMult: 1.5, speedMult: 1.35 },
+      { id: 'galaxy', name: 'Galaxie', color: 0xa855f7, cost: 45000, valueMult: 2.1, radiusMult: 1.65, speedMult: 1.45 }
     ];
 
     const ROBOT_DEFS = [
-      { id: 0, name: 'Mäh-Bot Alpha', cost: 2500, color: 0x38bdf8, baseBag: 350, baseSpeed: 10, baseRadius: 4.5, cutMult: 1, upgBase: 1200 },
-      { id: 1, name: 'Mäh-Bot Beta', cost: 7500, color: 0xf59e0b, baseBag: 700, baseSpeed: 13, baseRadius: 5.5, cutMult: 2, upgBase: 2800 },
-      { id: 2, name: 'Mäh-Bot Gamma', cost: 18000, color: 0xec4899, baseBag: 1400, baseSpeed: 16, baseRadius: 6.5, cutMult: 4, upgBase: 6000 }
+      { id: 0, name: 'Mäh-Bot Alpha', cost: 4000, color: 0x38bdf8, baseBag: 350, baseSpeed: 10, baseRadius: 4.5, cutMult: 1, upgBase: 2200 },
+      { id: 1, name: 'Mäh-Bot Beta', cost: 10000, color: 0xf59e0b, baseBag: 700, baseSpeed: 13, baseRadius: 5.5, cutMult: 2, upgBase: 4500 },
+      { id: 2, name: 'Mäh-Bot Gamma', cost: 22000, color: 0xec4899, baseBag: 1400, baseSpeed: 16, baseRadius: 6.5, cutMult: 4, upgBase: 8500 }
     ];
 
     const RANKS = [
@@ -675,6 +713,8 @@
     // =========================================================================
     let state = {
       money: 0,
+      diamonds: 0,
+      unlockedWorlds: [0],
       bag: 0,
       cutCount: 0,
       totalCutEver: 0,
@@ -710,22 +750,40 @@
     let soundEnabled = true;
     let audioCtx = null;
     let toastTimer = null;
+    let wheelTimer = null;
 
-    // Crew Multiplayer Zustand
+    // Diamant-Spawn-State (5 Min. Intervall, 15s Zeitfenster)
+    let diamondSpawnTimer = DIAMOND_SPAWN_INTERVAL_SEC;
+    let diamondActive = false;
+    let diamondLifeTimer = 0;
+    let diamondGroup = null;
+    let diamondPos = { x: 0, z: 0 };
+
+    // Gameplay-Extras
+    let comboMult = 1.0;
+    let comboTimer = 0;
+    let velX = 0, velZ = 0;
+
+    // Crew Multiplayer
     let crewCode = null;
     let crewMyCut = 0;
     let crewTotalCut = 0;
     let crewPlayerCount = 1;
+    let crewTopLabel = '';
     let crewSyncTimer = null;
     let crewAvatars = {};
 
-    // Three.js Variablen
+    // Three.js
     let scene, camera, renderer, sunLight, hemiLight;
-    let playerGroup, mowerHead, playerTankFill;
+    let playerGroup, mowerHead, playerTankFill, playerHeadlight;
     let worldGroup, grassInstA, grassInstB;
     let grassGrid = [];
     let truckBeacons = [];
+    let truckLights = [];
     let robotMeshes = [];
+    let rarePickups = [];
+    let particles = [];
+    let rainMesh = null;
     let camYaw = 0, camPitch = 0.28;
     let playerVelY = 0, isGrounded = true;
     let keys = {};
@@ -755,7 +813,7 @@
         txt.textContent = msg;
         box.classList.remove('opacity-0');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2200);
+        toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2400);
       } catch (e) {}
     }
 
@@ -781,19 +839,25 @@
     function getValuePerBlade() {
       const rebirthMult = 1 + (state.rebirths || 0) * 0.5;
       const sk = getSkinData();
-      return BASE_BLADE_VALUE * Math.pow(1.35, (state.upgrades.value || 1) - 1) * rebirthMult * sk.valueMult;
+      const rainMult = weatherMode === 1 ? 1.15 : 1.0;
+      const valLv = Math.min(MAX_UPGRADE_LEVEL, state.upgrades.value || 1);
+      const upgradeMult = 1 + (valLv - 1) * 0.10;
+      return BASE_BLADE_VALUE * upgradeMult * rebirthMult * sk.valueMult * rainMult;
     }
 
     function getBagCapacity() {
-      return 2500 + ((state.upgrades.bag || 1) - 1) * 1250;
+      const bagLv = Math.min(MAX_UPGRADE_LEVEL, state.upgrades.bag || 1);
+      return 2500 + (bagLv - 1) * 1000;
     }
 
     function getCutRadius() {
-      return (5.5 + ((state.upgrades.radius || 1) - 1) * 2.2) * getSkinData().radiusMult;
+      const radLv = Math.min(MAX_UPGRADE_LEVEL, state.upgrades.radius || 1);
+      return (5.5 + (radLv - 1) * 1.4) * getSkinData().radiusMult;
     }
 
     function getMoveSpeed() {
-      return 22 * Math.pow(1.12, (state.upgrades.speed || 1) - 1) * getSkinData().speedMult;
+      const spdLv = Math.min(MAX_UPGRADE_LEVEL, state.upgrades.speed || 1);
+      return (22 + (spdLv - 1) * 1.8) * getSkinData().speedMult;
     }
 
     function getRobotStats(idx) {
@@ -806,21 +870,21 @@
         ];
       }
       const stLv = state.robotStatsLevels[idx] || { speedLevel: 1, powerLevel: 1, bagLevel: 1 };
-      const speedLevel = Math.max(1, Number(stLv.speedLevel) || 1);
-      const powerLevel = Math.max(1, Number(stLv.powerLevel) || 1);
-      const bagLevel = Math.max(1, Number(stLv.bagLevel) || 1);
+      const speedLevel = Math.min(MAX_ROBOT_STAT_LEVEL, Math.max(1, Number(stLv.speedLevel) || 1));
+      const powerLevel = Math.min(MAX_ROBOT_STAT_LEVEL, Math.max(1, Number(stLv.powerLevel) || 1));
+      const bagLevel = Math.min(MAX_ROBOT_STAT_LEVEL, Math.max(1, Number(stLv.bagLevel) || 1));
 
       return {
         speedLevel,
         powerLevel,
         bagLevel,
-        bagMax: def.baseBag + (bagLevel - 1) * Math.floor(def.baseBag * 0.55),
-        speed: def.baseSpeed + (speedLevel - 1) * 2.4,
-        radius: def.baseRadius + (powerLevel - 1) * 0.85,
-        cutMult: def.cutMult + (powerLevel - 1),
-        speedCost: Math.floor(def.upgBase * Math.pow(1.6, speedLevel - 1)),
-        powerCost: Math.floor(def.upgBase * 1.15 * Math.pow(1.65, powerLevel - 1)),
-        bagCost: Math.floor(def.upgBase * 0.9 * Math.pow(1.55, bagLevel - 1)),
+        bagMax: def.baseBag + (bagLevel - 1) * Math.floor(def.baseBag * 0.45),
+        speed: def.baseSpeed + (speedLevel - 1) * 1.8,
+        radius: def.baseRadius + (powerLevel - 1) * 0.6,
+        cutMult: def.cutMult + Math.floor((powerLevel - 1) * 0.7),
+        speedCost: Math.floor(def.upgBase * Math.pow(1.28, speedLevel - 1)),
+        powerCost: Math.floor(def.upgBase * 1.1 * Math.pow(1.32, powerLevel - 1)),
+        bagCost: Math.floor(def.upgBase * 0.95 * Math.pow(1.26, bagLevel - 1)),
         lv: speedLevel + powerLevel + bagLevel - 2
       };
     }
@@ -832,7 +896,7 @@
     }
 
     // =========================================================================
-    // 3. LOKALES SPEICHERN & AUTH (SHA-256 + FALLBACK)
+    // 3. LOKALES SPEICHERN & AUTH
     // =========================================================================
     function saveLocal() {
       try {
@@ -846,7 +910,14 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           state = Object.assign(state, parsed);
+          state.diamonds = Math.max(0, Number(parsed.diamonds) || 0);
+          if (!Array.isArray(state.unlockedWorlds) || !state.unlockedWorlds.includes(0)) {
+            state.unlockedWorlds = [0];
+          }
           state.upgrades = Object.assign({ radius: 1, speed: 1, bag: 1, value: 1, battery: 1 }, parsed.upgrades || {});
+          Object.keys(state.upgrades).forEach(k => {
+            state.upgrades[k] = Math.min(MAX_UPGRADE_LEVEL, Math.max(1, Number(state.upgrades[k]) || 1));
+          });
           if (!Array.isArray(state.robotLevels) || state.robotLevels.length < 3) state.robotLevels = [1, 1, 1];
           if (!Array.isArray(state.robotStatsLevels) || state.robotStatsLevels.length < 3) {
             state.robotStatsLevels = [
@@ -856,9 +927,9 @@
             ];
           } else {
             state.robotStatsLevels = state.robotStatsLevels.map((st, i) => ({
-              speedLevel: Math.max(1, Number(st && st.speedLevel) || Number(state.robotLevels[i]) || 1),
-              powerLevel: Math.max(1, Number(st && st.powerLevel) || Number(state.robotLevels[i]) || 1),
-              bagLevel: Math.max(1, Number(st && st.bagLevel) || Number(state.robotLevels[i]) || 1)
+              speedLevel: Math.min(MAX_ROBOT_STAT_LEVEL, Math.max(1, Number(st && st.speedLevel) || Number(state.robotLevels[i]) || 1)),
+              powerLevel: Math.min(MAX_ROBOT_STAT_LEVEL, Math.max(1, Number(st && st.powerLevel) || Number(state.robotLevels[i]) || 1)),
+              bagLevel: Math.min(MAX_ROBOT_STAT_LEVEL, Math.max(1, Number(st && st.bagLevel) || Number(state.robotLevels[i]) || 1))
             }));
           }
           if (!Array.isArray(state.robotBags) || state.robotBags.length < 3) state.robotBags = [0, 0, 0];
@@ -885,15 +956,11 @@
     }
 
     function getLocalUsers() {
-      try {
-        return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '{}') || {};
-      } catch (e) { return {}; }
+      try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '{}') || {}; } catch (e) { return {}; }
     }
 
     function saveLocalUsers(users) {
-      try {
-        localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
-      } catch (e) {}
+      try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users)); } catch (e) {}
     }
 
     function updateProfileUI() {
@@ -954,18 +1021,6 @@
       state.playerName = name;
       saveLocal();
       updateProfileUI();
-
-      const cloudUrl = getActiveCloudUrl();
-      if (cloudUrl) {
-        try {
-          await fetch(`${cloudUrl}grass_sim_pro/accounts/${emailHash}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(acc)
-          });
-        } catch (e) {}
-      }
-
       document.getElementById('authOverlay').classList.add('hidden');
       showToast(`✅ Willkommen, ${name}!`);
     }
@@ -981,15 +1036,6 @@
       const emailHash = await sha256Hex(email);
       const users = getLocalUsers();
       let acc = users[emailHash];
-
-      const cloudUrl = getActiveCloudUrl();
-      if (!acc && cloudUrl) {
-        try {
-          const res = await fetch(`${cloudUrl}grass_sim_pro/accounts/${emailHash}.json`);
-          if (res.ok) acc = await res.json();
-        } catch (e) {}
-      }
-
       if (!acc || acc.passHash !== passHash) {
         showAuthError('E-Mail oder Passwort ist falsch.');
         return;
@@ -1013,7 +1059,7 @@
     }
 
     // =========================================================================
-    // 4. CLOUD & CREW MULTIPLAYER (FIREBASE RTDB)
+    // 4. CLOUD & CREW
     // =========================================================================
     function updateCloudStatus(text, ok = true) {
       const lbl = document.getElementById('cloudStatusLabel');
@@ -1040,6 +1086,7 @@
           body: JSON.stringify({
             name: state.playerName,
             money: Math.floor(state.money),
+            diamonds: state.diamonds,
             totalCutEver: state.totalCutEver,
             rebirths: state.rebirths,
             updatedAt: Date.now()
@@ -1090,6 +1137,15 @@
       document.getElementById('crewBadgeCode').textContent = crewCode;
       document.getElementById('crewBadgeCount').textContent = count;
       document.getElementById('crewBadgeCut').textContent = formatNum(crewTotalCut);
+      const topEl = document.getElementById('crewTopPlayer');
+      if (topEl) {
+        if (crewTopLabel) {
+          topEl.textContent = `• 🥇 ${crewTopLabel}`;
+          topEl.classList.remove('hidden');
+        } else {
+          topEl.classList.add('hidden');
+        }
+      }
     }
 
     function startCrewSync() {
@@ -1097,8 +1153,10 @@
       crewSyncTimer = setInterval(async () => {
         if (!crewCode || !playerGroup) return;
         const url = getActiveCloudUrl();
+        const myStatus = state.bag >= getBagCapacity() * 0.9 ? '🚚' : '🌿';
         if (!url) {
           crewTotalCut = Math.min(TARGET_GRASS, crewMyCut);
+          crewTopLabel = `${state.playerName} (${formatNum(crewMyCut)})`;
           updateCrewBadge(1);
           return;
         }
@@ -1113,6 +1171,7 @@
               z: playerGroup.position.z,
               rotY: playerGroup.rotation.y,
               cut: crewMyCut,
+              status: myStatus,
               updatedAt: Date.now()
             })
           });
@@ -1120,11 +1179,14 @@
           const players = await res.json() || {};
           const now = Date.now();
           let sumCut = 0;
+          let topName = '', topCut = -1;
           const activeIds = new Set();
           Object.entries(players).forEach(([id, p]) => {
             if (!p || (now - (p.updatedAt || 0) > 20000)) return;
             activeIds.add(id);
-            sumCut += Number(p.cut || 0);
+            const c = Number(p.cut || 0);
+            sumCut += c;
+            if (c > topCut) { topCut = c; topName = p.name || 'Spieler'; }
             if (id !== state.playerId) updateCrewAvatar(id, p);
           });
           Object.keys(crewAvatars).forEach(id => {
@@ -1135,6 +1197,7 @@
           });
           crewPlayerCount = Math.max(1, activeIds.size);
           crewTotalCut = Math.min(TARGET_GRASS, sumCut);
+          crewTopLabel = topName ? `${topName} (${formatNum(topCut)})` : '';
           updateCrewBadge(crewPlayerCount);
           updateHUD();
         } catch (e) {}
@@ -1163,25 +1226,35 @@
         const c = document.createElement('canvas');
         c.width = 256; c.height = 64;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = 'rgba(15,23,42,0.75)';
-        ctx.fillRect(0, 8, 256, 48);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 28px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(p.name || 'Spieler', 128, 42);
-        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) }));
-        sprite.scale.set(5, 1.25, 1);
-        sprite.position.y = 4.5;
+        const tex = new THREE.CanvasTexture(c);
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
+        sprite.scale.set(5.4, 1.35, 1);
+        sprite.position.y = 4.6;
+        g.userData = { canvas: c, ctx, tex, lastLabel: '' };
         g.add(body, head, sprite);
         scene.add(g);
         crewAvatars[id] = g;
       }
-      crewAvatars[id].position.set(p.x || 0, p.y || 0, p.z || 0);
-      crewAvatars[id].rotation.y = p.rotY || 0;
+      const av = crewAvatars[id];
+      const label = `${p.status || '🌿'} ${p.name || 'Spieler'}`;
+      if (av.userData.lastLabel !== label) {
+        const { ctx, tex } = av.userData;
+        ctx.clearRect(0, 0, 256, 64);
+        ctx.fillStyle = 'rgba(15,23,42,0.78)';
+        ctx.fillRect(0, 8, 256, 48);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, 128, 42);
+        tex.needsUpdate = true;
+        av.userData.lastLabel = label;
+      }
+      av.position.set(p.x || 0, p.y || 0, p.z || 0);
+      av.rotation.y = p.rotY || 0;
     }
 
     // =========================================================================
-    // 5. THREE.JS TEXTUREN & REALISTIC GRAFIK
+    // 5. THREE.JS WELT & DIAMANT-SPAWN
     // =========================================================================
     function createMowedGroundTexture(baseHex, stripeHex) {
       const c = document.createElement('canvas');
@@ -1238,10 +1311,6 @@
       ctx.beginPath();
       ctx.moveTo(0, 0); ctx.lineTo(64, 64);
       ctx.moveTo(64, 0); ctx.lineTo(0, 64);
-      ctx.moveTo(32, 0); ctx.lineTo(64, 32);
-      ctx.moveTo(0, 32); ctx.lineTo(32, 64);
-      ctx.moveTo(32, 0); ctx.lineTo(0, 32);
-      ctx.moveTo(64, 32); ctx.lineTo(32, 64);
       ctx.stroke();
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -1264,6 +1333,103 @@
         new THREE.SphereGeometry(520, 24, 16),
         new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false })
       );
+    }
+
+    function createDiamondMesh() {
+      const g = new THREE.Group();
+      const gem = new THREE.Mesh(
+        new THREE.OctahedronGeometry(2.4, 0),
+        new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          emissive: 0x0284c7,
+          emissiveIntensity: 1.5,
+          metalness: 0.85,
+          roughness: 0.1
+        })
+      );
+      gem.scale.set(1, 1.45, 1);
+      gem.position.y = 3.2;
+
+      const beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 2.2, 68, 14, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: 0x22d3ee,
+          transparent: true,
+          opacity: 0.25,
+          side: THREE.DoubleSide
+        })
+      );
+      beam.position.y = 34;
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(3.2, 4.4, 24),
+        new THREE.MeshBasicMaterial({ color: 0x67e8f9, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.15;
+
+      g.add(gem, beam, ring);
+      g.visible = false;
+      return g;
+    }
+
+    function spawnWorldDiamond() {
+      if (!diamondGroup) return;
+      let x = 0, z = 0;
+      for (let attempt = 0; attempt < 15; attempt++) {
+        x = (Math.random() - 0.5) * (WORLD_HALF * 1.65);
+        z = (Math.random() - 0.5) * (WORLD_HALF * 1.65);
+        if (!TRUCK_POSITIONS.some(tp => Math.hypot(x - tp.x, z - tp.z) < 20)) break;
+      }
+      diamondPos = { x, z };
+      diamondGroup.position.set(x, 0, z);
+      diamondGroup.visible = true;
+      diamondActive = true;
+      diamondLifeTimer = DIAMOND_COLLECT_WINDOW_SEC;
+      playBeep(980, 0.2, 0.06);
+      showToast('💎 Ein Diamant ist im Gras aufgetaucht! 15 Sek. Zeit!');
+    }
+
+    function despawnWorldDiamond(collected = false) {
+      diamondActive = false;
+      diamondLifeTimer = 0;
+      diamondSpawnTimer = DIAMOND_SPAWN_INTERVAL_SEC;
+      if (diamondGroup) diamondGroup.visible = false;
+      if (!collected) showToast('💎 Diamant verschwunden – nächster in 5 Min.');
+    }
+
+    const particleGeo = new THREE.BoxGeometry(0.45, 0.45, 0.45);
+    function spawnBurst(x, y, z, color, count = 8, power = 9) {
+      const mat = new THREE.MeshBasicMaterial({ color });
+      for (let i = 0; i < count; i++) {
+        if (particles.length > 90) break;
+        const m = new THREE.Mesh(particleGeo, mat);
+        m.position.set(x, y, z);
+        scene.add(m);
+        particles.push({
+          mesh: m,
+          vx: (Math.random() - 0.5) * power * 1.4,
+          vy: 4 + Math.random() * power,
+          vz: (Math.random() - 0.5) * power * 1.4,
+          life: 0.45 + Math.random() * 0.35
+        });
+      }
+    }
+
+    function initRain() {
+      const count = 700;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 140;
+        positions[i * 3 + 1] = Math.random() * 60;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 140;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const mat = new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.6, transparent: true, opacity: 0.72 });
+      rainMesh = new THREE.Points(geo, mat);
+      rainMesh.visible = false;
+      scene.add(rainMesh);
     }
 
     function createCompostTruck(x, z) {
@@ -1292,22 +1458,6 @@
       cab.castShadow = true;
       truck.add(cab);
 
-      const glass = new THREE.Mesh(
-        new THREE.BoxGeometry(5.6, 1.6, 0.3),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.85 })
-      );
-      glass.position.set(0, 4.0, -8.55);
-      truck.add(glass);
-
-      const wheelGeo = new THREE.CylinderGeometry(1.4, 1.4, 1.0, 16);
-      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
-      [[-3.6, -5.8], [3.6, -5.8], [-3.6, 3.8], [3.6, 3.8]].forEach(([wx, wz]) => {
-        const w = new THREE.Mesh(wheelGeo, wheelMat);
-        w.rotation.z = Math.PI / 2;
-        w.position.set(wx, 1.4, wz);
-        truck.add(w);
-      });
-
       const beacon = new THREE.Mesh(
         new THREE.CylinderGeometry(0.45, 0.55, 0.9, 12),
         new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 1.8 })
@@ -1322,9 +1472,63 @@
       beam.position.set(0, 26, 0);
       truck.add(beam);
 
+      const tLight = new THREE.PointLight(0xfef08a, 0, 32);
+      tLight.position.set(0, 6.5, -10);
+      truck.add(tLight);
+      truckLights.push(tLight);
+
       truck.position.set(x, 0, z);
       worldGroup.add(truck);
       truckBeacons.push({ beacon, beam });
+    }
+
+    function createWorldProp(type) {
+      const g = new THREE.Group();
+      if (type === 'cherry') {
+        const t = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.3, 9, 7), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+        t.position.y = 4.5;
+        const c1 = new THREE.Mesh(new THREE.SphereGeometry(6.2, 8, 8), new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.85 }));
+        c1.position.y = 12;
+        g.add(t, c1);
+      } else if (type === 'cactus') {
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, 13, 8), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 }));
+        body.position.y = 6.5;
+        g.add(body);
+      } else if (type === 'rock') {
+        const r1 = new THREE.Mesh(new THREE.DodecahedronGeometry(6.5, 0), new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.95 }));
+        r1.position.y = 4;
+        g.add(r1);
+      } else {
+        const t = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.5, 9, 7), new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 }));
+        t.position.y = 4.5;
+        const c1 = new THREE.Mesh(new THREE.ConeGeometry(7.5, 16, 8), new THREE.MeshStandardMaterial({ color: 0x1e5631, roughness: 0.85 }));
+        c1.position.y = 14;
+        g.add(t, c1);
+      }
+      return g;
+    }
+
+    function spawnRarePickups(count = 14) {
+      rarePickups.forEach(p => worldGroup.remove(p.mesh));
+      rarePickups = [];
+      for (let i = 0; i < count; i++) {
+        const isClover = Math.random() < 0.35;
+        const mesh = new THREE.Mesh(
+          new THREE.OctahedronGeometry(isClover ? 1.5 : 1.7, 0),
+          new THREE.MeshStandardMaterial({
+            color: isClover ? 0x4ade80 : 0xfacc15,
+            emissive: isClover ? 0x16a34a : 0xd97706,
+            emissiveIntensity: 0.9,
+            metalness: 0.6,
+            roughness: 0.2
+          })
+        );
+        const x = (Math.random() - 0.5) * (WORLD_HALF * 1.75);
+        const z = (Math.random() - 0.5) * (WORLD_HALF * 1.75);
+        mesh.position.set(x, 2.2, z);
+        worldGroup.add(mesh);
+        rarePickups.push({ mesh, x, z, isClover, alive: true, phase: Math.random() * Math.PI * 2 });
+      }
     }
 
     function initThree() {
@@ -1347,16 +1551,14 @@
       sunLight.position.set(120, 160, 80);
       sunLight.castShadow = true;
       sunLight.shadow.mapSize.set(1024, 1024);
-      sunLight.shadow.camera.left = -200;
-      sunLight.shadow.camera.right = 200;
-      sunLight.shadow.camera.top = 200;
-      sunLight.shadow.camera.bottom = -200;
       scene.add(sunLight);
+      scene.add(sunLight.target);
 
       worldGroup = new THREE.Group();
       scene.add(worldGroup);
 
       buildPlayer();
+      initRain();
       buildWorld(state.levelId);
 
       window.addEventListener('resize', () => {
@@ -1368,11 +1570,6 @@
 
     function buildPlayer() {
       playerGroup = new THREE.Group();
-      const legGeo = new THREE.BoxGeometry(0.45, 1.1, 0.45);
-      const legMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
-      const legL = new THREE.Mesh(legGeo, legMat); legL.position.set(-0.32, 0.55, 0);
-      const legR = new THREE.Mesh(legGeo, legMat); legR.position.set(0.32, 0.55, 0);
-
       const torso = new THREE.Mesh(
         new THREE.BoxGeometry(1.2, 1.35, 0.75),
         new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 })
@@ -1386,28 +1583,19 @@
       );
       head.position.y = 2.95;
 
-      const cap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.62, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
-        new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.45 })
-      );
-      cap.position.y = 3.0;
-
-      const tankFrame = new THREE.Mesh(
-        new THREE.BoxGeometry(0.95, 1.1, 0.55),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, transparent: true, opacity: 0.45 })
-      );
-      tankFrame.position.set(0, 1.75, 0.65);
-
       playerTankFill = new THREE.Mesh(
         new THREE.BoxGeometry(0.82, 0.95, 0.42),
         new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x16a34a, emissiveIntensity: 0.35 })
       );
       playerTankFill.position.set(0, 1.32, 0.65);
 
+      playerHeadlight = new THREE.PointLight(0xfef9c3, 0, 42);
+      playerHeadlight.position.set(0, 2.2, -3.5);
+
       mowerHead = new THREE.Group();
       mowerHead.position.set(0, 0.35, -1.9);
 
-      playerGroup.add(legL, legR, torso, head, cap, tankFrame, playerTankFill, mowerHead);
+      playerGroup.add(torso, head, playerTankFill, playerHeadlight, mowerHead);
       playerGroup.position.set(14, 0, 14);
       scene.add(playerGroup);
       applySkinColor();
@@ -1419,63 +1607,24 @@
       const sk = getSkinData();
       const baseMat = new THREE.MeshStandardMaterial({
         color: sk.color,
-        roughness: sk.id === 'gold' ? 0.2 : 0.32,
-        metalness: sk.id === 'gold' ? 0.85 : (sk.id === 'cyber' || sk.id === 'galaxy' ? 0.65 : 0.45),
-        emissive: sk.id === 'cyber' ? 0x0891b2 : (sk.id === 'galaxy' ? 0x6b21a8 : 0x000000),
-        emissiveIntensity: sk.id === 'cyber' || sk.id === 'galaxy' ? 0.5 : 0
+        roughness: 0.32,
+        metalness: 0.45
       });
-
-      if (sk.id === 'classic') {
-        const deck = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.3, 0.45, 16), baseMat);
-        deck.castShadow = true;
-        mowerHead.add(deck);
-      } else if (sk.id === 'cobalt') {
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.45, 2.2), baseMat);
-        deck.castShadow = true;
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, 0.35, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.25 }));
-        cap.position.y = 0.35;
-        mowerHead.add(deck, cap);
-      } else if (sk.id === 'gold') {
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.5, 2.5), baseMat);
-        deck.castShadow = true;
-        const bladeL = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.16, 12), new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.9, roughness: 0.15 }));
-        bladeL.position.set(-0.9, -0.22, 0);
-        const bladeR = bladeL.clone();
-        bladeR.position.x = 0.9;
-        mowerHead.add(deck, bladeL, bladeR);
-      } else if (sk.id === 'crimson') {
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.52, 2.7), baseMat);
-        deck.castShadow = true;
-        const spoiler = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.2, 0.65), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }));
-        spoiler.position.set(0, 0.85, 1.1);
-        const strutL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.75, 0.25), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-        strutL.position.set(-1.1, 0.5, 1.1);
-        const strutR = strutL.clone(); strutR.position.x = 1.1;
-        mowerHead.add(deck, spoiler, strutL, strutR);
-      } else if (sk.id === 'cyber') {
-        const core = new THREE.Mesh(new THREE.OctahedronGeometry(1.15, 0), baseMat);
-        core.scale.set(1.6, 0.42, 1.3);
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.14, 10, 28), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
-        ring.rotation.x = Math.PI / 2;
-        mowerHead.add(core, ring);
-      } else if (sk.id === 'galaxy') {
-        const orb = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 0), baseMat);
-        orb.scale.set(1.4, 0.55, 1.4);
-        const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.16, 10, 32), new THREE.MeshBasicMaterial({ color: 0xc084fc }));
-        ring1.rotation.x = Math.PI / 2;
-        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.12, 8, 24), new THREE.MeshBasicMaterial({ color: 0xf472b6 }));
-        ring2.rotation.x = Math.PI / 3;
-        mowerHead.add(orb, ring1, ring2);
-      }
+      const deck = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.3, 0.45, 16), baseMat);
+      deck.castShadow = true;
+      mowerHead.add(deck);
     }
 
     function buildWorld(levelId) {
       const lv = LEVELS[levelId] || LEVELS[0];
       while (worldGroup.children.length > 0) worldGroup.remove(worldGroup.children[0]);
       truckBeacons = [];
+      truckLights = [];
       grassGrid = [];
+      diamondGroup = null;
+      diamondActive = false;
 
-      scene.fog = new THREE.FogExp2(lv.fog, 0.0028);
+      scene.fog = new THREE.FogExp2(lv.fog, weatherMode === 1 ? 0.006 : 0.0028);
       worldGroup.add(createSkydome(lv.sky, lv.horizon));
 
       const groundMat = new THREE.MeshStandardMaterial({
@@ -1488,22 +1637,10 @@
       ground.receiveShadow = true;
       worldGroup.add(ground);
 
-      const pathMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.95 });
-      for (let i = 1; i < TRUCK_POSITIONS.length; i++) {
-        const tp = TRUCK_POSITIONS[i];
-        const len = Math.hypot(tp.x, tp.z);
-        const path = new THREE.Mesh(new THREE.PlaneGeometry(7.5, len), pathMat);
-        path.rotation.x = -Math.PI / 2;
-        path.rotation.z = Math.atan2(tp.x, tp.z);
-        path.position.set(tp.x / 2, 0.04, tp.z / 2);
-        worldGroup.add(path);
-      }
-
       TRUCK_POSITIONS.forEach(tp => createCompostTruck(tp.x, tp.z));
 
       const fenceTex = createChainLinkTexture();
       const fenceMat = new THREE.MeshBasicMaterial({ map: fenceTex, transparent: true, side: THREE.DoubleSide });
-      const fenceH = 6.5;
       const sides = [
         { x: 0, z: -WORLD_HALF, ry: 0 },
         { x: 0, z: WORLD_HALF, ry: 0 },
@@ -1511,56 +1648,19 @@
         { x: WORLD_HALF, z: 0, ry: Math.PI / 2 }
       ];
       sides.forEach(s => {
-        const f = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_HALF * 2, fenceH), fenceMat);
-        f.position.set(s.x, fenceH / 2, s.z);
+        const f = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_HALF * 2, 6.5), fenceMat);
+        f.position.set(s.x, 3.25, s.z);
         f.rotation.y = s.ry;
         worldGroup.add(f);
       });
 
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
-      const pineMat = new THREE.MeshStandardMaterial({ color: 0x1e5631, roughness: 0.85 });
       for (let i = 0; i < 42; i++) {
         const ang = (i / 42) * Math.PI * 2;
         const dist = WORLD_HALF + 18 + (i % 3) * 14;
-        const tree = new THREE.Group();
-        const t = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.5, 9, 7), trunkMat);
-        t.position.y = 4.5;
-        const c1 = new THREE.Mesh(new THREE.ConeGeometry(7.5, 16, 8), pineMat);
-        c1.position.y = 14;
-        const c2 = new THREE.Mesh(new THREE.ConeGeometry(5.5, 12, 8), pineMat);
-        c2.position.y = 22;
-        tree.add(t, c1, c2);
-        tree.position.set(Math.cos(ang) * dist, 0, Math.sin(ang) * dist);
-        worldGroup.add(tree);
+        const prop = createWorldProp(lv.prop || 'pine');
+        prop.position.set(Math.cos(ang) * dist, 0, Math.sin(ang) * dist);
+        worldGroup.add(prop);
       }
-
-      const shed = new THREE.Group();
-      const shedWall = new THREE.Mesh(new THREE.BoxGeometry(28, 10, 14), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 }));
-      shedWall.position.y = 5;
-      const shedRoof = new THREE.Mesh(new THREE.BoxGeometry(31, 2.2, 16.5), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.6 }));
-      shedRoof.position.y = 11;
-      shed.add(shedWall, shedRoof);
-      shed.position.set(0, 0, -WORLD_HALF - 22);
-      worldGroup.add(shed);
-
-      const towerColors = [0xef4444, 0xfacc15, 0x38bdf8, 0x4ade80, 0xc084fc];
-      [-95, 110].forEach(tx => {
-        const tower = new THREE.Group();
-        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 3.8, 72, 6), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-        mast.position.y = 36;
-        tower.add(mast);
-        for (let b = 0; b < 14; b++) {
-          const bulb = new THREE.Mesh(
-            new THREE.SphereGeometry(1.1, 8, 8),
-            new THREE.MeshBasicMaterial({ color: towerColors[b % towerColors.length] })
-          );
-          const a = b * 0.9;
-          bulb.position.set(Math.cos(a) * (3.5 - b * 0.16), 8 + b * 4.5, Math.sin(a) * (3.5 - b * 0.16));
-          tower.add(bulb);
-        }
-        tower.position.set(tx, 0, -WORLD_HALF - 68);
-        worldGroup.add(tower);
-      });
 
       const bladeTex = createGrassBladeTexture();
       const planeGeo = new THREE.PlaneGeometry(5.8, 5.2);
@@ -1605,8 +1705,19 @@
       grassInstB.instanceMatrix.needsUpdate = true;
       worldGroup.add(grassInstA, grassInstB);
 
+      diamondGroup = createDiamondMesh();
+      worldGroup.add(diamondGroup);
+
+      spawnRarePickups(14);
       buildRobots();
+      updateNightLights();
       updateHUD();
+    }
+
+    function updateNightLights() {
+      if (playerHeadlight) playerHeadlight.intensity = isNight ? 2.4 : 0;
+      truckLights.forEach(l => { l.intensity = isNight ? 2.2 : 0; });
+      robotMeshes.forEach(r => { if (r.light) r.light.intensity = isNight ? 1.5 : 0; });
     }
 
     function buildRobots() {
@@ -1621,33 +1732,30 @@
         );
         body.position.y = 0.65;
         body.castShadow = true;
-        const dome = new THREE.Mesh(
-          new THREE.SphereGeometry(0.65, 12, 10),
-          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2, metalness: 0.4 })
-        );
-        dome.position.y = 1.25;
         const beacon = new THREE.Mesh(
           new THREE.CylinderGeometry(0.22, 0.26, 0.45, 8),
           new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x22c55e, emissiveIntensity: 1.4 })
         );
         beacon.position.y = 1.95;
-        g.add(body, dome, beacon);
+        const rLight = new THREE.PointLight(0xbae6fd, isNight ? 1.5 : 0, 22);
+        rLight.position.set(0, 1.5, -2.5);
+        g.add(body, beacon, rLight);
         g.position.set(16 + i * 8, 0, -12 + i * 6);
         scene.add(g);
-        robotMeshes.push({
-          idx: i,
-          mesh: g,
-          beaconMat: beacon.material,
-          targetIdx: -1,
-          state: 'mow',
-          cutCooldown: 0
-        });
+        robotMeshes.push({ idx: i, mesh: g, beaconMat: beacon.material, light: rLight, targetIdx: -1, state: 'mow', cutCooldown: 0 });
       }
     }
 
     // =========================================================================
     // 6. HUD & MENÜ-RENDERING
     // =========================================================================
+    function formatClock(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const rem = String(s % 60).padStart(2, '0');
+      return `${m}:${rem}`;
+    }
+
     function updateHUD() {
       const currentCut = crewCode ? crewTotalCut : state.cutCount;
       const left = Math.max(0, TARGET_GRASS - currentCut);
@@ -1661,15 +1769,42 @@
       document.getElementById('hudProgressPct').textContent = `${pct}%`;
 
       document.getElementById('hudMoney').textContent = formatMoney(state.money);
+      document.getElementById('hudDiamonds').textContent = `💎 ${formatNum(state.diamonds)}`;
       document.getElementById('hudBladeVal').textContent = `${formatMoney(bladeVal)} / Halm`;
       document.getElementById('hudTuftVal').textContent = `${formatMoney(bladeVal * GRASS_PER_BLADE)} / Büschel`;
       document.getElementById('hudBatteryText').textContent = `${Math.floor(state.battery)}%`;
+
+      const dTimer = document.getElementById('diamondTimerText');
+      const dInner = document.getElementById('diamondBannerInner');
+      if (dTimer && dInner) {
+        if (diamondActive) {
+          dTimer.textContent = `${Math.ceil(diamondLifeTimer)}s`;
+          dInner.className = 'glass-panel rounded-full px-3.5 py-1 text-[11px] font-black text-white bg-cyan-600/80 border border-cyan-200 whitespace-nowrap animate-pulse';
+          dInner.innerHTML = `💎 DIAMANT IM GRAS! Noch <span id="diamondTimerText">${Math.ceil(diamondLifeTimer)}s</span>`;
+        } else {
+          dInner.className = 'glass-panel rounded-full px-3.5 py-1 text-[11px] font-black text-cyan-200 border border-cyan-400/60 whitespace-nowrap';
+          dInner.innerHTML = `💎 Nächster Diamant in <span id="diamondTimerText">${formatClock(diamondSpawnTimer)}</span>`;
+        }
+      }
+
+      const rainBadge = document.getElementById('hudRainBonus');
+      if (rainBadge) rainBadge.classList.toggle('hidden', weatherMode !== 1);
+
+      const comboPill = document.getElementById('hudComboPill');
+      if (comboPill) {
+        if (comboMult > 1.05 && comboTimer > 0) {
+          comboPill.classList.remove('hidden');
+          document.getElementById('hudComboText').textContent = `×${comboMult.toFixed(1)}`;
+        } else {
+          comboPill.classList.add('hidden');
+        }
+      }
 
       const bagCap = getBagCapacity();
       const bagPct = Math.min(100, (state.bag / bagCap) * 100);
       document.getElementById('hudBagBar').style.width = `${bagPct}%`;
       document.getElementById('hudBagText').textContent = `${formatNum(state.bag)} / ${formatNum(bagCap)}`;
-      document.getElementById('hudBagValue').textContent = `(${formatMoney(state.bag * bladeVal)})`;
+      document.getElementById('hudBagValue').textContent = `(${formatMoney(state.bag * bladeVal * comboMult)})`;
 
       if (playerTankFill) {
         const s = Math.max(0.05, bagPct / 100);
@@ -1683,15 +1818,13 @@
       }
       document.getElementById('hudRank').textContent = rankTitle;
 
-      const canSpin = (Date.now() - (state.lastWheelSpin || 0)) >= 120000;
+      const canSpin = (Date.now() - (state.lastWheelSpin || 0)) >= WHEEL_COOLDOWN_MS;
       const wb = document.getElementById('wheelBadge');
       if (wb) wb.classList.toggle('hidden', !canSpin);
 
       if (currentCut >= TARGET_GRASS && !levelCompleteShown && isPlaying) {
         levelCompleteShown = true;
-        if (!state.completedLevels.includes(state.levelId)) {
-          state.completedLevels.push(state.levelId);
-        }
+        if (!state.completedLevels.includes(state.levelId)) state.completedLevels.push(state.levelId);
         state.money += lv.reward;
         state.totalMoneyEarned += lv.reward;
         document.getElementById('completeWorldText').textContent = `${lv.name} – 5.000.000 Gras gemäht!`;
@@ -1701,33 +1834,53 @@
       }
     }
 
+    function updateWheelCountdown() {
+      const status = document.getElementById('wheelStatus');
+      const btn = document.getElementById('btnSpinWheel');
+      if (!status) return;
+      const rem = WHEEL_COOLDOWN_MS - (Date.now() - (state.lastWheelSpin || 0));
+      if (rem <= 0) {
+        status.textContent = 'Bereit für einen kostenlosen Dreh!';
+        if (btn) btn.disabled = false;
+      } else {
+        status.textContent = `Nächster Gratis-Dreh in ${formatClock(rem / 1000)}`;
+        if (btn) btn.disabled = true;
+      }
+    }
+
     function renderUpgrades() {
       const defs = [
-        { key: 'radius', title: 'Schnittbreite', desc: 'Breiterer Mäh-Radius', base: 120, mult: 1.7 },
-        { key: 'speed', title: 'Fahrtempo', desc: 'Schneller über die Map', base: 100, mult: 1.65 },
-        { key: 'bag', title: 'Grasbeutel', desc: '+1.250 Halme Platz', base: 150, mult: 1.7 },
-        { key: 'value', title: 'Halm-Wert', desc: '+35% Geld pro Halm', base: 200, mult: 1.8 },
-        { key: 'battery', title: 'Akku-Effizienz', desc: 'Weniger Verbrauch', base: 140, mult: 1.6 }
+        { key: 'radius', title: 'Schnittbreite', desc: 'Breiterer Mäh-Radius', base: 450, mult: 1.30 },
+        { key: 'speed', title: 'Fahrtempo', desc: 'Schneller über die Map', base: 350, mult: 1.28 },
+        { key: 'bag', title: 'Grasbeutel', desc: '+1.000 Halme Platz', base: 500, mult: 1.30 },
+        { key: 'value', title: 'Halm-Wert', desc: '+10% Geld pro Halm (linear)', base: 650, mult: 1.35 },
+        { key: 'battery', title: 'Akku-Effizienz', desc: 'Weniger Verbrauch', base: 400, mult: 1.28 }
       ];
       document.getElementById('upgradesList').innerHTML = defs.map(d => {
         const lv = state.upgrades[d.key] || 1;
+        const isMax = lv >= MAX_UPGRADE_LEVEL;
         const cost = Math.floor(d.base * Math.pow(d.mult, lv - 1));
         return `
           <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-3 flex items-center justify-between gap-2">
             <div>
-              <div class="text-xs font-black text-white">${d.title} <span class="text-emerald-400">Lv. ${lv}</span></div>
+              <div class="text-xs font-black text-white">${d.title} <span class="text-emerald-400">Lv. ${lv}/${MAX_UPGRADE_LEVEL}</span></div>
               <div class="text-[10px] text-slate-300">${d.desc}</div>
             </div>
-            <button onclick="buyUpgrade('${d.key}', ${cost})" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">$${formatNum(cost)}</button>
+            ${isMax
+              ? `<span class="px-3 py-1.5 rounded-lg bg-slate-700 text-amber-300 font-black text-xs">MAX</span>`
+              : `<button onclick="buyUpgrade('${d.key}', ${cost})" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">$${formatNum(cost)}</button>`
+            }
           </div>
         `;
       }).join('');
     }
 
     window.buyUpgrade = function (key, cost) {
+      const curLv = state.upgrades[key] || 1;
+      if (curLv >= MAX_UPGRADE_LEVEL) { showToast('🏆 Maximum erreicht!'); return; }
       if (state.money < cost) { showToast('❌ Nicht genug Geld!'); return; }
       state.money -= cost;
-      state.upgrades[key] = (state.upgrades[key] || 1) + 1;
+      state.upgrades[key] = curLv + 1;
       playBeep(700, 0.1);
       renderUpgrades();
       updateHUD();
@@ -1752,8 +1905,6 @@
         const owned = state.robotsOwned > i;
         const st = getRobotStats(i);
         const bag = Math.floor((state.robotBags && state.robotBags[i]) ? state.robotBags[i] : 0);
-        const rm = robotMeshes.find(x => x.idx === i);
-        const statusText = !owned ? 'Noch nicht gekauft' : (rm && rm.state === 'sell' ? 'Fährt zum LKW' : 'Mäht Gras');
         if (!owned) {
           return `
             <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-2.5 flex items-center justify-between gap-2">
@@ -1768,19 +1919,18 @@
         return `
           <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-2.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-black text-white">🤖 ${r.name} <span class="text-emerald-300 font-bold text-[10px]">• ${statusText}</span></div>
+              <div class="text-xs font-black text-white">🤖 ${r.name}</div>
               <div class="text-[10px] text-slate-200 font-bold">Beutel: <span class="text-emerald-300">${formatNum(bag)}/${formatNum(st.bagMax)}</span></div>
             </div>
-            <div class="text-[10px] text-slate-300">Tempo: ${st.speed.toFixed(1)} • Schnittkraft: ${st.cutMult} Büschel (${st.radius.toFixed(1)}m)</div>
             <div class="grid grid-cols-3 gap-1.5">
-              <button onclick="upgradeRobotStat(${i}, 'speedLevel')" class="px-2 py-1.5 rounded-lg bg-sky-500/90 hover:bg-sky-400 text-white font-black text-[10px] cursor-pointer text-center">
-                ⚡ Tempo Lv.${st.speedLevel}<br/><span class="text-amber-200">$${formatNum(st.speedCost)}</span>
+              <button onclick="upgradeRobotStat(${i}, 'speedLevel')" class="px-2 py-1.5 rounded-lg bg-sky-500/90 text-white font-black text-[10px] cursor-pointer text-center">
+                ⚡ Tempo ${st.speedLevel >= MAX_ROBOT_STAT_LEVEL ? 'MAX' : 'Lv.' + st.speedLevel + '<br/>$' + formatNum(st.speedCost)}
               </button>
-              <button onclick="upgradeRobotStat(${i}, 'powerLevel')" class="px-2 py-1.5 rounded-lg bg-emerald-500/90 hover:bg-emerald-400 text-slate-950 font-black text-[10px] cursor-pointer text-center">
-                🔪 Kraft Lv.${st.powerLevel}<br/><span class="text-slate-900">$${formatNum(st.powerCost)}</span>
+              <button onclick="upgradeRobotStat(${i}, 'powerLevel')" class="px-2 py-1.5 rounded-lg bg-emerald-500/90 text-slate-950 font-black text-[10px] cursor-pointer text-center">
+                🔪 Kraft ${st.powerLevel >= MAX_ROBOT_STAT_LEVEL ? 'MAX' : 'Lv.' + st.powerLevel + '<br/>$' + formatNum(st.powerCost)}
               </button>
-              <button onclick="upgradeRobotStat(${i}, 'bagLevel')" class="px-2 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[10px] cursor-pointer text-center">
-                🎒 Beutel Lv.${st.bagLevel}<br/><span class="text-slate-900">$${formatNum(st.bagCost)}</span>
+              <button onclick="upgradeRobotStat(${i}, 'bagLevel')" class="px-2 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] cursor-pointer text-center">
+                🎒 Beutel ${st.bagLevel >= MAX_ROBOT_STAT_LEVEL ? 'MAX' : 'Lv.' + st.bagLevel + '<br/>$' + formatNum(st.bagCost)}
               </button>
             </div>
           </div>
@@ -1820,48 +1970,60 @@
 
     window.upgradeRobotStat = function (idx, statKey) {
       if (state.robotsOwned <= idx) return;
-      if (!Array.isArray(state.robotStatsLevels)) {
-        state.robotStatsLevels = [
-          { speedLevel: 1, powerLevel: 1, bagLevel: 1 },
-          { speedLevel: 1, powerLevel: 1, bagLevel: 1 },
-          { speedLevel: 1, powerLevel: 1, bagLevel: 1 }
-        ];
-      }
       const st = getRobotStats(idx);
+      if (st[statKey] >= MAX_ROBOT_STAT_LEVEL) { showToast('🏆 Maximum erreicht!'); return; }
       const cost = statKey === 'speedLevel' ? st.speedCost : (statKey === 'powerLevel' ? st.powerCost : st.bagCost);
       if (state.money < cost) { showToast('❌ Nicht genug Geld!'); return; }
       state.money -= cost;
       state.robotStatsLevels[idx][statKey] = (state.robotStatsLevels[idx][statKey] || 1) + 1;
-      state.robotLevels[idx] = state.robotStatsLevels[idx].speedLevel + state.robotStatsLevels[idx].powerLevel + state.robotStatsLevels[idx].bagLevel - 2;
-      const label = statKey === 'speedLevel' ? 'Tempo' : (statKey === 'powerLevel' ? 'Schnittkraft' : 'Beutel');
-      playBeep(740, 0.12);
-      showToast(`🤖 ${ROBOT_DEFS[idx].name} ${label} Lv. ${state.robotStatsLevels[idx][statKey]}!`);
       renderGarage();
       updateHUD();
       saveLocal();
     };
 
     function renderWorlds() {
+      const balEl = document.getElementById('worldsDiamondBalance');
+      if (balEl) balEl.textContent = `💎 ${formatNum(state.diamonds)}`;
+
       document.getElementById('worldsList').innerHTML = LEVELS.map(lv => {
+        const unlocked = lv.id === 0 || (state.unlockedWorlds && state.unlockedWorlds.includes(lv.id));
         const active = state.levelId === lv.id;
         const done = state.completedLevels.includes(lv.id);
         return `
-          <button onclick="selectWorld(${lv.id})" class="p-2.5 rounded-xl border ${active ? 'border-emerald-400 bg-emerald-900/40' : 'border-slate-600 bg-slate-800/80'} text-left cursor-pointer">
-            <div class="text-xs font-black text-white">${done ? '✅ ' : ''}${lv.name}</div>
-            <div class="text-[10px] text-amber-300 font-bold">Belohnung: $${formatNum(lv.reward)}</div>
+          <button onclick="selectOrBuyWorld(${lv.id})" class="p-2.5 rounded-xl border ${active ? 'border-emerald-400 bg-emerald-900/40' : unlocked ? 'border-slate-600 bg-slate-800/80' : 'border-cyan-500/50 bg-slate-900/90'} text-left cursor-pointer flex flex-col justify-between gap-1">
+            <div class="text-xs font-black text-white">${done ? '✅ ' : ''}${lv.id + 1}. ${lv.name}</div>
+            ${unlocked
+              ? `<div class="text-[10px] text-emerald-300 font-bold">${active ? 'Aktiv' : 'Offen • Betreten'}</div>`
+              : `<div class="text-[10px] text-cyan-300 font-black">🔒 ${lv.diamondCost} 💎 kaufen</div>`
+            }
           </button>
         `;
       }).join('');
     }
 
-    window.selectWorld = function (id) {
+    window.selectOrBuyWorld = function (id) {
+      const lv = LEVELS[id];
+      if (!lv) return;
+      if (!Array.isArray(state.unlockedWorlds)) state.unlockedWorlds = [0];
+      const unlocked = id === 0 || state.unlockedWorlds.includes(id);
+
+      if (!unlocked) {
+        if (state.diamonds < lv.diamondCost) {
+          showToast(`💎 Du brauchst ${lv.diamondCost} Diamanten (hast ${state.diamonds})!`);
+          return;
+        }
+        state.diamonds -= lv.diamondCost;
+        state.unlockedWorlds.push(id);
+        playBeep(920, 0.16);
+        showToast(`🔓 ${lv.name} für ${lv.diamondCost} 💎 freigeschaltet!`);
+      }
+
       state.levelId = id;
       state.cutCount = 0;
       levelCompleteShown = false;
       buildWorld(id);
       if (playerGroup) playerGroup.position.set(14, 0, 14);
       document.getElementById('modalWorlds').classList.add('hidden');
-      showToast(`🗺️ Welt: ${LEVELS[id].name}`);
       saveLocal();
     };
 
@@ -1898,9 +2060,6 @@
                 ${claimed ? 'Erhalten' : ready ? 'Abholen' : 'Offen'}
               </button>
             </div>
-            <div class="h-1.5 bg-slate-950/90 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-emerald-500 to-lime-400" style="width:${pct}%"></div>
-            </div>
           </div>
         `;
       }).join('');
@@ -1931,7 +2090,7 @@
     }
 
     // =========================================================================
-    // 7. HAUPT-GAME-LOOP (SPIELER, MÄHEN, 5 LKWs, ROBOTER)
+    // 7. HAUPT-GAME-LOOP
     // =========================================================================
     function animate(now) {
       requestAnimationFrame(animate);
@@ -1944,7 +2103,42 @@
         tb.beam.material.opacity = 0.1 + pulse * 0.12;
       });
 
+      if (diamondGroup && diamondActive) {
+        diamondGroup.children[0].rotation.y += dt * 2.8;
+        diamondGroup.children[0].position.y = 3.2 + Math.sin(now * 0.006) * 0.6;
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        p.vy -= 26 * dt;
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += p.vz * dt;
+        if (p.life <= 0 || p.mesh.position.y < 0) {
+          scene.remove(p.mesh);
+          particles.splice(i, 1);
+        }
+      }
+
       if (isPlaying && playerGroup) {
+        // Diamant-Spawn & 15s Timer
+        if (diamondActive) {
+          diamondLifeTimer -= dt;
+          if (diamondLifeTimer <= 0) {
+            despawnWorldDiamond(false);
+          }
+          updateHUD();
+        } else {
+          diamondSpawnTimer -= dt;
+          if (diamondSpawnTimer <= 0) {
+            spawnWorldDiamond();
+          }
+          if (Math.floor(diamondSpawnTimer + dt) !== Math.floor(diamondSpawnTimer)) {
+            updateHUD();
+          }
+        }
+
         let mx = joyVec.x;
         let mz = joyVec.y;
         if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
@@ -1952,18 +2146,41 @@
         if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
         if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
 
+        const speed = getMoveSpeed() * (state.battery > 0 ? 1 : 0.45);
+        let targetVX = 0, targetVZ = 0;
         const len = Math.hypot(mx, mz);
         if (len > 0.01) {
           mx /= Math.max(1, len);
           mz /= Math.max(1, len);
-          const speed = getMoveSpeed() * (state.battery > 0 ? 1 : 0.45);
           const cos = Math.cos(camYaw), sin = Math.sin(camYaw);
-          const wx = mx * cos + mz * sin;
-          const wz = -mx * sin + mz * cos;
-          playerGroup.position.x = Math.max(-WORLD_HALF + 4, Math.min(WORLD_HALF - 4, playerGroup.position.x + wx * speed * dt));
-          playerGroup.position.z = Math.max(-WORLD_HALF + 4, Math.min(WORLD_HALF - 4, playerGroup.position.z + wz * speed * dt));
-          playerGroup.rotation.y = Math.atan2(-wx, -wz);
+          targetVX = (mx * cos + mz * sin) * speed;
+          targetVZ = (-mx * sin + mz * cos) * speed;
+          playerGroup.rotation.y = Math.atan2(-targetVX, -targetVZ);
           state.battery = Math.max(0, state.battery - dt * (1.2 / (1 + (state.upgrades.battery - 1) * 0.25)));
+        }
+
+        const damping = weatherMode === 1 ? Math.min(1, dt * 4.5) : 1;
+        velX += (targetVX - velX) * damping;
+        velZ += (targetVZ - velZ) * damping;
+
+        playerGroup.position.x = Math.max(-WORLD_HALF + 4, Math.min(WORLD_HALF - 4, playerGroup.position.x + velX * dt));
+        playerGroup.position.z = Math.max(-WORLD_HALF + 4, Math.min(WORLD_HALF - 4, playerGroup.position.z + velZ * dt));
+
+        sunLight.position.set(playerGroup.position.x + 80, 140, playerGroup.position.z + 60);
+        sunLight.target.position.copy(playerGroup.position);
+
+        if (rainMesh && weatherMode === 1) {
+          rainMesh.visible = true;
+          rainMesh.position.set(playerGroup.position.x, 0, playerGroup.position.z);
+          const pos = rainMesh.geometry.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            let y = pos.getY(i) - dt * 52;
+            if (y < 0) y = 60;
+            pos.setY(i, y);
+          }
+          pos.needsUpdate = true;
+        } else if (rainMesh) {
+          rainMesh.visible = false;
         }
 
         playerVelY -= 42 * dt;
@@ -1976,6 +2193,47 @@
 
         const px = playerGroup.position.x;
         const pz = playerGroup.position.z;
+
+        // Diamant einsammeln
+        if (diamondActive && Math.hypot(diamondPos.x - px, diamondPos.z - pz) < 6.0) {
+          state.diamonds = (state.diamonds || 0) + 1;
+          spawnBurst(diamondPos.x, 3, diamondPos.z, 0x38bdf8, 16, 14);
+          playBeep(1180, 0.22, 0.08);
+          despawnWorldDiamond(true);
+          showToast('💎 +1 Diamant eingesammelt! (Bleibt bei Wiedergeburt)');
+          saveLocal();
+          updateHUD();
+        }
+
+        if (comboTimer > 0) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) {
+            comboMult = 1.0;
+            updateHUD();
+          }
+        }
+
+        for (let i = 0; i < rarePickups.length; i++) {
+          const rp = rarePickups[i];
+          if (!rp.alive) continue;
+          rp.mesh.rotation.y += dt * 2.5;
+          rp.mesh.position.y = 2.0 + Math.sin(now * 0.004 + rp.phase) * 0.45;
+          if (Math.hypot(rp.x - px, rp.z - pz) < 4.5) {
+            rp.alive = false;
+            worldGroup.remove(rp.mesh);
+            if (rp.isClover) {
+              state.battery = Math.min(100, state.battery + 35);
+              showToast('🍀 Klee-Boost! +35% Akku!');
+            } else {
+              const bonus = Math.max(50, Math.floor(getValuePerBlade() * 5000));
+              state.money += bonus;
+              state.totalMoneyEarned += bonus;
+              showToast(`✨ Gold-Halm! +${formatMoney(bonus)}!`);
+            }
+            updateHUD();
+            saveLocal();
+          }
+        }
 
         const bagCap = getBagCapacity();
         if (state.bag < bagCap && state.battery > 0) {
@@ -2000,6 +2258,9 @@
             const gain = mowed * GRASS_PER_BLADE;
             state.bag = Math.min(bagCap, state.bag + gain);
             state.totalCutEver += gain;
+            comboTimer = 2.6;
+            comboMult = Math.min(2.0, comboMult + mowed * 0.04);
+            spawnBurst(px, 1.0, pz, LEVELS[state.levelId].grass || 0x4ade80, Math.min(6, mowed * 2), 8);
             if (crewCode) {
               crewMyCut += gain;
               crewTotalCut = Math.min(TARGET_GRASS, crewTotalCut + gain);
@@ -2011,7 +2272,6 @@
           }
         }
 
-        // Nachwachs-System unter 20 %
         let aliveCount = 0;
         for (let i = 0; i < grassGrid.length; i++) if (grassGrid[i].alive) aliveCount++;
         if (aliveCount < grassGrid.length * 0.2) {
@@ -2031,19 +2291,22 @@
           }
           grassInstA.instanceMatrix.needsUpdate = true;
           grassInstB.instanceMatrix.needsUpdate = true;
+          spawnRarePickups(10);
         }
 
-        // Verkauf & Akku laden an allen 5 Kompost-LKWs
         const nearTruck = TRUCK_POSITIONS.some(tp => Math.hypot(px - tp.x, pz - tp.z) < 16);
         if (nearTruck) {
           if (state.bag > 0) {
-            const earn = state.bag * getValuePerBlade();
+            const earn = state.bag * getValuePerBlade() * comboMult;
             state.money += earn;
             state.totalMoneyEarned += earn;
             state.truckDeliveries++;
             state.bag = 0;
+            spawnBurst(px, 2.5, pz, 0xfacc15, 14, 12);
             playBeep(880, 0.16, 0.06);
             showToast(`🚚 Verkauft! +${formatMoney(earn)}`);
+            comboMult = 1.0;
+            comboTimer = 0;
             saveLocal();
             cloudSave(false);
           }
@@ -2051,22 +2314,16 @@
           updateHUD();
         }
 
-        // Autonome arbeitende Mäh-Roboter
+        // Autonome Roboter
         let robotDirty = false;
         robotMeshes.forEach(r => {
           const st = getRobotStats(r.idx);
           const bag = state.robotBags[r.idx] || 0;
           r.state = bag >= st.bagMax ? 'sell' : 'mow';
-          r.beaconMat.color.setHex(r.state === 'sell' ? 0xfacc15 : 0x4ade80);
-          r.beaconMat.emissive.setHex(r.state === 'sell' ? 0xf59e0b : 0x22c55e);
-
-          let tx = r.mesh.position.x;
-          let tz = r.mesh.position.z;
-
+          let tx = r.mesh.position.x, tz = r.mesh.position.z;
           if (r.state === 'sell') {
             let bestTp = TRUCK_POSITIONS[0], bestDist = Infinity;
-            for (let t = 0; t < TRUCK_POSITIONS.length; t++) {
-              const tp = TRUCK_POSITIONS[t];
+            for (const tp of TRUCK_POSITIONS) {
               const d = Math.hypot(r.mesh.position.x - tp.x, r.mesh.position.z - tp.z);
               if (d < bestDist) { bestDist = d; bestTp = tp; }
             }
@@ -2078,7 +2335,6 @@
               state.truckDeliveries++;
               state.robotBags[r.idx] = 0;
               r.state = 'mow';
-              showToast(`🤖 ${ROBOT_DEFS[r.idx].name} lud ab! +${formatMoney(earn)}`);
               updateHUD();
               saveLocal();
             }
@@ -2100,17 +2356,14 @@
               tz = grassGrid[r.targetIdx].z;
             }
           }
-
-          const dx = tx - r.mesh.position.x;
-          const dz = tz - r.mesh.position.z;
+          const dx = tx - r.mesh.position.x, dz = tz - r.mesh.position.z;
           const dist = Math.hypot(dx, dz);
           if (dist > 0.6) {
             const step = Math.min(dist, st.speed * dt);
-            r.mesh.position.x = Math.max(-WORLD_HALF + 8, Math.min(WORLD_HALF - 8, r.mesh.position.x + (dx / dist) * step));
-            r.mesh.position.z = Math.max(-WORLD_HALF + 8, Math.min(WORLD_HALF - 8, r.mesh.position.z + (dz / dist) * step));
+            r.mesh.position.x += (dx / dist) * step;
+            r.mesh.position.z += (dz / dist) * step;
             r.mesh.rotation.y = Math.atan2(-dx, -dz);
           }
-
           if (r.state === 'mow') {
             r.cutCooldown -= dt;
             if (r.cutCooldown <= 0) {
@@ -2131,13 +2384,8 @@
                 const gain = cutByBot * GRASS_PER_BLADE;
                 state.robotBags[r.idx] = Math.min(st.bagMax, (state.robotBags[r.idx] || 0) + gain);
                 state.totalCutEver += gain;
-                if (crewCode) {
-                  crewMyCut += gain;
-                  crewTotalCut = Math.min(TARGET_GRASS, crewTotalCut + gain);
-                  updateCrewBadge(crewPlayerCount);
-                } else {
-                  state.cutCount = Math.min(TARGET_GRASS, state.cutCount + gain);
-                }
+                if (crewCode) { crewMyCut += gain; crewTotalCut = Math.min(TARGET_GRASS, crewTotalCut + gain); }
+                else state.cutCount = Math.min(TARGET_GRASS, state.cutCount + gain);
                 updateHUD();
               }
             }
@@ -2168,22 +2416,16 @@
     }
 
     // =========================================================================
-    // 8. EVENTS & INITIALISIERUNG
+    // 8. EVENTS & INIT
     // =========================================================================
     function bindEvents() {
       document.getElementById('authTabRegister').addEventListener('click', () => {
         document.getElementById('authRegisterForm').classList.remove('hidden');
         document.getElementById('authLoginForm').classList.add('hidden');
-        document.getElementById('authTabRegister').className = 'flex-1 py-2 rounded-lg text-xs font-black bg-emerald-500 text-slate-950 transition cursor-pointer';
-        document.getElementById('authTabLogin').className = 'flex-1 py-2 rounded-lg text-xs font-black text-slate-300 hover:text-white transition cursor-pointer';
-        document.getElementById('authError').classList.add('hidden');
       });
       document.getElementById('authTabLogin').addEventListener('click', () => {
         document.getElementById('authRegisterForm').classList.add('hidden');
         document.getElementById('authLoginForm').classList.remove('hidden');
-        document.getElementById('authTabLogin').className = 'flex-1 py-2 rounded-lg text-xs font-black bg-sky-500 text-white transition cursor-pointer';
-        document.getElementById('authTabRegister').className = 'flex-1 py-2 rounded-lg text-xs font-black text-slate-300 hover:text-white transition cursor-pointer';
-        document.getElementById('authError').classList.add('hidden');
       });
       document.getElementById('btnAuthRegister').addEventListener('click', handleRegister);
       document.getElementById('btnAuthLogin').addEventListener('click', handleLogin);
@@ -2210,11 +2452,13 @@
         sunLight.intensity = isNight ? 0.3 : 1.25;
         hemiLight.intensity = isNight ? 0.25 : 0.85;
         document.getElementById('btnDayNight').textContent = isNight ? '🌙' : '☀️';
+        updateNightLights();
       });
       document.getElementById('btnWeather').addEventListener('click', () => {
         weatherMode = (weatherMode + 1) % 2;
         scene.fog.density = weatherMode === 1 ? 0.006 : 0.0028;
-        showToast(weatherMode === 1 ? '🌧️ Nebel/Regen' : '🌤️ Klar');
+        showToast(weatherMode === 1 ? '🌧️ Regen/Tau (+15% Wert, rutschig)' : '🌤️ Klar');
+        updateHUD();
       });
       document.getElementById('btnSound').addEventListener('click', () => {
         soundEnabled = !soundEnabled;
@@ -2232,7 +2476,12 @@
       });
 
       document.getElementById('btnOpenMissions').addEventListener('click', () => { renderMissions(); document.getElementById('modalMissions').classList.remove('hidden'); });
-      document.getElementById('btnOpenWheel').addEventListener('click', () => document.getElementById('modalWheel').classList.remove('hidden'));
+      document.getElementById('btnOpenWheel').addEventListener('click', () => {
+        document.getElementById('modalWheel').classList.remove('hidden');
+        updateWheelCountdown();
+        clearInterval(wheelTimer);
+        wheelTimer = setInterval(updateWheelCountdown, 1000);
+      });
       document.getElementById('btnOpenRebirth').addEventListener('click', () => {
         const cost = 25000 * Math.pow(2, state.rebirths || 0);
         document.getElementById('rebirthInfo').textContent = `Aktuell: ${state.rebirths || 0}× (+${(state.rebirths || 0) * 50}% Bonus) • Kosten: $${formatNum(cost)}`;
@@ -2241,13 +2490,18 @@
       document.getElementById('btnOpenCloud').addEventListener('click', () => { updateProfileUI(); cloudLoadLeaderboard(); document.getElementById('modalCloud').classList.remove('hidden'); });
 
       document.querySelectorAll('[data-close]').forEach(btn => {
-        btn.addEventListener('click', () => document.getElementById(btn.getAttribute('data-close')).classList.add('hidden'));
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-close');
+          document.getElementById(id).classList.add('hidden');
+          if (id === 'modalWheel') clearInterval(wheelTimer);
+        });
       });
 
       document.getElementById('btnSpinWheel').addEventListener('click', () => {
-        const canSpin = (Date.now() - (state.lastWheelSpin || 0)) >= 120000;
+        const canSpin = (Date.now() - (state.lastWheelSpin || 0)) >= WHEEL_COOLDOWN_MS;
         if (!canSpin) { showToast('⏳ Bitte kurz warten.'); return; }
         state.lastWheelSpin = Date.now();
+        updateWheelCountdown();
         const wheel = document.getElementById('wheelDisplay');
         wheel.style.transform = `rotate(${720 + Math.floor(Math.random() * 720)}deg)`;
         const prizes = [500, 1200, 2500, 5000];
@@ -2268,8 +2522,9 @@
         state.bag = 0;
         state.upgrades = { radius: 1, speed: 1, bag: 1, value: 1, battery: 1 };
         state.rebirths = (state.rebirths || 0) + 1;
+        // Diamanten & unlockedWorlds bleiben erhalten!
         document.getElementById('modalRebirth').classList.add('hidden');
-        showToast(`♻️ Wiedergeburt ${state.rebirths}×! +50% Wert!`);
+        showToast(`♻️ Wiedergeburt ${state.rebirths}×! Diamanten & Welten bleiben!`);
         updateHUD();
         saveLocal();
       });
@@ -2279,59 +2534,41 @@
         crewCode = Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
         document.getElementById('createdCrewCode').textContent = crewCode;
         document.getElementById('createdCrewBox').classList.remove('hidden');
-        crewMyCut = 0;
-        crewTotalCut = 0;
+        crewMyCut = 0; crewTotalCut = 0;
         startCrewSync();
-        updateCrewBadge(1);
         document.getElementById('modalCrew').classList.add('hidden');
         document.getElementById('mainMenu').classList.add('hidden');
         document.getElementById('hudLayer').classList.remove('hidden');
         isPlaying = true;
-        showToast(`👥 Crew ${crewCode} gestartet!`);
       });
 
-      document.getElementById('btnCopyCrewCode').addEventListener('click', () => {
+      document.getElementById('btnCopyCrewCode').addEventListener('click', async () => {
         const code = document.getElementById('createdCrewCode').textContent;
-        const inp = document.createElement('input');
-        inp.value = code;
-        document.body.appendChild(inp);
-        inp.select();
-        document.execCommand('copy');
-        document.body.removeChild(inp);
-        showToast('📋 Code kopiert!');
+        try { await navigator.clipboard.writeText(code); showToast('📋 Code kopiert!'); } catch (e) { showToast(code); }
       });
 
       document.getElementById('btnJoinCrew').addEventListener('click', () => {
         const code = (document.getElementById('inputJoinCrewCode').value || '').trim().toUpperCase();
         if (code.length !== 5) { showToast('❌ Bitte 5-stelligen Code eingeben.'); return; }
-        crewCode = code;
-        crewMyCut = 0;
-        crewTotalCut = 0;
+        crewCode = code; crewMyCut = 0; crewTotalCut = 0;
         startCrewSync();
-        updateCrewBadge(1);
         document.getElementById('modalCrew').classList.add('hidden');
         document.getElementById('mainMenu').classList.add('hidden');
         document.getElementById('hudLayer').classList.remove('hidden');
         isPlaying = true;
-        showToast(`👥 Crew ${crewCode} beigetreten!`);
       });
 
       document.getElementById('btnLeaveCrew').addEventListener('click', () => {
-        crewCode = null;
-        stopCrewSync();
-        updateCrewBadge(1);
-        showToast('👋 Crew verlassen.');
+        crewCode = null; stopCrewSync(); updateCrewBadge(1);
       });
 
       document.getElementById('btnCloudSaveNow').addEventListener('click', () => {
         state.cloudUrl = (document.getElementById('inputCloudUrl').value || '').trim();
-        saveLocal();
-        cloudSave(true);
+        saveLocal(); cloudSave(true);
       });
       document.getElementById('btnCloudLoadNow').addEventListener('click', () => {
         state.cloudUrl = (document.getElementById('inputCloudUrl').value || '').trim();
-        saveLocal();
-        cloudLoadLeaderboard();
+        saveLocal(); cloudLoadLeaderboard();
       });
 
       document.getElementById('btnCompleteToMenu').addEventListener('click', () => {
@@ -2349,10 +2586,7 @@
 
       const joyEl = document.getElementById('touchJoystick');
       const knobEl = document.getElementById('joystickKnob');
-      joyEl.addEventListener('touchstart', e => {
-        e.preventDefault();
-        if (joyTouchId === null) joyTouchId = e.changedTouches[0].identifier;
-      }, { passive: false });
+      joyEl.addEventListener('touchstart', e => { e.preventDefault(); if (joyTouchId === null) joyTouchId = e.changedTouches[0].identifier; }, { passive: false });
       joyEl.addEventListener('touchmove', e => {
         e.preventDefault();
         for (const t of e.changedTouches) {
@@ -2360,23 +2594,17 @@
             const rect = joyEl.getBoundingClientRect();
             const dx = t.clientX - (rect.left + rect.width / 2);
             const dy = t.clientY - (rect.top + rect.height / 2);
-            const maxR = 38;
-            const d = Math.hypot(dx, dy);
+            const maxR = 38, d = Math.hypot(dx, dy);
             const cx = d > maxR ? (dx / d) * maxR : dx;
             const cy = d > maxR ? (dy / d) * maxR : dy;
             knobEl.style.transform = `translate(${cx}px, ${cy}px)`;
-            joyVec.x = cx / maxR;
-            joyVec.y = cy / maxR;
+            joyVec.x = cx / maxR; joyVec.y = cy / maxR;
           }
         }
       }, { passive: false });
       const resetJoy = e => {
         for (const t of e.changedTouches) {
-          if (t.identifier === joyTouchId) {
-            joyTouchId = null;
-            joyVec.x = 0; joyVec.y = 0;
-            knobEl.style.transform = 'translate(0px, 0px)';
-          }
+          if (t.identifier === joyTouchId) { joyTouchId = null; joyVec.x = 0; joyVec.y = 0; knobEl.style.transform = 'translate(0px, 0px)'; }
         }
       };
       joyEl.addEventListener('touchend', resetJoy);
